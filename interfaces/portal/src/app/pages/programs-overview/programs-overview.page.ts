@@ -5,8 +5,8 @@ import {
   inject,
 } from '@angular/core';
 
+import { ButtonModule } from '@openng/optimus-ui/button';
 import { injectQuery } from '@tanstack/angular-query-experimental';
-import { ButtonModule } from 'primeng/button';
 import { sort } from 'radashi';
 
 import { CardGridComponent } from '~/components/card-grid/card-grid.component';
