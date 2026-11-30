@@ -69,6 +69,37 @@ describe('Logging in with a one-time code', () => {
   // Mutations report state changes to their signals on a timer, so let those run
   const flushMutation = () => vi.advanceTimersByTimeAsync(0);
 
+  const renderComponent = async () => {
+    const fixture = TestBed.createComponent(
+      BasicAuthLoginOneTimePasswordStepComponent,
+    );
+    fixture.componentRef.setInput('email', email);
+    fixture.componentRef.setInput('oneTimePasswordRequestedAt', now);
+    fixture.detectChanges();
+    // Lets PrimeNG's autofocus run first, like it has long before a user pastes
+    await vi.advanceTimersByTimeAsync(0);
+    const inputs = (
+      fixture.nativeElement as HTMLElement
+    ).querySelectorAll<HTMLInputElement>('p-inputotp input');
+    return { fixture, inputs };
+  };
+
+  const paste = ({
+    input,
+    text,
+  }: {
+    input: HTMLInputElement;
+    text: string;
+  }) => {
+    // jsdom has no DataTransfer, and PrimeNG only reads the pasted text
+    const pasteEvent = new Event('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(pasteEvent, 'clipboardData', {
+      value: { getData: () => text },
+    });
+    input.focus();
+    input.dispatchEvent(pasteEvent);
+  };
+
   it('should count down the remaining time and stop at zero once the code has expired', async () => {
     // Arrange
     const component = createComponent();
@@ -177,63 +208,100 @@ describe('Logging in with a one-time code', () => {
     expect(component.loginMutation.isError()).toBe(false);
   });
 
-  it('should log in as soon as the last character of the code is entered', async () => {
+  it('should log in exactly once when a complete code is pasted', async () => {
     // Arrange
     mockAuthService.login.mockResolvedValue(undefined);
-    const component = createComponent();
+    const { fixture, inputs } = await renderComponent();
 
     // Act
-    component.formGroup.setValue({ oneTimePassword: 'ABC123' });
-    component.onOneTimePasswordChange({
-      originalEvent: new Event('input'),
-      value: 'ABC123',
-    });
+    paste({ input: inputs[0], text: 'ABC123' });
+    fixture.detectChanges();
     await flushMutation();
 
     // Assert
+    expect(fixture.componentInstance.formGroup.getRawValue()).toEqual({
+      oneTimePassword: 'ABC123',
+    });
+    expect(document.activeElement).toBe(inputs[5]);
     expect(mockAuthService.login).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ oneTimePassword: 'ABC123' }),
       undefined,
     );
   });
 
-  it('should not log in while the code is incomplete', async () => {
+  it('should move the focus to the next empty box without logging in when part of a code is pasted', async () => {
     // Arrange
-    const component = createComponent();
+    const { fixture, inputs } = await renderComponent();
 
     // Act
-    component.formGroup.setValue({ oneTimePassword: 'ABC12' });
-    component.onOneTimePasswordChange({
-      originalEvent: new Event('input'),
-      value: 'ABC12',
-    });
+    paste({ input: inputs[0], text: 'ABC' });
+    fixture.detectChanges();
     await flushMutation();
 
     // Assert
+    expect(fixture.componentInstance.formGroup.getRawValue()).toEqual({
+      oneTimePassword: 'ABC',
+    });
+    expect(document.activeElement).toBe(inputs[3]);
     expect(mockAuthService.login).not.toHaveBeenCalled();
   });
 
-  it('should not log in twice when Enter is pressed while already logging in', async () => {
+  it('should keep the code from being edited while logging in', async () => {
     // Arrange
     mockAuthService.login.mockReturnValue(new Promise(() => undefined));
-    const component = createComponent();
-    component.formGroup.setValue({ oneTimePassword: 'ABC123' });
-    component.onOneTimePasswordChange({
-      originalEvent: new Event('input'),
-      value: 'ABC123',
-    });
-    await flushMutation();
-    const enterEvent = new KeyboardEvent('keydown', {
-      key: 'Enter',
-      cancelable: true,
-    });
-    enterEvent.preventDefault();
+    const fixture = TestBed.createComponent(
+      BasicAuthLoginOneTimePasswordStepComponent,
+    );
+    fixture.componentRef.setInput('email', email);
+    fixture.componentRef.setInput('oneTimePasswordRequestedAt', now);
+    fixture.detectChanges();
 
     // Act
-    component.onOneTimePasswordEnter(enterEvent);
+    fixture.componentInstance.loginMutation.mutate({
+      oneTimePassword: 'ABC123',
+    });
     await flushMutation();
+    fixture.detectChanges();
 
     // Assert
-    expect(mockAuthService.login).toHaveBeenCalledOnce();
+    const inputs = (
+      fixture.nativeElement as HTMLElement
+    ).querySelectorAll<HTMLInputElement>('p-inputotp input');
+    expect(inputs).toHaveLength(6);
+    inputs.forEach((input) => {
+      expect(input.readOnly).toBe(true);
+    });
   });
+
+  it.each([
+    { shortcut: 'Enter', modifier: {} },
+    { shortcut: 'Ctrl+Enter', modifier: { ctrlKey: true } },
+    { shortcut: 'Cmd+Enter', modifier: { metaKey: true } },
+  ])(
+    'should not log in twice when $shortcut is pressed while already logging in',
+    async ({ modifier }) => {
+      // Arrange
+      mockAuthService.login.mockReturnValue(new Promise(() => undefined));
+      const { fixture, inputs } = await renderComponent();
+      paste({ input: inputs[0], text: 'ABC123' });
+      fixture.detectChanges();
+      await flushMutation();
+
+      // Act
+      // PrimeNG only blocks Enter in a box without selected text, unlike the
+      // last box, which the focus move selected
+      inputs[0].dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'Enter',
+          bubbles: true,
+          cancelable: true,
+          ...modifier,
+        }),
+      );
+      await flushMutation();
+
+      // Assert
+      expect(mockAuthService.login).toHaveBeenCalledOnce();
+    },
+  );
 });

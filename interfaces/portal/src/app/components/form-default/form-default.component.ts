@@ -22,6 +22,9 @@ export class FormDefaultComponent<T extends FormGroup> {
   readonly submitButtonText = input($localize`Submit`);
 
   onFormSubmit(): void {
+    if (this.mutation().isPending()) {
+      return;
+    }
     this.formGroup().markAllAsTouched();
     if (!this.formGroup().valid) {
       return;
