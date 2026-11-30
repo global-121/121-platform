@@ -17,7 +17,16 @@ AB#XXXX <!--- Replace this with a reference to a DevOps/backlog-issue -->
 
 ## Portal preview-deployment
 
-<!--- Do not remove this block. It will be replaced automatically by a GitHub action if a deployment is made -->
+<!--
+
+💡 Add the `preview-portal` label to create a preview-deployment.
+Removing the label deletes the preview; closing the PR also deletes it.
+
+---
+
+Do not remove the comment-block below. It will be replaced automatically when a deployment is made.
+
+-->
 
 <!-- start deployment url -->
 

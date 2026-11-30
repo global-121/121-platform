@@ -32,16 +32,32 @@ on:
       - '!*.md'
       - '!*.yml'
   pull_request:
-    types: [opened, synchronize, reopened, closed]
-    paths:
-      - '.github/workflows/deploy_test_portal.yml'
-      - 'interfaces/portal/**'
-      - '!*.md'
-      - '!*.yml'
+    types: [opened, synchronize, reopened, closed, labeled, unlabeled]
 
 jobs:
   test:
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
+    # Run when:
+    # - Triggered manually via workflow: `workflow_dispatch`
+    # - (Merged +) Pushed to main: `push`
+    # - (Re)Opened PR that has a 'preview-portal'-label
+    # - PR is labeled with a new 'preview-portal'-label
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'push' ||
+      (
+        github.event_name == 'pull_request' &&
+        contains(fromJSON('["opened", "synchronize", "reopened"]'), github.event.action) &&
+        contains(github.event.pull_request.labels.*.name, 'preview-portal')
+      ) ||
+      (
+        github.event_name == 'pull_request' &&
+        github.event.action == 'labeled' &&
+        github.event.label.name == 'preview-portal'
+      )
+    concurrency:
+      # Only one preview-deployment per PR is necessary
+      group: portal-preview-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -130,19 +146,29 @@ jobs:
       - name: Add Deployment URL to PR Description
         uses: nefrob/pr-description@30859d560129561327a48ec569ec3b6aa62dd2c9
         with:
-          content: ${{ needs.test.outputs.preview_url }}
+          content: '<!-- PREVIEW_URL -->\nPreview: ${{ needs.test.outputs.preview_url }}\n<!-- / PREVIEW_URL -->'
           regex: '<!-- start deployment url -->.*?<!-- end deployment url -->'
           regexFlags: ims
           appendContentOnMatchOnly: true
           token: ${{ secrets.GITHUB_TOKEN }}
 
-  close_pull_request_job:
-    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+  remove_preview:
+    if: >-
+      github.event_name == 'pull_request' &&
+      (
+        github.event.action == 'closed' ||
+        (github.event.action == 'unlabeled' && github.event.label.name == 'preview-portal')
+      )
+    concurrency:
+      group: portal-preview-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest # Needs to be the same as the "deploy_to_aswa"-step; "Azure/static-web-apps-deploy" is (apparently) not supported on 'ubuntu-slim'.
-    name: Close Pull Request Job
+    name: Remove Portal Preview
     environment: 'test'
+    permissions:
+      pull-requests: write
     steps:
-      - name: 'Close Pull Request: Deploy to Azure Static Web App'
+      - name: Remove Portal Preview from Azure Static Web App
         uses: Azure/static-web-apps-deploy@v1
         env:
           SKIP_DEPLOY_ON_MISSING_SECRETS: true
@@ -150,3 +176,12 @@ jobs:
           app_location: '${{ env.workingDirectory }}/www'
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_PORTAL }}
           action: 'close'
+
+      - name: Remove Deployment URL from PR Description
+        uses: nefrob/pr-description@30859d560129561327a48ec569ec3b6aa62dd2c9
+        with:
+          content: '<!-- start deployment url -->\n\nThis PR does not have any preview deployments yet.\n\n<!-- end deployment url -->'
+          regex: '<!-- PREVIEW_URL -->.*?<!-- / PREVIEW_URL -->'
+          regexFlags: ims
+          appendContentOnMatchOnly: true
+          token: ${{ secrets.GITHUB_TOKEN }}
