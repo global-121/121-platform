@@ -103,7 +103,6 @@ class LoginPage extends BasePage {
     oneTimePassword: string;
   }): Promise<void> {
     await this.oneTimePasswordInput.click();
-    // Typing the last character logs in, without clicking "Log in"
     await this.page.keyboard.type(oneTimePassword);
     await this.page.waitForURL((url) =>
       url.pathname.startsWith('/en-GB/programs'),
