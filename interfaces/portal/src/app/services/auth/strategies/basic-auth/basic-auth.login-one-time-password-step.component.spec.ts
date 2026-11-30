@@ -176,4 +176,64 @@ describe('Logging in with a one-time code', () => {
     // Assert
     expect(component.loginMutation.isError()).toBe(false);
   });
+
+  it('should log in as soon as the last character of the code is entered', async () => {
+    // Arrange
+    mockAuthService.login.mockResolvedValue(undefined);
+    const component = createComponent();
+
+    // Act
+    component.formGroup.setValue({ oneTimePassword: 'ABC123' });
+    component.onOneTimePasswordChange({
+      originalEvent: new Event('input'),
+      value: 'ABC123',
+    });
+    await flushMutation();
+
+    // Assert
+    expect(mockAuthService.login).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ oneTimePassword: 'ABC123' }),
+      undefined,
+    );
+  });
+
+  it('should not log in while the code is incomplete', async () => {
+    // Arrange
+    const component = createComponent();
+
+    // Act
+    component.formGroup.setValue({ oneTimePassword: 'ABC12' });
+    component.onOneTimePasswordChange({
+      originalEvent: new Event('input'),
+      value: 'ABC12',
+    });
+    await flushMutation();
+
+    // Assert
+    expect(mockAuthService.login).not.toHaveBeenCalled();
+  });
+
+  it('should not log in twice when Enter is pressed while already logging in', async () => {
+    // Arrange
+    mockAuthService.login.mockReturnValue(new Promise(() => undefined));
+    const component = createComponent();
+    component.formGroup.setValue({ oneTimePassword: 'ABC123' });
+    component.onOneTimePasswordChange({
+      originalEvent: new Event('input'),
+      value: 'ABC123',
+    });
+    await flushMutation();
+    const enterEvent = new KeyboardEvent('keydown', {
+      key: 'Enter',
+      cancelable: true,
+    });
+    enterEvent.preventDefault();
+
+    // Act
+    component.onOneTimePasswordEnter(enterEvent);
+    await flushMutation();
+
+    // Assert
+    expect(mockAuthService.login).toHaveBeenCalledOnce();
+  });
 });
