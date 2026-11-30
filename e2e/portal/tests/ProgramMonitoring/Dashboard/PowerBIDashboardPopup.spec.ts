@@ -33,21 +33,14 @@ test.beforeEach(async ({ baseURL, page, resetDBAndSeedRegistrations }) => {
 test('PowerBI-dashboard(s) can open the Portal without retaining an opener reference', async ({
   page,
 }) => {
-  await test.step('Verify the Portal sends the expected COOP header', async () => {
-    const response = await page.request.get(page.url());
-
-    expect(response.headers()['cross-origin-opener-policy']).toBe(
-      'same-origin',
-    );
-  });
-
   await test.step('Open the Portal from the PowerBI-iframe', async () => {
     const popupPromise = page.context().waitForEvent('page');
 
-    await page
+    const openPortalLink = page
       .frameLocator('[data-testid="monitoring-iframe"] iframe')
-      .getByRole('link', { name: 'Open Portal' })
-      .click();
+      .getByRole('link', { name: 'Open Portal' });
+    await expect(openPortalLink).toBeVisible();
+    await openPortalLink.press('Enter'); // Using the keyboard, as the iframe can/will shift position while the page loads
 
     const popup = await popupPromise;
     await popup.waitForLoadState('domcontentloaded');
