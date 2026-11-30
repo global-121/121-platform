@@ -157,6 +157,7 @@ export class BasicAuthLoginOneTimePasswordStepComponent {
       });
     },
   }));
+
   requestNewOneTimePasswordMutation = injectMutation(() => ({
     mutationFn: () =>
       this.userApiService.createLoginOneTimePassword({
