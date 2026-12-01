@@ -146,8 +146,11 @@ jobs:
       - name: Add Deployment URL to PR Description
         uses: nefrob/pr-description@30859d560129561327a48ec569ec3b6aa62dd2c9
         with:
-          content: '<!-- PREVIEW_URL -->\nPreview: ${{ needs.test.outputs.preview_url }}\n<!-- / PREVIEW_URL -->'
-          regex: '<!-- start deployment url -->.*?<!-- end deployment url -->'
+          content: |-
+            <!-- PREVIEW_URL -->
+            Preview: ${{ needs.test.outputs.preview_url }}
+            <!-- / PREVIEW_URL -->
+          regex: '<!-- PREVIEW_URL -->.*?<!-- / PREVIEW_URL -->'
           regexFlags: ims
           appendContentOnMatchOnly: true
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -180,7 +183,10 @@ jobs:
       - name: Remove Deployment URL from PR Description
         uses: nefrob/pr-description@30859d560129561327a48ec569ec3b6aa62dd2c9
         with:
-          content: '<!-- start deployment url -->\n\nThis PR does not have any preview deployments yet.\n\n<!-- end deployment url -->'
+          content: |-
+            <!-- PREVIEW_URL -->
+            This PR does not have any preview deployments yet.
+            <!-- / PREVIEW_URL -->
           regex: '<!-- PREVIEW_URL -->.*?<!-- / PREVIEW_URL -->'
           regexFlags: ims
           appendContentOnMatchOnly: true

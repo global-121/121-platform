@@ -28,8 +28,8 @@ Do not remove the comment-block below. It will be replaced automatically when a 
 
 -->
 
-<!-- start deployment url -->
+<!-- PREVIEW_URL -->
 
 This PR does not have any preview deployments yet.
 
-<!-- end deployment url -->
+<!-- / PREVIEW_URL -->
