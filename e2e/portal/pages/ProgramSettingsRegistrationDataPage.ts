@@ -169,6 +169,7 @@ class ProgramSettingsRegistrationDataPage extends BasePage {
     if (message) {
       await this.page.getByText(message).waitFor();
     }
+
     if (koboFormName) {
       await this.page.getByText(koboFormName).waitFor();
     }

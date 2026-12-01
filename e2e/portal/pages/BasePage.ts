@@ -263,6 +263,7 @@ class BasePage {
     for (const option of optionsToClick) {
       await this.page.getByRole('option', { name: option }).click();
     }
+
     await this.closeOpenSelectOrMultiselectWithRetries();
   }
 
@@ -274,6 +275,7 @@ class BasePage {
           .or(this.page.locator('.p-select-overlay'));
         await this.page.keyboard.press('Escape');
         await expect(overlay).toBeHidden();
+
         return; // Click successful, exit the loop
       } catch (error) {
         console.log(`Click failed. Retrying... Attempt ${i + 1}/${retries}`);
@@ -333,6 +335,7 @@ class BasePage {
     if (ariaChecked !== null) {
       return ariaChecked === 'true';
     }
+
     return locator.isChecked();
   }
 

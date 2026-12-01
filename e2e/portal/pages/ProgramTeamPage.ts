@@ -102,6 +102,7 @@ class ProgramTeamPage extends BasePage {
     if (accessGroupLevels) {
       await this.setAccessGroupLevels({ accessGroupLevels });
     }
+
     await this.addUserFormSubmitButton.click();
   }
 
@@ -122,6 +123,7 @@ class ProgramTeamPage extends BasePage {
         await dropdown.locator('.p-select-clear-icon').click();
         continue;
       }
+
       await this.selectDropdownOption({ locator: dropdown, option });
     }
   }
@@ -151,6 +153,7 @@ class ProgramTeamPage extends BasePage {
       if (!(await dropdown.isVisible())) {
         continue;
       }
+
       await expect(dropdown.getByRole('combobox')).toHaveAttribute(
         'aria-disabled',
         'true',

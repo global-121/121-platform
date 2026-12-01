@@ -156,6 +156,7 @@ class RegistrationPersonalInformationPage extends RegistrationBasePage {
     const dataListItem = this.page
       .locator('[data-testid-category="data-list-item"]')
       .filter({ hasText: label });
+
     return dataListItem;
   }
 
@@ -168,6 +169,7 @@ class RegistrationPersonalInformationPage extends RegistrationBasePage {
       .locator('[data-testid-category="data-list-item"]')
       .filter({ hasText: label })
       .getByRole('button');
+
     return koboImageDialogTrigger;
   }
 

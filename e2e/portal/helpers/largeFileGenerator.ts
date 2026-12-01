@@ -17,8 +17,10 @@ export const generateLargeTestFile = async (
         writeStream.once('drain', () => resolve()),
       );
     }
+
     written += toWrite;
   }
+
   writeStream.end();
   await finished(writeStream);
 };

@@ -138,6 +138,7 @@ class TableComponent {
 
   async getTextArrayFromHeader() {
     const headerCells = await this.tableHeader.locator('th').allTextContents();
+
     return headerCells.map((text) => text.trim());
   }
 
@@ -145,6 +146,7 @@ class TableComponent {
     const rowCells = await this.table
       .locator(`tr:nth-child(${rowIndex}) td`)
       .allTextContents();
+
     return rowCells.map((text) => text.trim());
   }
 
@@ -180,6 +182,7 @@ class TableComponent {
   async getSortingTypeOfColumn(columnName: string) {
     const header = this.table.getByRole('columnheader', { name: columnName });
     await header.waitFor({ state: 'attached' });
+
     return await header.getAttribute('aria-sort');
   }
 
@@ -310,6 +313,7 @@ class TableComponent {
       await this.filterModeDropdown.click();
       await this.page.getByRole('option', { name: filterMode }).click();
     }
+
     await this.spinbuttonField.fill(String(filterNumber));
     await this.applyColumnFilter();
   }
@@ -360,6 +364,7 @@ class TableComponent {
       const textContent = (await option.textContent())!;
       dropdownActualValues.add(textContent.trim());
     }
+
     expect(expectedValues).toEqual(dropdownActualValues);
   }
 
@@ -414,6 +419,7 @@ class TableComponent {
   async validateSelectionCount(expectedCount: number) {
     if (expectedCount === 0) {
       await expect(this.table.getByText('selected')).toBeHidden();
+
       return;
     }
 
@@ -483,6 +489,7 @@ class TableComponent {
         await this.continueToPreviewButton.click();
       }
     }
+
     const submitButton = this.page.getByTestId('change-status-submit-button');
     await expect(submitButton).toBeVisible();
     await submitButton.click();
@@ -536,6 +543,7 @@ class TableComponent {
     const count = await checkboxes.evaluateAll(
       (elements) => elements.filter((el) => el.checked).length,
     );
+
     return count;
   }
 

@@ -79,6 +79,7 @@ class LoginPage extends BasePage {
       // response was processed and the user was written to localStorage,
       // before callers do a full page.goto() that tears down this page.
       await this.page.waitForURL((url) => !url.pathname.includes('/login'));
+
       return;
     }
 

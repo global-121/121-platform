@@ -14,11 +14,13 @@ class DialogComponent {
   async getHeader(): Promise<string> {
     const header = this.dialog.locator('h3');
     await header.waitFor({ state: 'visible' });
+
     return (await header.textContent())?.trim() ?? '';
   }
 
   async hasIcon(iconClass: string): Promise<boolean> {
     const icon = this.dialog.locator(`i.${iconClass}`);
+
     return await icon.isVisible();
   }
 

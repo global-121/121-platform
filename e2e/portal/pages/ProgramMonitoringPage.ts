@@ -144,11 +144,13 @@ class ProgramMonitoring extends BasePage {
       );
       await expect(cashDisbursedInLastPayment).toContainText(lastPaymentAmount);
     }
+
     if (newRegistrations) {
       await expect(newPeopleRegisteredChip).toHaveText(
         `${newRegistrations.toString()} new`,
       );
     }
+
     await expect(paymentsDoneChip).toHaveText(
       `${paymentsDone.toString()} payment(s) done`,
     );
@@ -263,6 +265,7 @@ class ProgramMonitoring extends BasePage {
         parts.push(`${statusLabels[key]}: ${statuses[key].toString()}`);
       }
     }
+
     return `${prefix} ${date}: ${parts.join(', ')}`;
   }
 

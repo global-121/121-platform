@@ -52,6 +52,7 @@ export const waitForEmail = async ({
     .poll(
       async () => {
         messageId = await findLatestMessageId({ recipient, subject });
+
         return messageId;
       },
       {

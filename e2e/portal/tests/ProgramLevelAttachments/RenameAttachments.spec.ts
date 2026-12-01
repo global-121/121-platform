@@ -55,6 +55,7 @@ test.describe('Rename attachments on Program Level', () => {
         accessToken,
       });
     }
+
     await basePage.goto(`/program/${programIdOCW}/monitoring/files`);
   });
 

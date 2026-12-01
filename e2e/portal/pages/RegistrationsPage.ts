@@ -179,6 +179,7 @@ class RegistrationsPage extends BasePage {
     await this.table.waitForLoaded();
     const fullName = await this.table.getCell(0, 2);
     await expect(fullName).not.toBeEmpty();
+
     return (await fullName.innerText()).trim();
   }
 
@@ -191,6 +192,7 @@ class RegistrationsPage extends BasePage {
     }).toPass({ timeout: 5000 });
 
     const headerTexts = await this.table.getTextArrayFromHeader();
+
     return headerTexts.indexOf(headerText);
   }
 
@@ -279,6 +281,7 @@ class RegistrationsPage extends BasePage {
     const fullName = await this.table.getCell(randomIndex, 2);
 
     await fullName.getByRole('link').click();
+
     return randomIndex;
   }
 
@@ -288,6 +291,7 @@ class RegistrationsPage extends BasePage {
       const rowCheckbox = await this.table.getCell(i, 0);
       await rowCheckbox.click();
     }
+
     await this.table.validateSelectionCount(selectionCount);
   }
 
@@ -330,6 +334,7 @@ class RegistrationsPage extends BasePage {
     for (const column of columns) {
       await this.page.getByRole('option', { name: column }).click();
     }
+
     const filePath = await this.downloadFile(() =>
       this.exportCSVButton.click(),
     );
@@ -339,6 +344,7 @@ class RegistrationsPage extends BasePage {
       expectedRowCount,
       format: 'csv',
     });
+
     return filePath;
   }
 

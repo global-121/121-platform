@@ -64,6 +64,7 @@ class UsersPage extends BasePage {
         `Row with email ${email} not found or has no text content.`,
       );
     }
+
     const trimTextContent = rowText.trim();
     const formattedTextContent = trimTextContent.replace('  ', ' ');
 
@@ -75,6 +76,7 @@ class UsersPage extends BasePage {
         hasMatch,
         `Expected row to contain at least one of [${textContent.join(', ')}], but got "${formattedTextContent}"`,
       ).toBeTruthy();
+
       return;
     }
 
