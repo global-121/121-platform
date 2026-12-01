@@ -23,6 +23,7 @@ import {
   TrackingCategory,
 } from '~/services/tracking/tracking.enums';
 import { TrackingService } from '~/services/tracking/tracking.service';
+import { sanitizeFilename } from '~/utils/sanitize-filename/sanitize-filename';
 
 @Component({
   selector: 'app-single-payment-export',
@@ -69,7 +70,7 @@ export class SinglePaymentExportComponent {
   readonly paymentReportMutationData = computed(() => ({
     type: 'payments' as const,
     paymentId: this.paymentId(),
-    filename: `payments-${this.paymentTitle()}`,
+    filename: `payments-${sanitizeFilename({ name: this.paymentTitle() })}`,
   }));
 
   readonly paymentReportLabel = computed(
