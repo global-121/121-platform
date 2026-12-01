@@ -1,5 +1,6 @@
 import eslint from '@eslint/js';
 import eslintPluginComments from '@eslint-community/eslint-plugin-eslint-comments/configs';
+import eslintPluginStylistic from '@stylistic/eslint-plugin';
 import { defineConfig } from 'eslint/config';
 import eslintPluginN from 'eslint-plugin-n';
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
@@ -113,10 +114,20 @@ export default {
         globals: globals.nodeBuiltin,
       },
       plugins: {
+        '@stylistic': eslintPluginStylistic,
         'simple-import-sort': eslintPluginSimpleSort,
       },
       extends: [eslintPluginPromise.configs['flat/recommended']],
       rules: {
+        '@stylistic/lines-between-class-members': [
+          'error',
+          {
+            enforce: [
+              { blankLine: 'always', prev: '*', next: 'method' },
+              { blankLine: 'always', prev: 'method', next: '*' },
+            ],
+          },
+        ],
         'object-shorthand': 'error',
         'prefer-arrow-callback': 'error',
         'no-inner-declarations': 'error',
