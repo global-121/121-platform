@@ -76,7 +76,7 @@ jobs:
         run: 'npm run test:coverage'
 
       - name: 'Upload coverage report to QLTY'
-        uses: qltysh/qlty-action/coverage@ebcd284bf32e36a030afe15f1e136c7be08b9506
+        uses: qltysh/qlty-action/coverage@a46e29cfd54065ae8a2c6b1fd3446aed1b1a4257
         with:
           oidc: true
           add-prefix: ${{ env.interfacePath }}
