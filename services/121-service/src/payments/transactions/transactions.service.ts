@@ -142,14 +142,31 @@ export class TransactionsService {
           TransactionStatusEnum.error,
         ],
       });
-    if (!wasTransactionStatusSet) {
+    if (wasTransactionStatusSet) {
+      await this.transactionEventsService.createEvent({
+        context,
+        description,
+        errorMessage,
+      });
+      return;
+    }
+
+    // A transaction that already succeeded keeps its status, but the progress itself still happened and belongs in its history.
+    // Errors are not recorded on it, as the latest event's error message is shown as the transaction's error.
+    if (newTransactionStatus !== TransactionStatusEnum.waiting) {
+      return;
+    }
+    const currentTransactionStatus =
+      await this.transactionRepository.getStatusByIdOrThrow(
+        context.transactionId,
+      );
+    if (currentTransactionStatus !== TransactionStatusEnum.success) {
       return;
     }
 
     await this.transactionEventsService.createEvent({
       context,
       description,
-      errorMessage,
     });
   }
 

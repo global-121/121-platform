@@ -26,9 +26,12 @@ describe('TransactionsService', () => {
   });
 
   describe('saving initial-message progress', () => {
-    it('should not create an event when a succeeded or failed transaction cannot be set to waiting', async () => {
+    it('should not create an event when a failed transaction cannot be set to waiting', async () => {
       // Arrange
       transactionRepository.updateStatusUnlessIn.mockResolvedValue(false);
+      transactionRepository.getStatusByIdOrThrow.mockResolvedValue(
+        TransactionStatusEnum.error,
+      );
 
       // Act
       await transactionsService.saveProgressUnlessTransactionSucceededOrFailed({
@@ -47,6 +50,49 @@ describe('TransactionsService', () => {
           TransactionStatusEnum.error,
         ],
       });
+      expect(transactionEventsService.createEvent).not.toHaveBeenCalled();
+    });
+
+    it('should still create an event when a succeeded transaction cannot be set to waiting', async () => {
+      // Arrange
+      transactionRepository.updateStatusUnlessIn.mockResolvedValue(false);
+      transactionRepository.getStatusByIdOrThrow.mockResolvedValue(
+        TransactionStatusEnum.success,
+      );
+
+      // Act
+      await transactionsService.saveProgressUnlessTransactionSucceededOrFailed({
+        context,
+        description:
+          TransactionEventDescription.intersolveVoucherInitialMessageSent,
+        newTransactionStatus: TransactionStatusEnum.waiting,
+      });
+
+      // Assert
+      expect(transactionEventsService.createEvent).toHaveBeenCalledWith({
+        context,
+        description:
+          TransactionEventDescription.intersolveVoucherInitialMessageSent,
+      });
+    });
+
+    it('should not create an error event when a succeeded transaction cannot be set to error', async () => {
+      // Arrange
+      transactionRepository.updateStatusUnlessIn.mockResolvedValue(false);
+      transactionRepository.getStatusByIdOrThrow.mockResolvedValue(
+        TransactionStatusEnum.success,
+      );
+
+      // Act
+      await transactionsService.saveProgressUnlessTransactionSucceededOrFailed({
+        context,
+        description:
+          TransactionEventDescription.intersolveVoucherInitialMessageSent,
+        newTransactionStatus: TransactionStatusEnum.error,
+        errorMessage: 'send failed',
+      });
+
+      // Assert
       expect(transactionEventsService.createEvent).not.toHaveBeenCalled();
     });
 
