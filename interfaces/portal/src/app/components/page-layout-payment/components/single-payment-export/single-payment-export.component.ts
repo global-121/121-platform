@@ -62,7 +62,7 @@ export class SinglePaymentExportComponent {
     this.exportService.getExportFspInstructionsMutation({
       programId: this.programId,
       toastService: this.toastService,
-      paymentTitle: this.paymentTitle(),
+      paymentTitle: this.paymentTitle,
     }),
   );
 
