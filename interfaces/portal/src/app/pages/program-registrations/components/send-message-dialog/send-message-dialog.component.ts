@@ -144,6 +144,7 @@ export class SendMessageDialogComponent
       this.actionComplete.emit();
     },
   }));
+
   constructor() {
     const messageTypeField = this.formGroup.controls.messageType;
     const messageTemplateKeyField = this.formGroup.controls.messageTemplateKey;

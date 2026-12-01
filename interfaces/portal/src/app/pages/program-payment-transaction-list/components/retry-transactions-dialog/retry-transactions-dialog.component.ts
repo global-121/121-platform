@@ -143,6 +143,7 @@ export class RetryTransactionsDialogComponent {
       The transaction status will change to 'Processing' until received by the
       registration.`;
     });
+
   public retryFailedTransactions({
     transactionCount,
     referenceIds,

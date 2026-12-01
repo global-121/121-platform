@@ -32,9 +32,11 @@ class ResizeObserverMock {
   observe(): void {
     return;
   }
+
   unobserve(): void {
     return;
   }
+
   disconnect(): void {
     return;
   }
