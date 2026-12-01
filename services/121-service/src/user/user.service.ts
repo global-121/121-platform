@@ -5,7 +5,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Request } from 'express';
 import * as jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
-import { DataSource, EntityManager, Equal, In, Repository } from 'typeorm';
+import { Equal, In, Repository } from 'typeorm';
 
 import { IS_DEVELOPMENT } from '@121-service/src/config';
 import { DEFAULT_DISPLAY_NAME } from '@121-service/src/emails/emails.const';
@@ -56,6 +56,7 @@ import { DefaultUserRole } from '@121-service/src/user/enum/user-role.enum';
 import { UserType } from '@121-service/src/user/enum/user-type-enum';
 import { UserData, UserRO } from '@121-service/src/user/user.interface';
 import { UserAccessGroupAssignmentsService } from '@121-service/src/user/user-access-group-assignments/user-access-group-assignments.service';
+import { UserApiKeyEntity } from '@121-service/src/user/user-api-keys/user-api-key.entity';
 import { UserApiKeysService } from '@121-service/src/user/user-api-keys/user-api-keys.service';
 import { UserEmailsService } from '@121-service/src/user/user-emails/user-emails.service';
 import { ONE_TIME_PASSWORD_EXPIRATION_MINUTES } from '@121-service/src/user/user-one-time-password/user-one-time-password.const';
@@ -82,7 +83,6 @@ export class UserService {
     private readonly userOneTimePasswordsService: UserOneTimePasswordsService,
     private readonly userApiKeysService: UserApiKeysService,
     private readonly azureLogService: AzureLogService,
-    private readonly dataSource: DataSource,
   ) {}
 
   public async login(loginUserDto: LoginUserDto): Promise<LoginResponseDto> {
@@ -572,22 +572,14 @@ export class UserService {
     username: string;
     createdByUserId: number;
   }): Promise<CreateMachineUserResponseDto> {
-    const { userEntity, apiKey } = await this.dataSource.transaction(
-      async (manager) => {
-        const userEntity = await this.create(
-          username,
-          null,
-          this.generateStrongPassword(),
-          UserType.machine,
-          false,
-          manager,
-        );
-        const { apiKey } = await this.userApiKeysService.createApiKey({
-          userId: userEntity.id,
-          manager,
-        });
-        return { userEntity, apiKey };
-      },
+    const { apiKey, hashedApiKey } = this.userApiKeysService.generateApiKey();
+    const userEntity = await this.create(
+      username,
+      null,
+      this.generateStrongPassword(),
+      UserType.machine,
+      false,
+      hashedApiKey,
     );
     this.azureLogService.trackEvent({
       name: MachineUserAuditEventName.created,
@@ -610,13 +602,11 @@ export class UserService {
     password: string,
     userType: UserType,
     isEntraUser = false,
-    manager?: EntityManager,
+    hashedApiKey?: string,
   ): Promise<UserEntity> {
-    const userRepository =
-      manager?.getRepository(UserEntity) ?? this.userRepository;
     username = username.toLowerCase();
     // check uniqueness of email
-    const qb = userRepository
+    const qb = this.userRepository
       .createQueryBuilder('user')
       .where('user.username = :username', { username });
 
@@ -637,7 +627,12 @@ export class UserService {
     newUser.userType = userType;
     newUser.isEntraUser = isEntraUser;
     newUser.displayName = displayName || username.split('@')[0];
-    return await userRepository.save(newUser);
+    if (hashedApiKey) {
+      const userApiKey = new UserApiKeyEntity();
+      userApiKey.apiKey = hashedApiKey;
+      newUser.userApiKey = userApiKey;
+    }
+    return await this.userRepository.save(newUser);
   }
 
   public async updatePassword(dto: UpdateUserPasswordDto): Promise<UserRO> {

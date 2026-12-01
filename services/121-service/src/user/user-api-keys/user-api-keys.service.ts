@@ -1,9 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import crypto from 'node:crypto';
 
-import { CreateApiKeyParams } from '@121-service/src/user/user-api-keys/interfaces/create-api-key-params.interface';
-import { CreateApiKeyResult } from '@121-service/src/user/user-api-keys/interfaces/create-api-key-result.interface';
 import { DeleteApiKeyParams } from '@121-service/src/user/user-api-keys/interfaces/delete-api-key-params.interface';
+import { GenerateApiKeyResult } from '@121-service/src/user/user-api-keys/interfaces/generate-api-key-result.interface';
 import { GetUserIdByApiKeyParams } from '@121-service/src/user/user-api-keys/interfaces/get-user-id-by-api-key-params.interface';
 import { GetUserIdByApiKeyResult } from '@121-service/src/user/user-api-keys/interfaces/get-user-id-by-api-key-result.interface';
 import { API_KEY_BYTE_LENGTH } from '@121-service/src/user/user-api-keys/user-api-key.const';
@@ -15,25 +14,15 @@ export class UserApiKeysService {
     private readonly userApiKeyRepository: UserApiKeyRepository,
   ) {}
 
-  public async createApiKey({
-    userId,
-    manager,
-  }: CreateApiKeyParams): Promise<CreateApiKeyResult> {
-    const apiKey = this.generateApiKey();
-    await this.userApiKeyRepository.createForUser({
-      userId,
-      apiKey: this.hashApiKey({ apiKey }),
-      manager,
-    });
-    return { apiKey };
+  public generateApiKey(): GenerateApiKeyResult {
+    const apiKey = crypto
+      .randomBytes(API_KEY_BYTE_LENGTH)
+      .toString('base64url');
+    return { apiKey, hashedApiKey: this.hashApiKey({ apiKey }) };
   }
 
   public async deleteApiKey({ userId }: DeleteApiKeyParams): Promise<void> {
     await this.userApiKeyRepository.deleteForUser({ userId });
-  }
-
-  private generateApiKey(): string {
-    return crypto.randomBytes(API_KEY_BYTE_LENGTH).toString('base64url');
   }
 
   private hashApiKey({ apiKey }: { apiKey: string }): string {
