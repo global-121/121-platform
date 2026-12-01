@@ -37,7 +37,7 @@ describe('IntersolveVoucherService', () => {
 
       // Assert
       expect(
-        transactionsService.saveProgressUnlessTransactionFailed,
+        transactionsService.saveProgressUnlessTransactionSucceededOrFailed,
       ).toHaveBeenCalledWith({
         context: {
           transactionId: mockTransactionId,
@@ -63,7 +63,7 @@ describe('IntersolveVoucherService', () => {
 
       // Assert
       expect(
-        transactionsService.saveProgressUnlessTransactionFailed,
+        transactionsService.saveProgressUnlessTransactionSucceededOrFailed,
       ).toHaveBeenCalledWith({
         context: {
           transactionId: mockTransactionId,

@@ -4,6 +4,7 @@ import { IntersolveVoucherService } from '@121-service/src/fsp-integrations/inte
 import { TransactionJobService } from '@121-service/src/fsp-integrations/transaction-jobs/interfaces/transaction-job-service.interface';
 import { TransactionJobsHelperService } from '@121-service/src/fsp-integrations/transaction-jobs/services/transaction-jobs-helper.service';
 import { IntersolveVoucherTransactionJobDto } from '@121-service/src/fsp-integrations/transaction-queues/dto/intersolve-voucher-transaction-job.dto';
+import { TransactionStatusEnum } from '@121-service/src/payments/transactions/enums/transaction-status.enum';
 import { TransactionEventDescription } from '@121-service/src/payments/transactions/transaction-events/enum/transaction-event-description.enum';
 import { TransactionEventCreationContext } from '@121-service/src/payments/transactions/transaction-events/interfaces/transaction-event-creation-context.interfac';
 import { TransactionsService } from '@121-service/src/payments/transactions/transactions.service';
@@ -56,10 +57,17 @@ export class TransactionJobsIntersolveVoucherService
       return;
     }
 
+    // The transaction was already set to 'waiting' at job start. Setting it again here could overwrite
+    // a 'success' that an incoming WhatsApp reply set in the meantime.
+    const newTransactionStatus =
+      sendIndividualPaymentResult.status === TransactionStatusEnum.waiting
+        ? undefined
+        : sendIndividualPaymentResult.status;
+
     await this.transactionsService.saveProgress({
       context: transactionEventContext,
       description: TransactionEventDescription.intersolveVoucherCreationRequest,
-      newTransactionStatus: sendIndividualPaymentResult.status,
+      newTransactionStatus,
       errorMessage: sendIndividualPaymentResult.message ?? undefined,
     });
   }

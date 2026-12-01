@@ -26,12 +26,12 @@ describe('TransactionsService', () => {
   });
 
   describe('saving initial-message progress', () => {
-    it('should not create an event when a failed transaction cannot be set to waiting', async () => {
+    it('should not create an event when a succeeded or failed transaction cannot be set to waiting', async () => {
       // Arrange
       transactionRepository.updateStatusUnlessIn.mockResolvedValue(false);
 
       // Act
-      await transactionsService.saveProgressUnlessTransactionFailed({
+      await transactionsService.saveProgressUnlessTransactionSucceededOrFailed({
         context,
         description:
           TransactionEventDescription.intersolveVoucherInitialMessageSent,
@@ -42,7 +42,10 @@ describe('TransactionsService', () => {
       expect(transactionRepository.updateStatusUnlessIn).toHaveBeenCalledWith({
         transactionId: context.transactionId,
         newTransactionStatus: TransactionStatusEnum.waiting,
-        excludedStatuses: [TransactionStatusEnum.error],
+        excludedStatuses: [
+          TransactionStatusEnum.success,
+          TransactionStatusEnum.error,
+        ],
       });
       expect(transactionEventsService.createEvent).not.toHaveBeenCalled();
     });
@@ -52,7 +55,7 @@ describe('TransactionsService', () => {
       transactionRepository.updateStatusUnlessIn.mockResolvedValue(true);
 
       // Act
-      await transactionsService.saveProgressUnlessTransactionFailed({
+      await transactionsService.saveProgressUnlessTransactionSucceededOrFailed({
         context,
         description:
           TransactionEventDescription.intersolveVoucherInitialMessageSent,
@@ -73,7 +76,7 @@ describe('TransactionsService', () => {
       transactionRepository.updateStatusUnlessIn.mockResolvedValue(true);
 
       // Act
-      await transactionsService.saveProgressUnlessTransactionFailed({
+      await transactionsService.saveProgressUnlessTransactionSucceededOrFailed({
         context,
         description:
           TransactionEventDescription.intersolveVoucherInitialMessageSent,
@@ -85,7 +88,10 @@ describe('TransactionsService', () => {
       expect(transactionRepository.updateStatusUnlessIn).toHaveBeenCalledWith({
         transactionId: context.transactionId,
         newTransactionStatus: TransactionStatusEnum.error,
-        excludedStatuses: [TransactionStatusEnum.error],
+        excludedStatuses: [
+          TransactionStatusEnum.success,
+          TransactionStatusEnum.error,
+        ],
       });
       expect(transactionEventsService.createEvent).toHaveBeenCalledWith({
         context,

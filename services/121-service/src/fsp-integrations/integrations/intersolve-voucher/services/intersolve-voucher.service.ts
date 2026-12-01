@@ -473,7 +473,8 @@ export class IntersolveVoucherService {
       programFspConfigurationId,
     };
 
-    await this.transactionsService.saveProgressUnlessTransactionFailed({
+    await this.transactionsService.saveProgressUnlessTransactionSucceededOrFailed(
+      {
       context,
       description:
         TransactionEventDescription.intersolveVoucherInitialMessageSent,

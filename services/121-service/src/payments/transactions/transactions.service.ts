@@ -120,7 +120,7 @@ export class TransactionsService {
     }
   }
 
-  public async saveProgressUnlessTransactionFailed({
+  public async saveProgressUnlessTransactionSucceededOrFailed({
     context,
     description,
     errorMessage,
@@ -138,6 +138,7 @@ export class TransactionsService {
         transactionId: context.transactionId,
         newTransactionStatus,
         excludedStatuses: [
+          TransactionStatusEnum.success,
           TransactionStatusEnum.error,
         ],
       });

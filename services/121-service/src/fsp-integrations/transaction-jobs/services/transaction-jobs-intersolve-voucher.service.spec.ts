@@ -4,7 +4,9 @@ import { IntersolveVoucherService } from '@121-service/src/fsp-integrations/inte
 import { TransactionJobsHelperService } from '@121-service/src/fsp-integrations/transaction-jobs/services/transaction-jobs-helper.service';
 import { TransactionJobsIntersolveVoucherService } from '@121-service/src/fsp-integrations/transaction-jobs/services/transaction-jobs-intersolve-voucher.service';
 import { IntersolveVoucherTransactionJobDto } from '@121-service/src/fsp-integrations/transaction-queues/dto/intersolve-voucher-transaction-job.dto';
+import { PaTransactionResultDto } from '@121-service/src/payments/dto/payment-transaction-result.dto';
 import { TransactionStatusEnum } from '@121-service/src/payments/transactions/enums/transaction-status.enum';
+import { TransactionEventDescription } from '@121-service/src/payments/transactions/transaction-events/enum/transaction-event-description.enum';
 import { TransactionsService } from '@121-service/src/payments/transactions/transactions.service';
 import { ProgramFspConfigurationRepository } from '@121-service/src/program-fsp-configurations/program-fsp-configurations.repository';
 
@@ -70,6 +72,58 @@ describe('TransactionJobsIntersolveVoucherService', () => {
       ).toHaveBeenCalled();
       expect(transactionsService.saveProgress).toHaveBeenCalled();
       expect(intersolveVoucherService.sendIndividualPayment).toHaveBeenCalled();
+    });
+
+    it('should not set the transaction status again when the voucher is waiting for a WhatsApp reply', async () => {
+      // Arrange
+      programFspConfigurationRepository.getUsernamePasswordProperties.mockResolvedValue(
+        { username: 'user', password: 'pass' },
+      );
+      intersolveVoucherService.sendIndividualPayment.mockResolvedValue({
+        referenceId: mockedIntersolveVoucherTransactionJob.referenceId,
+        status: TransactionStatusEnum.waiting,
+      } as PaTransactionResultDto);
+
+      // Act
+      await service.processTransactionJob(
+        mockedIntersolveVoucherTransactionJob,
+      );
+
+      // Assert
+      expect(transactionsService.saveProgress).toHaveBeenCalledWith(
+        expect.objectContaining({
+          description:
+            TransactionEventDescription.intersolveVoucherCreationRequest,
+          newTransactionStatus: undefined,
+        }),
+      );
+    });
+
+    it('should set the transaction to error when creating the voucher failed', async () => {
+      // Arrange
+      programFspConfigurationRepository.getUsernamePasswordProperties.mockResolvedValue(
+        { username: 'user', password: 'pass' },
+      );
+      intersolveVoucherService.sendIndividualPayment.mockResolvedValue({
+        referenceId: mockedIntersolveVoucherTransactionJob.referenceId,
+        status: TransactionStatusEnum.error,
+        message: 'Creating intersolve voucher failed',
+      } as PaTransactionResultDto);
+
+      // Act
+      await service.processTransactionJob(
+        mockedIntersolveVoucherTransactionJob,
+      );
+
+      // Assert
+      expect(transactionsService.saveProgress).toHaveBeenCalledWith(
+        expect.objectContaining({
+          description:
+            TransactionEventDescription.intersolveVoucherCreationRequest,
+          newTransactionStatus: TransactionStatusEnum.error,
+          errorMessage: 'Creating intersolve voucher failed',
+        }),
+      );
     });
   });
 });
