@@ -128,6 +128,15 @@ export default {
             ],
           },
         ],
+        '@stylistic/padding-line-between-statements': [
+          'error',
+          { blankLine: 'always', prev: '*', next: 'return' },
+          {
+            blankLine: 'always',
+            prev: ['if', 'for', 'while', 'switch', 'try'],
+            next: '*',
+          },
+        ],
         'object-shorthand': 'error',
         'prefer-arrow-callback': 'error',
         'no-inner-declarations': 'error',

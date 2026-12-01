@@ -30,7 +30,7 @@
     "npm": ">=11"
   },
   "scripts": {
-    "test": "npm run lint",
+    "test": "node --test && npm run lint",
     "lint": "eslint . --cache",
     "fix": "npm run lint -- --fix"
   }
