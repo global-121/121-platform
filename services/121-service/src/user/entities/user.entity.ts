@@ -6,6 +6,7 @@ import {
   Entity,
   Index,
   OneToMany,
+  OneToOne,
   Relation,
 } from 'typeorm';
 
@@ -15,6 +16,7 @@ import { ProgramAidworkerAssignmentEntity } from '@121-service/src/programs/prog
 import { ProgramAttachmentEntity } from '@121-service/src/programs/program-attachments/program-attachment.entity';
 import { RegistrationEntity } from '@121-service/src/registration/entities/registration.entity';
 import { UserType } from '@121-service/src/user/enum/user-type-enum';
+import { UserApiKeyEntity } from '@121-service/src/user/user-api-keys/user-api-key.entity';
 import { WrapperType } from '@121-service/src/wrapper.type';
 
 @Entity('user')
@@ -81,4 +83,10 @@ export class UserEntity extends Base121Entity {
 
   @OneToMany(() => ProgramAttachmentEntity, (attachments) => attachments.user)
   public uploadedAttachments: Relation<ProgramAttachmentEntity[]>;
+
+  @OneToOne(() => UserApiKeyEntity, (userApiKey) => userApiKey.user, {
+    cascade: ['insert'],
+    onDelete: 'NO ACTION',
+  })
+  public userApiKey?: Relation<UserApiKeyEntity>;
 }
