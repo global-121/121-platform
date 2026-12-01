@@ -222,10 +222,15 @@ export class ExportService {
     };
   }
 
-  getExportFspInstructionsMutation(
-    programId: Signal<number | string>,
-    toastService: ToastService,
-  ): CreateMutationOptions<
+  getExportFspInstructionsMutation({
+    programId,
+    toastService,
+    paymentTitle,
+  }: {
+    programId: Signal<number | string>;
+    toastService: ToastService;
+    paymentTitle: string;
+  }): CreateMutationOptions<
     { data: Record<string, unknown>[]; fileName: string }[],
     Error,
     { paymentId: string }
@@ -242,7 +247,7 @@ export class ExportService {
         );
 
         return exportResult.map((fspInstructionPerProgramFspConfig) => {
-          const exportFileName = `payment#${paymentId}-${fspInstructionPerProgramFspConfig.fileNamePrefix}-fsp-instructions`;
+          const exportFileName = `payment#${paymentId}-${paymentTitle}-${fspInstructionPerProgramFspConfig.fileNamePrefix}-fsp-instructions`;
 
           return {
             data: fspInstructionPerProgramFspConfig.data,

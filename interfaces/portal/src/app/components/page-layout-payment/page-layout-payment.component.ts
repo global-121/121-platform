@@ -139,9 +139,11 @@ export class PageLayoutPaymentComponent {
   );
 
   program = injectQuery(this.programApiService.getProgram(this.programId));
+
   paymentStatus = injectQuery(
     this.paymentApiService.getPaymentStatus(this.programId),
   );
+
   paymentAggregate = injectQuery(() => ({
     ...this.paymentApiService.getPaymentAggregationFull({
       programId: this.programId,
@@ -170,6 +172,7 @@ export class PageLayoutPaymentComponent {
       return 1000;
     },
   }));
+
   payments = injectQuery(
     this.paymentApiService.getPaymentAggregationsSummaries(this.programId),
   );
