@@ -5,7 +5,10 @@ import { UserEntity } from '@121-service/src/user/entities/user.entity';
 
 @Entity('user_api_key')
 export class UserApiKeyEntity extends Base121Entity {
-  @OneToOne(() => UserEntity, { onDelete: 'CASCADE', nullable: false })
+  @OneToOne(() => UserEntity, (user) => user.userApiKey, {
+    onDelete: 'CASCADE',
+    nullable: false,
+  })
   @JoinColumn({ name: 'userId' })
   public user: Relation<UserEntity>;
   @Column()

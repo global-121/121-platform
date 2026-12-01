@@ -1,5 +1,5 @@
 import { InjectRepository } from '@nestjs/typeorm';
-import { EntityManager, Equal, Repository } from 'typeorm';
+import { Equal, Repository } from 'typeorm';
 
 import { UserApiKeyEntity } from '@121-service/src/user/user-api-keys/user-api-key.entity';
 
@@ -13,18 +13,6 @@ export class UserApiKeyRepository extends Repository<UserApiKeyEntity> {
       baseRepository.manager,
       baseRepository.queryRunner,
     );
-  }
-
-  public async createForUser({
-    userId,
-    apiKey,
-    manager,
-  }: {
-    userId: number;
-    apiKey: string;
-    manager: EntityManager;
-  }): Promise<void> {
-    await manager.getRepository(UserApiKeyEntity).insert({ userId, apiKey });
   }
 
   public async deleteForUser({ userId }: { userId: number }): Promise<void> {

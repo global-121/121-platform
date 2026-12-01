@@ -1,6 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import crypto from 'node:crypto';
-import { EntityManager } from 'typeorm';
 
 import { UserApiKeyEntity } from '@121-service/src/user/user-api-keys/user-api-key.entity';
 import { UserApiKeyRepository } from '@121-service/src/user/user-api-keys/user-api-key.repository';
@@ -12,7 +11,6 @@ describe('UserApiKeysService', () => {
 
   const hashApiKey = ({ apiKey }: { apiKey: string }): string =>
     crypto.createHash('sha256').update(apiKey).digest('hex');
-  const manager = {} as EntityManager;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -21,7 +19,6 @@ describe('UserApiKeysService', () => {
         {
           provide: UserApiKeyRepository,
           useValue: {
-            createForUser: jest.fn(),
             deleteForUser: jest.fn(),
             getByApiKey: jest.fn(),
           },
@@ -33,37 +30,27 @@ describe('UserApiKeysService', () => {
     userApiKeyRepository = module.get(UserApiKeyRepository);
   });
 
-  describe('when creating an API key', () => {
-    it('returns a 256-bit base64url encoded key', async () => {
+  describe('when generating an API key', () => {
+    it('returns a 256-bit base64url encoded key', () => {
       // Act
-      const { apiKey } = await service.createApiKey({ userId: 1, manager });
+      const { apiKey } = service.generateApiKey();
 
       // Assert
       expect(apiKey).toMatch(/^[A-Za-z0-9_-]{43}$/);
     });
 
-    it('stores only the SHA-256 hash of the key within the given transaction', async () => {
+    it('returns the SHA-256 hash of the key to store', () => {
       // Act
-      const { apiKey } = await service.createApiKey({ userId: 1, manager });
+      const { apiKey, hashedApiKey } = service.generateApiKey();
 
       // Assert
-      expect(userApiKeyRepository.createForUser).toHaveBeenCalledWith({
-        userId: 1,
-        apiKey: hashApiKey({ apiKey }),
-        manager,
-      });
+      expect(hashedApiKey).toBe(hashApiKey({ apiKey }));
     });
 
-    it('returns a different key on every call', async () => {
+    it('returns a different key on every call', () => {
       // Act
-      const { apiKey: firstApiKey } = await service.createApiKey({
-        userId: 1,
-        manager,
-      });
-      const { apiKey: secondApiKey } = await service.createApiKey({
-        userId: 2,
-        manager,
-      });
+      const { apiKey: firstApiKey } = service.generateApiKey();
+      const { apiKey: secondApiKey } = service.generateApiKey();
 
       // Assert
       expect(firstApiKey).not.toBe(secondApiKey);

@@ -3,7 +3,7 @@ import { HttpException } from '@nestjs/common/exceptions/http.exception';
 import { REQUEST } from '@nestjs/core';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { DataSource, EntityManager, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 
 import { EmailDeliveryError } from '@121-service/src/emails/errors/email-delivery.error';
 import { env } from '@121-service/src/env';
@@ -48,17 +48,12 @@ describe('UserService', () => {
   let userOneTimePasswordsService: UserOneTimePasswordsService;
   let userApiKeysService: UserApiKeysService;
   let azureLogService: AzureLogService;
-  let transactionManager: EntityManager;
 
   const mockRequest = {
     headers: {},
   };
 
   beforeEach(async () => {
-    transactionManager = {
-      getRepository: jest.fn(() => userRepository),
-    } as unknown as EntityManager;
-
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         UserService,
@@ -116,20 +111,11 @@ describe('UserService', () => {
         },
         {
           provide: UserApiKeysService,
-          useValue: { createApiKey: jest.fn(), deleteApiKey: jest.fn() },
+          useValue: { generateApiKey: jest.fn(), deleteApiKey: jest.fn() },
         },
         {
           provide: AzureLogService,
           useValue: { logError: jest.fn(), trackEvent: jest.fn() },
-        },
-        {
-          provide: DataSource,
-          useValue: {
-            transaction: jest.fn(
-              (work: (manager: EntityManager) => Promise<unknown>) =>
-                work(transactionManager),
-            ),
-          },
         },
       ],
     }).compile();
@@ -182,16 +168,17 @@ describe('UserService', () => {
         .mockImplementation(
           async (user) => ({ ...user, id: 7 }) as unknown as UserEntity,
         );
-      jest
-        .spyOn(userApiKeysService, 'createApiKey')
-        .mockResolvedValue({ apiKey: 'plaintext-api-key' });
+      jest.spyOn(userApiKeysService, 'generateApiKey').mockReturnValue({
+        apiKey: 'plaintext-api-key',
+        hashedApiKey: 'hashed-api-key',
+      });
     });
 
     afterEach(() => {
       jest.restoreAllMocks();
     });
 
-    it('creates a machine user and returns the plaintext API key', async () => {
+    it('creates a machine user with only the hashed API key and returns the plaintext API key', async () => {
       // Arrange
       mockUsernameIsAvailable({ isAvailable: true });
 
@@ -202,16 +189,14 @@ describe('UserService', () => {
       });
 
       // Assert
+      expect(userRepository.save).toHaveBeenCalledTimes(1);
       expect(userRepository.save).toHaveBeenCalledWith(
         expect.objectContaining({
           username: 'espo-connector',
           userType: UserType.machine,
+          userApiKey: expect.objectContaining({ apiKey: 'hashed-api-key' }),
         }),
       );
-      expect(userApiKeysService.createApiKey).toHaveBeenCalledWith({
-        userId: 7,
-        manager: transactionManager,
-      });
       expect(result).toEqual({
         id: 7,
         username: 'espo-connector',
@@ -236,7 +221,7 @@ describe('UserService', () => {
       });
     });
 
-    it('does not create an API key when the username is already taken', async () => {
+    it('does not save anything when the username is already taken', async () => {
       // Arrange
       mockUsernameIsAvailable({ isAvailable: false });
 
@@ -247,25 +232,7 @@ describe('UserService', () => {
           createdByUserId: 1,
         }),
       ).rejects.toMatchObject({ status: HttpStatus.BAD_REQUEST });
-      expect(userApiKeysService.createApiKey).not.toHaveBeenCalled();
-      expect(azureLogService.trackEvent).not.toHaveBeenCalled();
-    });
-
-    it('fails and does not log the creation when storing the API key fails', async () => {
-      // Arrange
-      mockUsernameIsAvailable({ isAvailable: true });
-      const storeError = new Error('Storing API key failed');
-      jest
-        .spyOn(userApiKeysService, 'createApiKey')
-        .mockRejectedValue(storeError);
-
-      // Act & Assert
-      await expect(
-        service.createMachineUser({
-          username: 'espo-connector',
-          createdByUserId: 1,
-        }),
-      ).rejects.toBe(storeError);
+      expect(userRepository.save).not.toHaveBeenCalled();
       expect(azureLogService.trackEvent).not.toHaveBeenCalled();
     });
   });
