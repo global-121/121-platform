@@ -28,7 +28,6 @@ import {
 import { AssignedAccessGroupDto } from '@121-service/src/user/dto/assigned-access-group.dto';
 import { changePasswordWithoutCurrentPasswordDto } from '@121-service/src/user/dto/change-password-without-current-password.dto';
 import { CookieSettingsDto } from '@121-service/src/user/dto/cookie-settings.dto';
-import { CreateMachineUserResponseDto } from '@121-service/src/user/dto/create-machine-user-response.dto';
 import { CreateUsersDto } from '@121-service/src/user/dto/create-user.dto';
 import { CreateUserRoleDto } from '@121-service/src/user/dto/create-user-role.dto';
 import { FindUserReponseDto } from '@121-service/src/user/dto/find-user-response.dto';
@@ -54,6 +53,8 @@ import { MachineUserAuditEventName } from '@121-service/src/user/enum/machine-us
 import { PermissionEnum } from '@121-service/src/user/enum/permission.enum';
 import { DefaultUserRole } from '@121-service/src/user/enum/user-role.enum';
 import { UserType } from '@121-service/src/user/enum/user-type-enum';
+import { CreateMachineUserParams } from '@121-service/src/user/interfaces/create-machine-user-params.interface';
+import { CreateMachineUserResult } from '@121-service/src/user/interfaces/create-machine-user-result.interface';
 import { UserData, UserRO } from '@121-service/src/user/user.interface';
 import { UserAccessGroupAssignmentsService } from '@121-service/src/user/user-access-group-assignments/user-access-group-assignments.service';
 import { UserApiKeyEntity } from '@121-service/src/user/user-api-keys/user-api-key.entity';
@@ -568,10 +569,7 @@ export class UserService {
   public async createMachineUser({
     username,
     createdByUserId,
-  }: {
-    username: string;
-    createdByUserId: number;
-  }): Promise<CreateMachineUserResponseDto> {
+  }: CreateMachineUserParams): Promise<CreateMachineUserResult> {
     const { apiKey, hashedApiKey } = this.userApiKeysService.generateApiKey();
     const userEntity = await this.create(
       username,
