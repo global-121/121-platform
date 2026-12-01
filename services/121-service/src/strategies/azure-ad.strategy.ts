@@ -43,6 +43,7 @@ export class AzureAdStrategy
 {
   private userService: UserService;
   private userAccessGroupAssignmentsService: UserAccessGroupAssignmentsService;
+
   constructor(private moduleRef: ModuleRef) {
     super({
       identityMetadata: `https://${config.metadata.authority}/common/${config.metadata.version}/${config.metadata.discovery}`,

@@ -52,6 +52,7 @@ export class CronjobExecutionService {
         this.cooperativeBankOfOromiaAccountManagementService.retrieveAndUpsertAccountInformation(),
     );
   }
+
   public async cronRetrieveAndUpdatedUnusedIntersolveVouchers(): Promise<void> {
     await this.cronjobExecutionHelperService.executeWithLogging(
       'cronRetrieveAndUpdatedUnusedIntersolveVouchers',

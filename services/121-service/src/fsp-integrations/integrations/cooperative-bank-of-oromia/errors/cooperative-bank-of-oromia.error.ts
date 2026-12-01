@@ -8,6 +8,7 @@ type DuplicateOrFailState =
 // Duplicate and success states are not considered errors
 export class CooperativeBankOfOromiaError extends Error {
   type: DuplicateOrFailState;
+
   constructor(type: DuplicateOrFailState, message?: string) {
     super(message);
     this.message = `CooperativeBankOfOromia Error: ${message}`;

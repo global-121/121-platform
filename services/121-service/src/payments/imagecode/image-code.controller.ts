@@ -15,6 +15,7 @@ import { sendImageResponse } from '@121-service/src/utils/send-image-response.he
 @Controller('notifications/imageCode')
 export class ImageCodeController {
   private readonly imageCodeService: ImageCodeService;
+
   public constructor(imageCodeService: ImageCodeService) {
     this.imageCodeService = imageCodeService;
   }

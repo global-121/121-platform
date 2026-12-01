@@ -50,6 +50,7 @@ import { WrapperType } from '@121-service/src/wrapper.type';
 @Controller()
 export class MetricsController {
   private readonly metricsService: MetricsService;
+
   public constructor(metricsService: MetricsService) {
     this.metricsService = metricsService;
   }

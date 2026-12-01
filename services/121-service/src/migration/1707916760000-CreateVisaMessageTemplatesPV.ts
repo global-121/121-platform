@@ -96,6 +96,7 @@ export class CreateVisaMessageTemplatesPV1707916760000 implements MigrationInter
       }
     }
   }
+
   public async down(_queryRunner: QueryRunner): Promise<void> {
     // Nothing to do
   }

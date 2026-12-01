@@ -32,6 +32,7 @@ export class ScopedQueryBuilder<
     super(query);
     // Copy other properties if needed
   }
+
   // Would be better if there was a way to give an error before runtime
   override where(): this {
     // The reason for this error is that you else overwrite the .where of the scoped repository
