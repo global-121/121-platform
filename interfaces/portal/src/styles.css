@@ -323,14 +323,6 @@ svg-icon svg {
         }
       }
     }
-
-    /* Styling for the filter button when active
-       Currently broken: https://github.com/primefaces/primeng/issues/16576
-       .p-datatable-column-filter-button.p-column-filter-menu-button-active,
-       .p-datatable-column-filter-button.p-column-filter-menu-button-active:hover,
-       .p-datatable-column-filter-button.p-column-filter-menu-button-active:focus {
-         @apply bg-purple-100 text-purple-900;
-       } */
   }
 
   .p-chip {
