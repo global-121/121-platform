@@ -188,7 +188,7 @@ export class BasicAuthLoginOneTimePasswordStepComponent {
     }
 
     if (
-      this.formGroup.controls.oneTimePassword.getRawValue().length ===
+      this.formGroup.controls.oneTimePassword.getRawValue().trim().length ===
       ONE_TIME_PASSWORD_LENGTH
     ) {
       this.submitOneTimePassword();
