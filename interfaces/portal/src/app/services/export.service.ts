@@ -229,7 +229,7 @@ export class ExportService {
   }: {
     programId: Signal<number | string>;
     toastService: ToastService;
-    paymentTitle: string;
+    paymentTitle: Signal<string>;
   }): CreateMutationOptions<
     { data: Record<string, unknown>[]; fileName: string }[],
     Error,
@@ -247,7 +247,7 @@ export class ExportService {
         );
 
         return exportResult.map((fspInstructionPerProgramFspConfig) => {
-          const exportFileName = `payment#${paymentId}-${paymentTitle}-${fspInstructionPerProgramFspConfig.fileNamePrefix}-fsp-instructions`;
+          const exportFileName = `payment#${paymentId}-${paymentTitle()}-${fspInstructionPerProgramFspConfig.fileNamePrefix}-fsp-instructions`;
 
           return {
             data: fspInstructionPerProgramFspConfig.data,
