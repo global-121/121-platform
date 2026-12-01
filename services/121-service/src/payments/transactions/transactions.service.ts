@@ -227,16 +227,7 @@ export class TransactionsService {
     errorMessage?: string;
     newTransactionStatus?: TransactionStatusEnum;
   }) {
-    // In these cases programFspConfigurationId is not directly known, so inferred from latest event before this one
-    const latestEvent =
-      await this.transactionEventsScopedRepository.findLatestEventByTransactionId(
-        transactionId,
-      );
-    const context: TransactionEventCreationContext = {
-      transactionId,
-      userId: null,
-      programFspConfigurationId: latestEvent.programFspConfigurationId,
-    };
+    const context = await this.getContextFromLatestEvent(transactionId);
 
     await this.saveProgress({
       context,
@@ -244,5 +235,47 @@ export class TransactionsService {
       errorMessage,
       newTransactionStatus,
     });
+  }
+
+  public async saveErrorFromExternalSourceUnlessTransactionSucceeded({
+    transactionId,
+    description,
+    errorMessage,
+  }: {
+    transactionId: number;
+    description: TransactionEventDescription;
+    errorMessage?: string;
+  }): Promise<void> {
+    const wasTransactionStatusSet =
+      await this.transactionRepository.updateStatusUnlessIn({
+        transactionId,
+        newTransactionStatus: TransactionStatusEnum.error,
+        excludedStatuses: [TransactionStatusEnum.success],
+      });
+    if (!wasTransactionStatusSet) {
+      return;
+    }
+
+    const context = await this.getContextFromLatestEvent(transactionId);
+    await this.transactionEventsService.createEvent({
+      context,
+      description,
+      errorMessage,
+    });
+  }
+
+  // From an external source programFspConfigurationId is not directly known, so it is inferred from the latest event
+  private async getContextFromLatestEvent(
+    transactionId: number,
+  ): Promise<TransactionEventCreationContext> {
+    const latestEvent =
+      await this.transactionEventsScopedRepository.findLatestEventByTransactionId(
+        transactionId,
+      );
+    return {
+      transactionId,
+      userId: null,
+      programFspConfigurationId: latestEvent.programFspConfigurationId,
+    };
   }
 }
