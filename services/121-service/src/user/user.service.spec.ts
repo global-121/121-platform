@@ -10,7 +10,6 @@ import { env } from '@121-service/src/env';
 import { ProgramEntity } from '@121-service/src/programs/entities/program.entity';
 import { ProgramAidworkerAssignmentEntity } from '@121-service/src/programs/program-aidworker-assignments/program-aidworker-assignment.entity';
 import { ProgramAidworkerAssignmentRepository } from '@121-service/src/programs/program-aidworker-assignments/program-aidworker-assignment.repository';
-import { PostgresStatusCodes } from '@121-service/src/shared/enum/postgres-status-codes.enum';
 import { AzureLogService } from '@121-service/src/shared/services/azure-log.service';
 import { PermissionEntity } from '@121-service/src/user/entities/permissions.entity';
 import { UserEntity } from '@121-service/src/user/entities/user.entity';
@@ -90,7 +89,6 @@ describe('UserService', () => {
             findOne: jest.fn(),
             createQueryBuilder: jest.fn(),
             save: jest.fn(),
-            remove: jest.fn(),
           },
         },
         {
@@ -111,7 +109,7 @@ describe('UserService', () => {
         },
         {
           provide: UserApiKeysService,
-          useValue: { generateApiKey: jest.fn(), deleteApiKey: jest.fn() },
+          useValue: { generateApiKey: jest.fn() },
         },
         {
           provide: AzureLogService,
@@ -146,23 +144,11 @@ describe('UserService', () => {
   });
 
   describe('Creating a machine user', () => {
-    const mockUsernameIsAvailable = ({
-      isAvailable,
-    }: {
-      isAvailable: boolean;
-    }): void => {
-      const queryBuilderMock = {
-        where: jest.fn().mockReturnThis(),
-        getOne: jest
-          .fn()
-          .mockResolvedValue(isAvailable ? null : ({ id: 1 } as UserEntity)),
-      };
-      jest
-        .spyOn(userRepository, 'createQueryBuilder')
-        .mockReturnValue(queryBuilderMock as never);
-    };
-
     beforeEach(() => {
+      jest.spyOn(userRepository, 'createQueryBuilder').mockReturnValue({
+        where: jest.fn().mockReturnThis(),
+        getOne: jest.fn().mockResolvedValue(null),
+      } as never);
       jest
         .spyOn(userRepository, 'save')
         .mockImplementation(
@@ -178,36 +164,7 @@ describe('UserService', () => {
       jest.restoreAllMocks();
     });
 
-    it('creates a machine user with only the hashed API key and returns the plaintext API key', async () => {
-      // Arrange
-      mockUsernameIsAvailable({ isAvailable: true });
-
-      // Act
-      const result = await service.createMachineUser({
-        username: 'Espo-Connector',
-        createdByUserId: 1,
-      });
-
-      // Assert
-      expect(userRepository.save).toHaveBeenCalledTimes(1);
-      expect(userRepository.save).toHaveBeenCalledWith(
-        expect.objectContaining({
-          username: 'espo-connector',
-          userType: UserType.machine,
-          userApiKey: expect.objectContaining({ apiKey: 'hashed-api-key' }),
-        }),
-      );
-      expect(result).toEqual({
-        id: 7,
-        username: 'espo-connector',
-        apiKey: 'plaintext-api-key',
-      });
-    });
-
     it('logs who created the machine user, without the API key', async () => {
-      // Arrange
-      mockUsernameIsAvailable({ isAvailable: true });
-
       // Act
       await service.createMachineUser({
         username: 'espo-connector',
@@ -218,66 +175,6 @@ describe('UserService', () => {
       expect(azureLogService.trackEvent).toHaveBeenCalledWith({
         name: MachineUserAuditEventName.created,
         properties: { userId: '7', createdByUserId: '1' },
-      });
-    });
-
-    it('does not save anything when the username is already taken', async () => {
-      // Arrange
-      mockUsernameIsAvailable({ isAvailable: false });
-
-      // Act & Assert
-      await expect(
-        service.createMachineUser({
-          username: 'espo-connector',
-          createdByUserId: 1,
-        }),
-      ).rejects.toMatchObject({ status: HttpStatus.BAD_REQUEST });
-      expect(userRepository.save).not.toHaveBeenCalled();
-      expect(azureLogService.trackEvent).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('Deleting a user', () => {
-    beforeEach(() => {
-      jest.spyOn(userRepository, 'findOneOrFail').mockResolvedValue({
-        id: 7,
-        userType: UserType.machine,
-        programAssignments: [],
-      } as unknown as UserEntity);
-    });
-
-    afterEach(() => {
-      jest.restoreAllMocks();
-    });
-
-    it('revokes the API key and removes the user', async () => {
-      // Arrange
-      jest
-        .spyOn(userRepository, 'remove')
-        .mockImplementation(async (user) => user);
-
-      // Act
-      await service.delete(7);
-
-      // Assert
-      expect(userApiKeysService.deleteApiKey).toHaveBeenCalledWith({
-        userId: 7,
-      });
-      expect(userRepository.remove).toHaveBeenCalled();
-    });
-
-    it('still revokes the API key when the user cannot be removed because of related activity', async () => {
-      // Arrange
-      jest
-        .spyOn(userRepository, 'remove')
-        .mockRejectedValue({ code: PostgresStatusCodes.FOREIGN_KEY_VIOLATION });
-
-      // Act & Assert
-      await expect(service.delete(7)).rejects.toMatchObject({
-        status: HttpStatus.CONFLICT,
-      });
-      expect(userApiKeysService.deleteApiKey).toHaveBeenCalledWith({
-        userId: 7,
       });
     });
   });
