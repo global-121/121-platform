@@ -19,11 +19,11 @@ describe('/ Machine users', () => {
   let dataSource: DataSource;
   let accessToken: string;
 
-  const createMachineUser = async () =>
+  const createMachineUser = async ({ username }: { username: string }) =>
     await getServer()
       .post('/users/machine-users')
       .set('Cookie', [accessToken])
-      .send({ username: 'espo-connector' });
+      .send({ username });
 
   const deleteUser = async ({ userId }: { userId: number }) =>
     await getServer().delete(`/users/${userId}`).set('Cookie', [accessToken]);
@@ -49,9 +49,7 @@ describe('/ Machine users', () => {
     }).compile();
 
     dataSource = moduleRef.get(DataSource);
-  });
 
-  beforeEach(async () => {
     await resetDB({ seedScript: SeedScript.testMultiple });
     accessToken = await getAccessToken();
   });
@@ -63,7 +61,9 @@ describe('/ Machine users', () => {
   describe('when creating a machine user', () => {
     it('returns an API key and does not store it in plaintext', async () => {
       // Act
-      const response = await createMachineUser();
+      const response = await createMachineUser({
+        username: 'created-machine-user',
+      });
 
       // Assert
       expect(response.status).toBe(HttpStatus.CREATED);
@@ -71,15 +71,17 @@ describe('/ Machine users', () => {
       const userApiKey = await dataSource
         .getRepository(UserApiKeyEntity)
         .findOneByOrFail({ userId: Equal(userId) });
+      expect(apiKey).toMatch(/^[A-Za-z0-9_-]{43}$/);
       expect(userApiKey.apiKey).not.toBe(apiKey);
     });
 
     it('rejects a username that is already taken', async () => {
       // Arrange
-      await createMachineUser();
+      const username = 'duplicate-machine-user';
+      await createMachineUser({ username });
 
       // Act
-      const response = await createMachineUser();
+      const response = await createMachineUser({ username });
 
       // Assert
       expect(response.status).toBe(HttpStatus.BAD_REQUEST);
@@ -91,7 +93,7 @@ describe('/ Machine users', () => {
       // Arrange
       const {
         body: { id: userId },
-      } = await createMachineUser();
+      } = await createMachineUser({ username: 'deleted-machine-user' });
 
       // Act
       const response = await deleteUser({ userId });
@@ -105,7 +107,7 @@ describe('/ Machine users', () => {
       // Arrange
       const {
         body: { id: userId },
-      } = await createMachineUser();
+      } = await createMachineUser({ username: 'machine-user-with-activity' });
       await dataSource.getRepository(ProgramAttachmentEntity).save({
         programId: programIdPV,
         userId,

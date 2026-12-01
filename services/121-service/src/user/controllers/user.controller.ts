@@ -103,10 +103,12 @@ export class UserController {
     @Req() req: ScopedUserRequest,
     @Body() createMachineUserDto: CreateMachineUserDto,
   ): Promise<CreateMachineUserResponseDto> {
-    return await this.userService.createMachineUser({
+    const { id, username, apiKey } = await this.userService.createMachineUser({
       username: createMachineUserDto.username,
       createdByUserId: RequestHelper.getUserId(req),
     });
+
+    return { id, username, apiKey };
   }
 
   @NoUserAuthenticationEndpoint(
