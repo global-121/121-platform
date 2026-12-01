@@ -17,13 +17,13 @@ import {
   Validators,
 } from '@angular/forms';
 
-import { injectMutation } from '@tanstack/angular-query-experimental';
-import { ButtonModule } from 'primeng/button';
+import { ButtonModule } from '@openng/optimus-ui/button';
 import {
   InputOtp,
   InputOtpChangeEvent,
   InputOtpModule,
-} from 'primeng/inputotp';
+} from '@openng/optimus-ui/inputotp';
+import { injectMutation } from '@tanstack/angular-query-experimental';
 import { interval, map } from 'rxjs';
 
 import {
