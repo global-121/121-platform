@@ -8,6 +8,8 @@ import {
 
 import { isWithinInterval, parseISO } from 'date-fns';
 
+const MAINTENANCE_NOTICE_KEY = 'maintenance-notice-dismissed';
+
 @Component({
   selector: 'app-maintenance-notice',
   templateUrl: './maintenance-notice.component.html',
@@ -22,6 +24,19 @@ export class MaintenanceNoticeComponent {
       start: parseISO('2026-11-23T00:00:00+01:00'),
       end: parseISO('2026-12-05T00:00:00+01:00'),
     });
-    return isInTimeframe;
+
+    const isDismissed =
+      sessionStorage.getItem(MAINTENANCE_NOTICE_KEY) === 'true';
+
+    return isInTimeframe && !isDismissed;
   });
+
+  toggle($event: ToggleEvent) {
+    const detail = $event.target as HTMLDetailsElement;
+
+    if ($event.newState === 'closed') {
+      detail.hidden = true;
+      sessionStorage.setItem(MAINTENANCE_NOTICE_KEY, 'true');
+    }
+  }
 }

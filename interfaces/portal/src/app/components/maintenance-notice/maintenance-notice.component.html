@@ -1,5 +1,18 @@
 @if (showNotice()) {
-  <div class="bg-blue-100">
+  <details
+    open
+    class="relative flex bg-blue-100 pe-5"
+    (toggle)="toggle($event)"
+  >
+    <summary
+      title="Close"
+      i18n-title="@@generic-close"
+      aria-label="Close"
+      i18n-aria-label="@@generic-close"
+      class="absolute inset-e-0 inset-bs-0 block cursor-pointer p-2"
+    >
+      <i class="pi pi-times"></i>
+    </summary>
     <div
       class="flex px-4 py-2 align-text-top"
       [ngClass]="contentContainerStyles()"
@@ -16,5 +29,5 @@
         </span>
       </p>
     </div>
-  </div>
+  </details>
 }
