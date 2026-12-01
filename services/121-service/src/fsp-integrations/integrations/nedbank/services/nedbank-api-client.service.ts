@@ -43,6 +43,7 @@ export class NedbankApiClientService implements OnModuleDestroy {
         'Nedbank certificate has not been read. It could be that NEDBANK_CERTIFICATE_PATH or NEDBANK_CERTIFICATE_PASSWORD are not set or that the certificate has not been uploaded to the server. Please contact 121 support',
       );
     }
+
     const headers = this.createHeaders();
 
     let response: AxiosResponse<T>;
@@ -57,9 +58,11 @@ export class NedbankApiClientService implements OnModuleDestroy {
     } catch (error) {
       throw new NedbankApiError(`Error: ${error.message}`);
     }
+
     if (!response.data) {
       throw new Error('No response received from nedbank');
     }
+
     if (this.nedbankApiHelperService.isNedbankErrorResponse(response.data)) {
       const errorMessage =
         this.nedbankApiHelperService.createErrorMessageIfApplicable(
@@ -67,6 +70,7 @@ export class NedbankApiClientService implements OnModuleDestroy {
         );
       throw new NedbankApiError(errorMessage, response.data.Code);
     }
+
     return response;
   }
 
@@ -74,12 +78,14 @@ export class NedbankApiClientService implements OnModuleDestroy {
     if (this.httpsAgent) {
       return this.httpsAgent;
     }
+
     // We only check here if the NEDBANK_CERTIFICATE_PATH is set and not if the NEDBANK_CERTIFICATE_PASSWORD is set, because:
     // Locally we use .pfx file which is password protected
     // On azure we use .pf12 file which is not password protected
     if (!env.NEDBANK_CERTIFICATE_PATH) {
       return;
     }
+
     return this.httpService.createHttpsAgentWithCertificate(
       env.NEDBANK_CERTIFICATE_PATH,
       env.NEDBANK_CERTIFICATE_PASSWORD,
@@ -102,6 +108,7 @@ export class NedbankApiClientService implements OnModuleDestroy {
     headers.append('x-fapi-customer-ip-address', '0.0.0.0'); // Should be a valid ip address, it does not seem to matter which one. For now we use a 0.0.0.0 to save us the trouble of setting an env for every server
     headers.append('x-fapi-interaction-id', uuid()); // Should be a UUID https://apim.nedbank.co.za/static/docs/cashout-create-order
     headers.append('Content-Type', 'application/json');
+
     return headers;
   }
 }

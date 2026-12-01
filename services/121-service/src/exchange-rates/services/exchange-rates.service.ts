@@ -33,6 +33,7 @@ export class ExchangeRatesService {
         await this.exchangeRateApiService.retrieveExchangeRate(currency);
       await this.createExchangeRate(currency, Number(rate), closeTime);
     }
+
     return currencies.length;
   }
 

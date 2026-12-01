@@ -53,12 +53,14 @@ export class RegistrationViewScopedRepository extends RegistrationScopedBaseRepo
     if (status) {
       query.andWhere('transaction.status = :status', { status });
     }
+
     if (programFspConfigurationId) {
       query.andWhere(
         'transaction."programFspConfigurationId" = :programFspConfigurationId',
         { programFspConfigurationId },
       );
     }
+
     if (fspName) {
       query
         .leftJoin(
@@ -67,6 +69,7 @@ export class RegistrationViewScopedRepository extends RegistrationScopedBaseRepo
         )
         .andWhere('programFspConfiguration."fspName" = :fspName', { fspName });
     }
+
     return query;
   }
 
@@ -77,6 +80,7 @@ export class RegistrationViewScopedRepository extends RegistrationScopedBaseRepo
       // Always false condition to return no results
       return this.createQueryBuilder('registration').andWhere('1=0');
     }
+
     return this.queryBuilderFilterOutDeleted().andWhere(
       'registration.referenceId = ANY(:referenceIds)', // Use = ANY(...) to prevent query being too long
       { referenceIds },
@@ -120,6 +124,7 @@ export class RegistrationViewScopedRepository extends RegistrationScopedBaseRepo
     queryBuilder.andWhere('registrationDataSearch.value ILIKE :search', {
       search: `%${search}%`,
     });
+
     return queryBuilder;
   }
 
@@ -178,6 +183,7 @@ export class RegistrationViewScopedRepository extends RegistrationScopedBaseRepo
       queryBuilder.orderBy('rd.value', sortByValue);
       queryBuilder.addSelect('rd.value');
     }
+
     // This is somehow needed to make the orderBy work
     // These values are not returned because they are not mapped later on
     return queryBuilder;
@@ -204,6 +210,7 @@ export class RegistrationViewScopedRepository extends RegistrationScopedBaseRepo
         }
       }
     }
+
     return queryBuilder;
   }
 
@@ -253,6 +260,7 @@ export class RegistrationViewScopedRepository extends RegistrationScopedBaseRepo
           notFilter,
         });
     }
+
     return queryBuilder;
   }
 
@@ -283,6 +291,7 @@ export class RegistrationViewScopedRepository extends RegistrationScopedBaseRepo
       .groupBy('registration."programFspConfigurationId"')
       .getRawMany();
     const uniqueFspConfigIds = result.map((r) => r.programFspConfigurationId);
+
     return uniqueFspConfigIds;
   }
 

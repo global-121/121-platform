@@ -36,6 +36,7 @@ export class KoboApiService {
       if (!responseBody.version_id || !responseBody.asset) {
         throw new Error('Kobo information is missing version_id or asset');
       }
+
       return responseBody.asset;
     }
 

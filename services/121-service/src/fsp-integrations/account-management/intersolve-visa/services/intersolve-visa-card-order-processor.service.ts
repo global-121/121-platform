@@ -73,6 +73,7 @@ export class IntersolveVisaCardOrderProcessorService {
         if (error instanceof IntersolveVisaApiError) {
           continue;
         }
+
         throw error;
       }
     }

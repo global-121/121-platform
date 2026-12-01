@@ -42,6 +42,7 @@ export class ProgramFspConfigurationMapper {
         entity.properties,
       ),
     };
+
     return dto;
   }
 
@@ -60,6 +61,7 @@ export class ProgramFspConfigurationMapper {
     entity.name = dto.name;
     entity.label = dto.label;
     entity.state = configState;
+
     return entity;
   }
 
@@ -69,6 +71,7 @@ export class ProgramFspConfigurationMapper {
     if (!properties) {
       return [];
     }
+
     return properties
       .map((property) =>
         ProgramFspConfigurationMapper.mapPropertyEntityToDto(property),
@@ -84,6 +87,7 @@ export class ProgramFspConfigurationMapper {
       FspConfigurationPropertyVisibility.secret;
 
     const value = isSecret ? sensitivePropertyString : property.value;
+
     return {
       name: property.name,
       value,
@@ -111,6 +115,7 @@ export class ProgramFspConfigurationMapper {
     entity.name = dto.name;
     entity.programFspConfigurationId = programFspConfigurationId;
     entity.value = dto.value;
+
     return entity;
   }
 }

@@ -47,6 +47,7 @@ describe('AccessGroupLevelsService', () => {
     entity.programId = programId;
     entity.level = level;
     entity.programRegistrationAttributeId = programRegistrationAttributeId;
+
     return entity;
   };
 
@@ -69,6 +70,7 @@ describe('AccessGroupLevelsService', () => {
     entity.isRequired = false;
     entity.showInPeopleAffectedTable = false;
     Object.assign(entity, overrides);
+
     return entity;
   };
 
@@ -87,6 +89,7 @@ describe('AccessGroupLevelsService', () => {
         programRegistrationAttributeId: attribute.id,
       });
       entity.programRegistrationAttribute = createAttributeEntity(attribute);
+
       return entity;
     });
 

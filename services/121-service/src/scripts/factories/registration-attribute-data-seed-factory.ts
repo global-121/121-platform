@@ -37,6 +37,7 @@ export class RegistrationAttributeSeedFactory extends BaseSeedFactory<Registrati
       console.warn(
         'No existing registration attribute data found to duplicate',
       );
+
       return;
     }
 
@@ -84,6 +85,7 @@ export class RegistrationAttributeSeedFactory extends BaseSeedFactory<Registrati
 
     if (newAttributeDataEntries.length === 0) {
       console.warn('No attribute data entries to create');
+
       return;
     }
 
@@ -92,6 +94,7 @@ export class RegistrationAttributeSeedFactory extends BaseSeedFactory<Registrati
     console.log(
       `Created ${insertedIds.length} new registration attribute data entries`,
     );
+
     return;
   }
 

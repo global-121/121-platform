@@ -7,6 +7,7 @@ import { AzureLogService } from '@121-service/src/shared/services/azure-log.serv
 // Mock applicationinsights
 jest.mock('applicationinsights', () => {
   const actual = jest.requireActual('applicationinsights');
+
   return {
     defaultClient: {
       trackException: jest.fn(),

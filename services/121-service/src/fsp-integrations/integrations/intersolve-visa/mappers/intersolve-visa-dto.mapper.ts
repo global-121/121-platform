@@ -41,6 +41,7 @@ export class IntersolveVisaDtoMapper {
         intersolveVisaParentWalletEntity.lastExternalUpdate.toISOString(),
       cards,
     };
+
     return dto;
   }
 
@@ -65,6 +66,7 @@ export class IntersolveVisaDtoMapper {
         isTokenBlocked: childWallet.isTokenBlocked,
       },
     };
+
     return cardDto;
   }
 }

@@ -44,9 +44,12 @@ export class CookieJwtStrategy
               token = req.cookies[CookieNames.general];
               break;
           }
+
           req.token = token;
+
           return token;
         }
+
         return token;
       },
       ignoreExpiration: false,
@@ -82,6 +85,7 @@ export class CookieJwtStrategy
           HttpStatus.BAD_REQUEST,
         );
       }
+
       const hasPermission = await this.userService.canActivate(
         authParams.permissions,
         request.params.programId,
@@ -101,6 +105,7 @@ export class CookieJwtStrategy
         throw new HttpException('Forbidden', HttpStatus.FORBIDDEN);
       }
     }
+
     const username = (payload.username ?? '').toLowerCase();
     const user = await this.userService.findUserAccessByUsernameOrThrow({
       username,
@@ -122,6 +127,7 @@ export class CookieJwtStrategy
         : [],
       isOrganizationAdmin: payload.isOrganizationAdmin,
     };
+
     return userToken;
   }
 }

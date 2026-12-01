@@ -29,6 +29,7 @@ async function getValidationReportRecord({
     accessToken,
   );
   const exportBody = exportResult.body;
+
   return exportBody.data.find(
     (r) => r.referenceId === registration.referenceId,
   );

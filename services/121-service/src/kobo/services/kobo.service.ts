@@ -48,6 +48,7 @@ export class KoboService {
     if (!koboEntity) {
       throw new HttpException('Kobo data not found', HttpStatus.NOT_FOUND);
     }
+
     return KoboEntityMapper.mapEntityToDto(koboEntity);
   }
 
@@ -222,6 +223,7 @@ export class KoboService {
       token,
       baseUrl: url,
     });
+
     return KoboFormDefinitionMapper.koboAssetDtoToKoboFormDefinition({
       asset,
     });
@@ -365,6 +367,7 @@ export class KoboService {
     }
 
     const webhooksList = webhookEndpoints.join(', ');
+
     return `This Kobo form already has ${webhookEndpoints.length} webhooks configured: ${webhooksList}. Please remove them before integrating with 121 Platform.`;
   }
 }

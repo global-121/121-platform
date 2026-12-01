@@ -70,6 +70,7 @@ export class RegistrationViewRepositoryHelper {
           HttpStatus.BAD_REQUEST,
         );
     }
+
     if (notFilter) {
       // If notFilter is true, we need to wrap the condition in a NOT clause
       condition = this.wrapNotOrThrow({
@@ -104,6 +105,7 @@ export class RegistrationViewRepositoryHelper {
         HttpStatus.BAD_REQUEST,
       );
     }
+
     // Default for all other $not filters
     return `(NOT (${condition}) OR ${uniqueJoinId}.${columnName} IS NULL)`;
   }
@@ -127,6 +129,7 @@ export class RegistrationViewRepositoryHelper {
     subQuery.addSelect(
       `string_agg("${uniqueSubQueryId}".value,'|' order by value)`,
     );
+
     return subQuery;
   }
 

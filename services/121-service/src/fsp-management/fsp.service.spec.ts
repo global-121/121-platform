@@ -21,6 +21,7 @@ describe('Listing enabled FSPs', () => {
     for (const key of Object.keys(mockFspModes)) {
       delete mockFspModes[key];
     }
+
     service = new FspsService();
   });
 

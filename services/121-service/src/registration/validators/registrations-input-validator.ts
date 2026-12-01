@@ -209,6 +209,7 @@ export class RegistrationsInputValidator {
       if (errorObjLanguage) {
         rowErrors.push(errorObjLanguage);
       }
+
       if (preferredLanguage) {
         validatedRegistrationInput.preferredLanguage = preferredLanguage;
       }
@@ -282,8 +283,10 @@ export class RegistrationsInputValidator {
             if (row[att.name] === undefined) {
               return;
             }
+
             if (row[att.name] == null || row[att.name] === '') {
               validatedRegistrationInput.data[att.name] = null;
+
               return;
             }
           }
@@ -305,6 +308,7 @@ export class RegistrationsInputValidator {
                     ? `${att.name} is required when creating a new registration for this program.`
                     : `${att.name} is not allowed to be updated to an empty value.`,
               });
+
               return;
             }
 
@@ -332,6 +336,7 @@ export class RegistrationsInputValidator {
                 ? (row[att.name] as string)
                 : null;
             }
+
             return;
           }
 
@@ -345,6 +350,7 @@ export class RegistrationsInputValidator {
               validatedRegistrationInput.data[att.name] = row[
                 att.name
               ] as string;
+
               return;
             }
 
@@ -371,8 +377,10 @@ export class RegistrationsInputValidator {
            */
           if (att.isRequired === false && row[att.name] == null) {
             validatedRegistrationInput.data[att.name] = null;
+
             return;
           }
+
           const errorObj = this.validateTypesNumericBoolTextDate({
             value: row[att.name],
             type: att.type,
@@ -394,6 +402,7 @@ export class RegistrationsInputValidator {
       // Break the loop and stop processing if file has too many errors
       if (allErrors.length + rowErrors.length >= 5000) {
         allErrors.push(...rowErrors.map((e) => ({ ...e, referenceId })));
+
         return { validRegistrations, errors: allErrors };
       }
 
@@ -464,9 +473,11 @@ export class RegistrationsInputValidator {
           `Language ${languageAbbr} not found in createLanguageMapping`,
         );
       }
+
       const cleanedFullNameLanguage = fullNameLanguage.trim().toLowerCase();
       mapping[cleanedFullNameLanguage] = languageAbbr;
     }
+
     return mapping;
   }
 
@@ -537,10 +548,12 @@ export class RegistrationsInputValidator {
     if (errorObj) {
       return { errorObj, preferredLanguage: undefined };
     }
+
     const value = this.updateLanguage(
       cleanedPreferredLanguage,
       languageMapping,
     );
+
     return { errorObj: undefined, preferredLanguage: value };
   }
 
@@ -564,6 +577,7 @@ export class RegistrationsInputValidator {
     ) {
       return;
     }
+
     if (!preferredLanguage) {
       return;
     } else if (
@@ -590,6 +604,7 @@ export class RegistrationsInputValidator {
     if (!preferredLanguage) {
       return RegistrationPreferredLanguage.en;
     }
+
     if (Object.keys(programLanguageMapping).includes(preferredLanguage)) {
       return programLanguageMapping[preferredLanguage];
     } else if (
@@ -684,6 +699,7 @@ export class RegistrationsInputValidator {
       if (requestedValue === undefined) {
         continue;
       }
+
       if (String(requestedValue) === allowedValue) {
         continue;
       }
@@ -699,6 +715,7 @@ export class RegistrationsInputValidator {
         }),
       });
     }
+
     return errors;
   }
 
@@ -715,6 +732,7 @@ export class RegistrationsInputValidator {
     if (requestedValue === null || requestedValue === '') {
       return `Cannot clear '${attributeName}', because ${reason}.`;
     }
+
     return `Cannot change '${attributeName}' to '${requestedValue}', because ${reason}.`;
   }
 
@@ -730,6 +748,7 @@ export class RegistrationsInputValidator {
     if (!row.referenceId) {
       return;
     }
+
     if (typeof row.referenceId !== 'string') {
       return {
         index: i,
@@ -756,6 +775,7 @@ export class RegistrationsInputValidator {
         error: 'referenceId must be between 5 and 200 characters',
       };
     }
+
     if (validationConfig.validateExistingReferenceId) {
       const registration = await this.registrationRepository.findOne({
         where: { referenceId: Equal(row.referenceId) },
@@ -790,6 +810,7 @@ export class RegistrationsInputValidator {
     } else {
       sanitized = await this.lookupService.lookupAndCorrect(valueString, true);
     }
+
     if (!sanitized && !!value) {
       const errorObj: ValidateRegistrationErrorObject = {
         index: i,
@@ -798,8 +819,10 @@ export class RegistrationsInputValidator {
         error:
           'This value is not a valid phonenumber according to Twilio lookup',
       };
+
       return { errorObj, sanitized };
     }
+
     return { errorObj: undefined, sanitized };
   }
 
@@ -863,6 +886,7 @@ export class RegistrationsInputValidator {
         }
       }
     }
+
     return errors;
   }
 
@@ -873,6 +897,7 @@ export class RegistrationsInputValidator {
     if (!body) {
       return false;
     }
+
     return (
       Object.prototype.hasOwnProperty.call(body, attribute) &&
       body[attribute] != null &&
@@ -891,10 +916,12 @@ export class RegistrationsInputValidator {
     if (!fspName) {
       return [];
     }
+
     const foundFsp = FSP_SETTINGS[fspName];
     const requiredAttributes = foundFsp.attributes.filter(
       (attribute) => attribute.isRequired,
     );
+
     return requiredAttributes.map((attribute) => attribute.name);
   }
 
@@ -921,6 +948,7 @@ export class RegistrationsInputValidator {
         HttpStatus.NOT_FOUND,
       );
     }
+
     return originalRegistrationsMap;
   }
 
@@ -958,6 +986,7 @@ export class RegistrationsInputValidator {
     } else {
       message = `Type '${type}' is unknown'`;
     }
+
     if (!isValid) {
       return {
         index: i,
@@ -984,6 +1013,7 @@ export class RegistrationsInputValidator {
     attribute: string;
   }): string {
     const valueString = Array.isArray(value) ? JSON.stringify(value) : value;
+
     return `The value '${valueString}' given for the attribute '${attribute}' does not have the correct format for type '${type}'`;
   }
 
@@ -993,10 +1023,13 @@ export class RegistrationsInputValidator {
     if (typeof value === 'boolean') {
       return true;
     }
+
     if (typeof value !== 'string') {
       return false;
     }
+
     const allowedValues = ['true', 'yes', '1', 'false', '0', 'no', null];
+
     return allowedValues.includes(value);
   }
 
@@ -1023,12 +1056,14 @@ export class RegistrationsInputValidator {
         },
       };
     }
+
     if (value == null) {
       // The value is not set, so no further validation is needed and the value will later be stored as 1
       return {
         validatedPaymentAmountMultiplier: undefined,
       };
     }
+
     if (isNaN(+value) || +value <= 0) {
       return {
         errorOjb: {
@@ -1039,6 +1074,7 @@ export class RegistrationsInputValidator {
         },
       };
     }
+
     return { validatedPaymentAmountMultiplier: +value };
   }
 
@@ -1059,6 +1095,7 @@ export class RegistrationsInputValidator {
     if (value == null || value === '') {
       return { validatedMaxPayments: null };
     }
+
     if (isNaN(+value) || +value <= 0) {
       return {
         errorObj: {
@@ -1069,6 +1106,7 @@ export class RegistrationsInputValidator {
         },
       };
     }
+
     if (originalRegistration && +value < originalRegistration.paymentCount) {
       return {
         errorObj: {
@@ -1079,6 +1117,7 @@ export class RegistrationsInputValidator {
         },
       };
     }
+
     return { validatedMaxPayments: +value };
   }
 }

@@ -32,6 +32,7 @@ export class PaymentEventsMapper {
         attributes[attr.key] = attr.value;
       }
     }
+
     return attributes;
   }
 }

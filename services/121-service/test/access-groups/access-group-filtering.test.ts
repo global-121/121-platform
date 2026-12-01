@@ -41,8 +41,10 @@ describe('Access groups - filtering', () => {
     if (path) {
       registrationPaths.push(path);
     }
+
     const name = path ? path.replaceAll('/', '_') : 'none';
     const uniqueNumber = String(nextUniqueNumber++);
+
     return {
       referenceId: `access-group-${name}`,
       programFspConfigurationName: Fsps.safaricom,
@@ -160,6 +162,7 @@ describe('Access groups - filtering', () => {
         `No access token for access group path ${accessGroupPath}`,
       );
     }
+
     return accessToken;
   };
 
@@ -180,6 +183,7 @@ describe('Access groups - filtering', () => {
       accessToken: accessTokenAdmin,
       registrationReferenceId: referenceId,
     });
+
     return response.body.data[0].id;
   };
 

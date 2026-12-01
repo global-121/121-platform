@@ -49,6 +49,7 @@ describe('TransactionEventsMapper', () => {
     entity.isSuccessfullyCompleted = isSuccessfullyCompleted;
     entity.errorMessage = errorMessage;
     entity.programFspConfigurationId = programFspConfigurationId;
+
     return entity;
   };
 

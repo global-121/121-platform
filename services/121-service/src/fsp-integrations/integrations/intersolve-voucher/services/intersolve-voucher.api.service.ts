@@ -99,7 +99,9 @@ export class IntersolveVoucherApiService {
       intersolveRequest.toCancel = true;
       result.resultDescription = Error;
     }
+
     await this.intersolveVoucherRequestRepo.save(intersolveRequest);
+
     return result;
   }
 
@@ -163,6 +165,7 @@ export class IntersolveVoucherApiService {
         responseBody.GetCardResponse!.Card?.BalanceFactor?._text ?? '0',
       ),
     };
+
     return result;
   }
 
@@ -192,15 +195,19 @@ export class IntersolveVoucherApiService {
     if (!responseBody) {
       return 'Intersolve URL could not be reached.';
     }
+
     if (!responseBody.GetCardResponse) {
       return "Intersolve response did not contain a 'GetCardResponse' field.";
     }
+
     if (!responseBody.GetCardResponse.ResultCode) {
       return "Intersolve response did not contain a 'ResultCode' field.";
     }
+
     if (!responseBody.GetCardResponse.ResultDescription) {
       return "Intersolve response did not contain a 'ResultDescription' field.";
     }
+
     return undefined;
   }
 
@@ -279,6 +286,7 @@ export class IntersolveVoucherApiService {
       Number(result.resultCode),
     );
     await this.intersolveVoucherRequestRepo.save(intersolveRequest);
+
     return result;
   }
 }

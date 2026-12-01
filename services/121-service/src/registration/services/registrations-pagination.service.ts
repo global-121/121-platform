@@ -77,6 +77,7 @@ export class RegistrationsPaginationService {
       queryBuilder =
         this.registrationViewScopedRepository.createQueryBuilderExcludeDeleted();
     }
+
     queryBuilder = this.registrationViewScopedRepository.addProgramFilter({
       queryBuilder,
       programId,
@@ -119,12 +120,14 @@ export class RegistrationsPaginationService {
           HttpStatus.BAD_REQUEST,
         );
       }
+
       if (sortByValue !== 'ASC' && sortByValue !== 'DESC') {
         throw new HttpException(
           'sortByValue value is not ASC or DESC',
           HttpStatus.BAD_REQUEST,
         );
       }
+
       if (relationNames.includes(sortByKey)) {
         queryBuilder =
           this.registrationViewScopedRepository.sortOnRegistrationData(
@@ -230,6 +233,7 @@ export class RegistrationsPaginationService {
       programId,
       queryBuilder: querybuilder,
     });
+
     return result;
   }
 
@@ -280,6 +284,7 @@ export class RegistrationsPaginationService {
         permissions: permission,
       })
       .getCount();
+
     return count > 0;
   }
 
@@ -304,6 +309,7 @@ export class RegistrationsPaginationService {
   ): ScopedQueryBuilder<RegistrationViewEntity> {
     const filterObjects = this.createFilterObjects(attributeRelations);
     const parsedFilter = parseFilter(query, filterObjects);
+
     return this.registrationViewScopedRepository.filterRegistrationAttributeDataQb(
       {
         queryBuilder,
@@ -324,6 +330,7 @@ export class RegistrationsPaginationService {
         filterObject[r.name] = [...AllowedFiltersString];
       }
     }
+
     return filterObject;
   }
 

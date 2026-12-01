@@ -76,6 +76,7 @@ async function setupThresholds(
         programId,
         adminAccessToken,
       });
+
       return {
         thresholdAmount: threshold.thresholdAmount,
         userIds,
@@ -361,6 +362,7 @@ describe('payments with different total amounts should hit different thresholds'
       paymentId: createPaymentResponse.body.id,
       accessToken: adminAccessToken,
     });
+
     return body;
   }
 

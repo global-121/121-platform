@@ -71,6 +71,7 @@ export class ExcelReconciliationFeedbackService {
     }
 
     const summary = this.countFeedbackResults(feedback);
+
     return {
       importResult: feedback,
       aggregateImportResult: summary,
@@ -86,6 +87,7 @@ export class ExcelReconciliationFeedbackService {
   }): string[] {
     // Use a set for O(1) lookups (performance)
     const databaseSet = new Set(matchColumnsValuesInDatabase);
+
     return matchColumnsValuesInImportFile.filter(
       (value) => !databaseSet.has(value),
     );
@@ -105,6 +107,7 @@ export class ExcelReconciliationFeedbackService {
         countNotFound += 1;
         continue;
       }
+
       if (result.importStatus === ImportStatus.paymentSuccess) {
         countPaymentSuccess += 1;
       } else if (result.importStatus === ImportStatus.paymentFailed) {

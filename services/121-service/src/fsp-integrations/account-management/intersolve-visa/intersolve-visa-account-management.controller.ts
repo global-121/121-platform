@@ -226,6 +226,7 @@ export class IntersolveVisaAccountManagementController {
     @Param('referenceId') referenceId: string,
   ): Promise<void> {
     const tokenCode = body.tokenCode;
+
     return await this.intersolveVisaAccountManagementService.linkCardOnSiteToRegistration(
       { referenceId, programId, tokenCode },
     );

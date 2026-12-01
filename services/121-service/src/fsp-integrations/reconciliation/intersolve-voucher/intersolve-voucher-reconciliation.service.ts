@@ -50,6 +50,7 @@ export class IntersolveVoucherReconciliationService {
         }
       }
     }
+
     return updatedCount;
   }
 
@@ -104,6 +105,7 @@ export class IntersolveVoucherReconciliationService {
           operationContext: 'via endpoint',
         });
       }
+
       id += 1000;
     }
   }
@@ -116,6 +118,7 @@ export class IntersolveVoucherReconciliationService {
         await this.retrieveAndUpdateUnusedVouchersForProgram(program.id);
       totalVouchersUpdated += voucherPerProgram;
     }
+
     return totalVouchersUpdated;
   }
 
@@ -137,6 +140,7 @@ export class IntersolveVoucherReconciliationService {
       // No vouchers found yet
       return 0;
     }
+
     let totalVouchersUpdated = 0;
 
     let id = 1;
@@ -167,8 +171,10 @@ export class IntersolveVoucherReconciliationService {
           operationContext: 'via cronjob',
         });
       }
+
       id += 1000;
     }
+
     return totalVouchersUpdated;
   }
 }

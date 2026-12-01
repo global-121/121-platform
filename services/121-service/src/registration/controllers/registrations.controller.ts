@@ -102,6 +102,7 @@ export class RegistrationsController {
     @Req() req: ScopedUserRequest,
   ): Promise<ImportResult> {
     const userId = RequestHelper.getUserId(req);
+
     return await this.registrationsService.importRegistrationsFromCsv(
       csvFile,
       programId,
@@ -126,6 +127,7 @@ export class RegistrationsController {
     @Req() req: ScopedUserRequest,
   ): Promise<ImportResult> {
     const userId = RequestHelper.getUserId(req);
+
     return await this.registrationsService.importRegistrationsFromJson(
       data as unknown as Record<string, string | number | boolean>[],
       programId,
@@ -300,10 +302,12 @@ export class RegistrationsController {
         permission = PermissionEnum.RegistrationStatusMarkAsDeclinedUPDATE;
         break;
     }
+
     if (!permission) {
       const errors = `The status ${registrationStatus} is unknown or cannot be changed to via API`;
       throw new HttpException({ errors }, HttpStatus.BAD_REQUEST);
     }
+
     const hasPermissionToUpdateStatus =
       await this.registrationsPaginateService.userHasPermissionForProgram(
         userId,
@@ -353,6 +357,7 @@ export class RegistrationsController {
       // I did not find another way to send a different status code than with a HttpException
       throw new HttpException(result, HttpStatus.OK);
     }
+
     return result;
   }
 
@@ -513,6 +518,7 @@ export class RegistrationsController {
       // I did not find another way to send a different status code than with a HttpException
       throw new HttpException(result, HttpStatus.OK);
     }
+
     return result;
   }
 
@@ -587,6 +593,7 @@ export class RegistrationsController {
         HttpStatus.BAD_REQUEST,
       );
     }
+
     const result = await this.registrationsBulkService.sendMessagesOrDryRun(
       query,
       programId,
@@ -601,6 +608,7 @@ export class RegistrationsController {
       // I did not find another way to send a different status code than with a HttpException
       throw new HttpException(result, HttpStatus.OK);
     }
+
     return result;
   }
 

@@ -32,6 +32,7 @@ export class IntersolveVisaStatusMapper {
     if (this.isMappingLoaded) {
       return;
     }
+
     const fileName = 'visa-card-121-status-map.csv';
     const csvFilePath = path.join(__dirname, fileName);
     const fileContent = fs.readFileSync(csvFilePath, { encoding: 'utf-8' });
@@ -44,6 +45,7 @@ export class IntersolveVisaStatusMapper {
       if (!headerRow) {
         throw new Error(`Header row not found in CSV file ${fileName}`);
       }
+
       const headers = headerRow
         .split(';')
         .map((header) => header.trim().replace(/^"|"$/g, '')); // Remove quotes from headers
@@ -52,6 +54,7 @@ export class IntersolveVisaStatusMapper {
         const columns = row.split(';').map((column) => column.trim());
         const rowObject = headers.reduce((obj, nextKey, index) => {
           obj[nextKey] = columns[index].replace(/^"|"$/g, ''); // Remove quotes from values
+
           return obj;
         }, {});
 
@@ -110,6 +113,7 @@ export class IntersolveVisaStatusMapper {
           (item) => item.trim() as VisaCardAction,
         );
       }
+
       return {
         status: matchingRow['VisaCard121Status'] as VisaCard121Status,
         explanation: matchingRow['VisaCard121StatusExplanation'],

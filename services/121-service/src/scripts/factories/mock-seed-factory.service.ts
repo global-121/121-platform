@@ -297,6 +297,7 @@ export class MockSeedFactoryService {
       console.warn(
         'No Visa transactions found, so skipping Visa customer and wallet creation',
       );
+
       return;
     }
 
@@ -318,6 +319,7 @@ export class MockSeedFactoryService {
     });
     if (visaRegistrations.length === 0) {
       console.warn('No Visa registrations found for Visa customer creation');
+
       return;
     }
 
@@ -336,6 +338,7 @@ export class MockSeedFactoryService {
         });
       }
     }
+
     // Batch insert customers
     const batchSize = 2500;
     let savedCustomerIds: number[] = [...existingCustomers.map((c) => c.id)];
@@ -357,6 +360,7 @@ export class MockSeedFactoryService {
       if (!customerId) {
         continue;
       }
+
       if (!existingParentWalletCustomerIds.has(customerId)) {
         parentWallets.push({
           intersolveVisaCustomerId: customerId,
@@ -366,6 +370,7 @@ export class MockSeedFactoryService {
         });
       }
     }
+
     // Batch insert parent wallets
     let savedParentWalletIds: number[] = [
       ...existingParentWallets.map((w) => w.id),
@@ -388,6 +393,7 @@ export class MockSeedFactoryService {
       if (!parentWalletId) {
         continue;
       }
+
       if (!existingChildWalletParentIds.has(parentWalletId)) {
         childWallets.push({
           intersolveVisaParentWalletId: parentWalletId,
@@ -401,6 +407,7 @@ export class MockSeedFactoryService {
         });
       }
     }
+
     // Batch insert child wallets
     for (const batch of chunk(childWallets, batchSize)) {
       await childWalletRepo.insert(batch as any);
@@ -433,6 +440,7 @@ export class MockSeedFactoryService {
       console.warn(
         'No registrations or vouchers found for imagecode export voucher creation',
       );
+
       return;
     }
 
@@ -446,6 +454,7 @@ export class MockSeedFactoryService {
         voucher: vouchers[i],
       });
     }
+
     const batchSize = 2500;
     for (const batch of chunk(exportVouchers, batchSize)) {
       await imagecodeExportVoucherRepo.insert(batch as any[]);
@@ -457,8 +466,10 @@ export class MockSeedFactoryService {
     const vouchers = await voucherRepo.find();
     if (vouchers.length === 0) {
       console.warn('No vouchers found for duplication');
+
       return;
     }
+
     const duplicatedVouchers: (DeepPartial<IntersolveVoucherEntity> & {
       __registrationId?: number;
     })[] = [];
@@ -468,6 +479,7 @@ export class MockSeedFactoryService {
       delete (newVoucher as { id?: unknown }).id;
       duplicatedVouchers.push(newVoucher);
     }
+
     const batchSize = 2500;
     for (const batch of chunk(duplicatedVouchers, batchSize)) {
       await voucherRepo.insert(batch as any[]);
@@ -502,6 +514,7 @@ export class MockSeedFactoryService {
     // Only create export vouchers for registrations with FSP Intersolve-voucher-whatsapp
     if (voucherRegistrations.length === 0) {
       console.warn('No registrations found for Intersolve-voucher FSP');
+
       return;
     }
 
@@ -522,6 +535,7 @@ export class MockSeedFactoryService {
       console.warn(
         `No vouchers found for first payment in program ${programId}`,
       );
+
       return;
     }
 
@@ -619,6 +633,7 @@ export class MockSeedFactoryService {
         programIdsWithRegistrations.push(program.id);
       }
     }
+
     return programIdsWithRegistrations;
   }
 }

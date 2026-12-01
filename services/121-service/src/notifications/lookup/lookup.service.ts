@@ -21,6 +21,7 @@ export class LookupService {
     if (env.TWILIO_MODE === TwilioMode.disabled) {
       return this.sanitizePhoneNrExtra(phoneNumber).replace(/\D/g, '');
     }
+
     try {
       // Add additional sanitizing (including NL-specific) because user is given no opportunity to correct here
       const updatedPhone = this.sanitizePhoneNrExtra(phoneNumber);
@@ -34,6 +35,7 @@ export class LookupService {
       if (throwNoException) {
         return;
       }
+
       if (e.status === HttpStatus.NOT_FOUND) {
         const errors = `Phone number incorrect`;
         throw new HttpException(errors, HttpStatus.BAD_REQUEST);
@@ -52,6 +54,7 @@ export class LookupService {
             : phoneNumber.substring(0, 1) == '+'
               ? phoneNumber.substring(1)
               : phoneNumber;
+
     return `+${sanitizedPhoneNr}`;
   }
 }

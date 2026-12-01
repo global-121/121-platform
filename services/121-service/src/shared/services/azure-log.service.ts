@@ -48,9 +48,11 @@ export class AzureLogService {
     if (!IS_PRODUCTION) {
       console.log(message);
     }
+
     if (!this.defaultClient) {
       return;
     }
+
     this.defaultClient.trackTrace({ message });
     this.flushLogs();
   }
@@ -65,6 +67,7 @@ export class AzureLogService {
     if (!IS_PRODUCTION) {
       console.log(`Event: ${name}`, properties);
     }
+
     if (!this.defaultClient) {
       return;
     }

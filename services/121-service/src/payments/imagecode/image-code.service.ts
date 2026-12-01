@@ -65,6 +65,7 @@ export class ImageCodeService {
     const deleteResult = await this.imageRepository.delete({
       created: LessThan(date),
     });
+
     return deleteResult?.affected ?? 0;
   }
 

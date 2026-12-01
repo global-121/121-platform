@@ -65,6 +65,7 @@ export class ScriptsService {
         seedConfig,
         approverMode,
       });
+
       return;
     }
 
@@ -78,9 +79,11 @@ export class ScriptsService {
     if (!seedConfig) {
       throw new Error(`No seedConfig found with name ${seedScript}`);
     }
+
     if (seedConfig.includeMockData && IS_PRODUCTION) {
       throw new Error(`Mock data is NOT allowed in production environments`);
     }
+
     return seedConfig;
   }
 

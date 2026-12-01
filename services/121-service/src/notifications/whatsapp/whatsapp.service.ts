@@ -83,6 +83,7 @@ export class WhatsappService {
     if (mediaUrl) {
       payload['mediaUrl'] = mediaUrl;
     }
+
     if (env.TWILIO_MODE === TwilioMode.mock) {
       payload['messageContentType'] = messageContentType;
     }
@@ -105,10 +106,13 @@ export class WhatsappService {
               )}`,
             );
           }
+
           messageToStoreBody = quickReplyType.body;
         }
+
         messageToStore.body = messageToStoreBody;
       }
+
       await this.storeSendWhatsapp({
         message: messageToStore,
         userId,
@@ -118,6 +122,7 @@ export class WhatsappService {
         messageContentType,
         messageProcessType,
       });
+
       return messageToStore.sid;
     } catch (error) {
       if (
@@ -126,6 +131,7 @@ export class WhatsappService {
         firstAttempt
       ) {
         firstAttempt = false;
+
         // Retry once due to Twilio bug (error 63021) that randomly occurs when sending messages with mediaUrl
         // Reference: backlog item AB#34346
         return this.sendWhatsapp({
@@ -238,9 +244,11 @@ export class WhatsappService {
       if (message.errorCode) {
         twilioMessage.errorCode = message.errorCode.toString();
       }
+
       if (message.errorMessage) {
         twilioMessage.errorMessage = message.errorMessage;
       }
+
       const twilioMessageSave =
         await this.twilioMessageRepository.save(twilioMessage);
       await this.lastMessageService.updateLatestMessage(twilioMessageSave);
@@ -253,6 +261,7 @@ export class WhatsappService {
     for (const program of programs) {
       await this.testProgramTemplate(program, sessionId);
     }
+
     return {
       sessionId,
     };
@@ -279,6 +288,7 @@ export class WhatsappService {
       // Twilio is disabled: silently skip sending the messages.
       return;
     }
+
     for (const messageTemplate of messageTemplates) {
       const payload = {
         body: messageTemplate.message ?? undefined,
@@ -306,6 +316,7 @@ export class WhatsappService {
     if (!callbackData.SmsSid) {
       throw new HttpException('SmsSid not provided', HttpStatus.BAD_REQUEST);
     }
+
     const tryWhatsappTemplateEntity =
       await this.whatsappTemplateTestRepository.findOne({
         where: { sid: Equal(callbackData.SmsSid) },
@@ -334,6 +345,7 @@ export class WhatsappService {
         error: 'sessionId not found',
       };
     }
+
     const programs = await this.programRepository.find();
     const result = {};
     for (const program of programs) {
@@ -342,6 +354,7 @@ export class WhatsappService {
         sessionId,
       );
     }
+
     return result;
   }
 

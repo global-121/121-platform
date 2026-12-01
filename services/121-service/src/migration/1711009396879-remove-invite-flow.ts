@@ -87,6 +87,7 @@ export class RemoveInviteFlow1711009396879 implements MigrationInterface {
     if (ids.length === 0) {
       return;
     }
+
     // delete registartion data
     await queryRunner.query(
       `DELETE FROM "121-service"."registration_data" WHERE "registrationId" IN ('${ids.join("','")}')`,

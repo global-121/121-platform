@@ -24,5 +24,6 @@ export function createTransactionJobProcessor<T extends SharedTransactionJobDto>
   Object.defineProperty(TransactionJobProcessor, 'name', {
     value: `TransactionJobProcessor_${queueName}`,
   });
+
   return TransactionJobProcessor;
 }

@@ -38,6 +38,7 @@ export class KoboFormDefinitionMapper {
     }
 
     const parts = name.split('/');
+
     return parts[parts.length - 1];
   }
 
@@ -85,6 +86,7 @@ export class KoboFormDefinitionMapper {
   }): KoboChoiceCleaned[] {
     return koboChoices.map((choice) => {
       const parsedName = this.getNameChoiceItem({ koboChoice: choice });
+
       return {
         name: parsedName,
         label: choice.label,

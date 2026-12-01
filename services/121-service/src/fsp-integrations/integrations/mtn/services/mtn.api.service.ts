@@ -49,7 +49,9 @@ export class MtnApiService {
     if (!tokenSet) {
       throw new Error('No access token available for MTN API requests');
     }
+
     headers.set('Authorization', `Bearer ${tokenSet.accessToken}`);
+
     return headers;
   }
 

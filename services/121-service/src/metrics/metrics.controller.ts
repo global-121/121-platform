@@ -113,6 +113,7 @@ export class MetricsController {
     if (queryParams['search']) {
       paginationQuery.search = queryParams['search'];
     }
+
     const result = await this.metricsService.getExport({
       programId,
       type: exportType,
@@ -127,6 +128,7 @@ export class MetricsController {
     if (format === ExportFileFormat.xlsx) {
       return sendXlsxReponse(result.data, result.fileName, res);
     }
+
     // TODO: Filename is not used here by the frontend so we could consider removing it from the response when we send JSON format
     return res.send(result);
   }

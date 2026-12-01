@@ -8,6 +8,7 @@ export class ValueExtractor {
     if (typeof value === 'object' && value !== null) {
       return (value as UILanguageTranslation)?.en || Object.values(value)[0];
     }
+
     return null;
   }
 

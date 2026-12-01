@@ -51,6 +51,7 @@ export class MessageSeedFactory extends BaseSeedFactory<TwilioMessageEntity> {
         });
       }
     }
+
     await this.insertEntitiesBatch(messagesData);
   }
 
@@ -64,6 +65,7 @@ export class MessageSeedFactory extends BaseSeedFactory<TwilioMessageEntity> {
     ).map((m) => m.id);
     if (originalIds.length === 0) {
       console.warn('No existing messages found to duplicate');
+
       return;
     }
 

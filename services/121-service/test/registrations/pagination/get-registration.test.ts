@@ -55,6 +55,7 @@ describe('Load PA table', () => {
       for (const attribute of expectedAttributes) {
         expect(data[0]).toHaveProperty(attribute);
       }
+
       expect(meta.totalItems).toBe(1);
     });
 
@@ -192,6 +193,7 @@ describe('Load PA table', () => {
       for (const attribute of expectedAttributes) {
         expect(data1[0]).toHaveProperty(attribute);
       }
+
       expect(meta1.currentPage).toBe(1);
       expect(meta1.itemsPerPage).toBe(1);
       expect(meta1.totalPages).toBe(2);
@@ -204,6 +206,7 @@ describe('Load PA table', () => {
       for (const attribute of expectedAttributes) {
         expect(data2[0]).toHaveProperty(attribute);
       }
+
       expect(meta2.currentPage).toBe(2);
       expect(meta2.itemsPerPage).toBe(1);
       expect(meta2.totalPages).toBe(2);

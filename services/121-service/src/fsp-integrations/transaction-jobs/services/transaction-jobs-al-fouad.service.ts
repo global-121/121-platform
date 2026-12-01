@@ -70,8 +70,10 @@ export class TransactionJobsAlFouadService
           errorMessage: error.message,
           newTransactionStatus: TransactionStatusEnum.error,
         });
+
         return;
       }
+
       // Timeout / no response: leave the transaction on 'waiting' and let the job fail so it can be retried
       throw error;
     }

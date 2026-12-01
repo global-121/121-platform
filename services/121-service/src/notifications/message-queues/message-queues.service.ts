@@ -131,6 +131,7 @@ export class MessageQueuesService {
     if (!messageText && !messageTemplateKey) {
       return [];
     }
+
     if (messageTemplateKey) {
       const messageTemplate = await this.messageTemplateRepository.findOne({
         where: {
@@ -144,8 +145,10 @@ export class MessageQueuesService {
           `Message template with key ${messageTemplateKey} not found or has no message`,
         );
       }
+
       messageText = messageTemplate.message;
     }
+
     const placeholders =
       await this.programRegistrationAttributesService.getAttributes({
         programId,
@@ -159,6 +162,7 @@ export class MessageQueuesService {
         usedPlaceholders.push(placeholder.name);
       }
     }
+
     return usedPlaceholders;
   }
 
@@ -178,6 +182,7 @@ export class MessageQueuesService {
         'No priority mapping found for message type: ',
         messageProccessType,
       );
+
       return DEFAULT_QUEUE_CREATE_MESSAGE; // default priority
     }
 
@@ -191,6 +196,7 @@ export class MessageQueuesService {
       console.warn(
         `No bulkSizePriority found for message type: ${messageProccessType} while bulk size is set to: ${bulkSize}. Using default priority of mapping.`,
       );
+
       return relevantMapping.queueName; // default priority of mapping
     }
 

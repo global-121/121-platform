@@ -301,8 +301,10 @@ export class PaymentsManagementService {
       const paymentApproval = new PaymentApprovalEntity();
       paymentApproval.approved = false;
       paymentApproval.rank = index + 1;
+
       return paymentApproval;
     });
+
     return paymentApprovals;
   }
 
@@ -452,6 +454,7 @@ export class PaymentsManagementService {
         HttpStatus.BAD_REQUEST,
       );
     }
+
     return currentApprovalStep;
   }
 
@@ -634,6 +637,7 @@ export class PaymentsManagementService {
       if (fspConfigTransactions.length === 0) {
         continue;
       }
+
       await this.transactionsService.saveProgressBulk({
         newTransactionStatus: TransactionStatusEnum.approved,
         transactionIds: fspConfigTransactions.map((t) => t.id),
@@ -691,6 +695,7 @@ export class PaymentsManagementService {
         ),
         true,
       );
+
       return;
     }
 

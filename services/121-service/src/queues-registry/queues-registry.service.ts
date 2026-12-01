@@ -130,6 +130,7 @@ export class QueuesRegistryService implements OnModuleInit {
         `Missing processor registrations for: ${missing.join(', ')}`,
       );
     }
+
     // This is needed because of the issue where on 121-service startup jobs will start processing before the process handlers are registered, which leads to failed jobs.
     // We are not able to prevent this from happening, so instead this workaround will retry all failed jobs on startup. By then the process handler is up and the jobs will not fail for this reason again.
     // Wait 5 seconds to be sure that the process handlers are registered
@@ -163,6 +164,7 @@ export class QueuesRegistryService implements OnModuleInit {
       if (!missingProcessHandlerJobs.length) {
         continue;
       }
+
       console.log(
         `Found ${failedJobs.length} failed jobs because of missing process handler for queue ${queue.name}. Retrying now.`,
       );
@@ -178,6 +180,7 @@ export class QueuesRegistryService implements OnModuleInit {
     for (const queue of Object.values(this.allQueues)) {
       await queue.empty();
     }
+
     const redisClient = createRedisClient();
     // Prefix is needed here because .keys does not take into account the prefix of the redis client
     const keys = await redisClient.keys(`${env.REDIS_PREFIX}:*`);
@@ -187,6 +190,7 @@ export class QueuesRegistryService implements OnModuleInit {
       );
       await this.batchDeleteKeys(redisClient, keysWithoutPrefix);
     }
+
     await redisClient.keys(`${env.REDIS_PREFIX}:*`);
   }
 

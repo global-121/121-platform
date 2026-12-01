@@ -29,6 +29,7 @@ describe('UserOneTimePasswordsService', () => {
     if (!createOneTimePasswordResult) {
       throw new Error('Expected a one-time password to be created');
     }
+
     return createOneTimePasswordResult;
   };
 

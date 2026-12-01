@@ -19,6 +19,7 @@ import { DefaultUserRole } from '@121-service/src/user/enum/user-role.enum';
 
 export function generateUniqueTestId(): string {
   const timestamp = Date.now();
+
   return `${timestamp}_${randomUUID().slice(0, 8)}`;
 }
 
@@ -196,6 +197,7 @@ export async function removeProgramAssignment(
 
 export async function runCronJobDoNedbankReconciliation(): Promise<request.Response> {
   const accessToken = await getAccessToken();
+
   return await getServer()
     .patch('/cronjobs/fsps/nedbank')
     .set('Cookie', [accessToken]);
@@ -203,6 +205,7 @@ export async function runCronJobDoNedbankReconciliation(): Promise<request.Respo
 
 export async function runCronJobDoMtnReconciliation(): Promise<request.Response> {
   const accessToken = await getAccessToken();
+
   return await getServer()
     .patch('/cronjobs/fsps/mtn')
     .set('Cookie', [accessToken]);
@@ -210,6 +213,7 @@ export async function runCronJobDoMtnReconciliation(): Promise<request.Response>
 
 export async function runCronJobDoAlFouadReconciliation(): Promise<request.Response> {
   const accessToken = await getAccessToken();
+
   return await getServer()
     .patch('/cronjobs/fsps/al-fouad')
     .set('Cookie', [accessToken]);
@@ -511,6 +515,7 @@ export async function createAccessTokenWithPermissions({
     scope,
     accessGroups,
   });
+
   return getAccessToken(username, password);
 }
 
@@ -530,6 +535,7 @@ function removeNestedProperties<T extends object>(
     if (keysToIgnore.includes(key)) {
       return acc;
     }
+
     return {
       ...acc,
       [key]: removeNestedProperties(obj[key], keysToIgnore),

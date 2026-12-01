@@ -49,6 +49,7 @@ export class RegistrationSeedFactory extends BaseSeedFactory<RegistrationEntity>
       console.warn(
         `No existing registrations found to duplicate for programId ${programId}`,
       );
+
       return;
     }
 
@@ -63,6 +64,7 @@ export class RegistrationSeedFactory extends BaseSeedFactory<RegistrationEntity>
     const newRegistrationsData: DeepPartial<RegistrationEntity>[] =
       existingRegistrations.map((registration) => {
         currentMax += 1;
+
         return {
           programId: registration.programId,
           registrationStatus: registration.registrationStatus,
@@ -178,8 +180,10 @@ export class RegistrationSeedFactory extends BaseSeedFactory<RegistrationEntity>
       });
     if (attributesWithDuplicateCheck.length === 0) {
       console.log('No attributes found with duplicateCheck=true');
+
       return;
     }
+
     const attributeIds = attributesWithDuplicateCheck.map((attr) => attr.id);
 
     // Find all attribute data records for those attributes

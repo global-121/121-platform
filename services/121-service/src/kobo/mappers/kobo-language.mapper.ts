@@ -13,6 +13,7 @@ export class KoboLanguageMapper {
         isoCodes.push(isoCode);
       }
     }
+
     return isoCodes;
   }
 
@@ -24,6 +25,7 @@ export class KoboLanguageMapper {
     if (!koboSurveyLanguage) {
       return undefined;
     }
+
     for (const isoLanguageCode of Object.values(
       RegistrationPreferredLanguage,
     )) {
@@ -31,6 +33,7 @@ export class KoboLanguageMapper {
         return isoLanguageCode;
       }
     }
+
     return undefined;
   }
 }

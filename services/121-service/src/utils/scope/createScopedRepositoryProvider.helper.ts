@@ -19,6 +19,7 @@ export function createScopedRepositoryProvider<T extends ObjectLiteral>(
     scope: Scope.REQUEST,
     useFactory: (dataSource: DataSource, request: ScopedUserRequest) => {
       const repository = dataSource.getRepository(entity);
+
       return new ScopedRepository(request, repository);
     },
     inject: [DataSource, REQUEST],

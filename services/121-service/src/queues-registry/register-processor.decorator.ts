@@ -12,6 +12,7 @@ export function RegisteredProcessor(
         `Processor for queue "${queueName}" is already registered. Please ensure each queue has a unique processor.`,
       );
     }
+
     REGISTERED_PROCESSORS.add(queueName);
     if (scope) {
       Processor({ name: queueName, scope })(target);

@@ -21,6 +21,7 @@ function createPermissionEntity({
   const permissionEnumValues = Object.values(PermissionEnum);
   permission.id = permissionEnumValues.indexOf(name) + 1;
   permission.name = name;
+
   return permission;
 }
 
@@ -62,6 +63,7 @@ function createDefaultRoleEntities(): UserRoleEntity[] {
     userRole.permissions = definition.permissions
       .map((permissionName) => permissionsByName.get(permissionName))
       .filter((permission) => permission !== undefined);
+
     return userRole;
   });
 }
@@ -96,6 +98,7 @@ describe('PermissionMaintenanceService', () => {
         const savedPermission = new PermissionEntity();
         savedPermission.id = permission.id;
         savedPermission.name = permission.name;
+
         return savedPermission;
       }),
     };

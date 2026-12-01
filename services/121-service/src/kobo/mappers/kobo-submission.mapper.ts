@@ -54,6 +54,7 @@ export class KoboSubmissionMapper {
     // to the attachment's download URL so the link is stored in 121 instead of
     // the raw filename.
     const attachmentUrl = this.resolveAttachmentUrl({ value, attachments });
+
     return { attributeName, value: attachmentUrl ?? value };
   }
 
@@ -78,12 +79,14 @@ export class KoboSubmissionMapper {
         this.extractNormalizedFilename(attachment.filename) ===
         expectedFilename,
     );
+
     return matchingAttachment?.download_url;
   }
 
   private static extractNormalizedFilename(path: string): string | null {
     // Normalize filename by replacing spaces with underscores and removing special characters
     const normalized = path.replace(/ /g, '_').replace(/[(,)']/g, '');
+
     // This is needed because kobo passes filename as a path here: `/path/to/my file (1).jpg` but in the attachments the filename is just `my_file_1.jpg` so we need to extract the filename from the path.
     return normalized.split('/').pop() ?? null;
   }
@@ -121,6 +124,7 @@ export class KoboSubmissionMapper {
       '_validation_status',
       '_submitted_by',
     ];
+
     return !koboMetadataKeys.includes(key);
   }
 

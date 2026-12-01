@@ -26,6 +26,7 @@ export class ProgramRegistrationAttributeRepository extends Repository<ProgramRe
     if (select && select.length > 0) {
       where['name'] = In(select);
     }
+
     return await this.repository.find({
       where,
     });
@@ -60,6 +61,7 @@ export class ProgramRegistrationAttributeRepository extends Repository<ProgramRe
       where: { programId: Equal(programId) },
       select: { name: true },
     });
+
     return attributes.map(({ name }) => name);
   }
 }

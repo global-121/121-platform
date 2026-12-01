@@ -101,6 +101,7 @@ export class UserService {
     const cookieSettings = this.buildCookieByRequest(token);
     userEntity.lastLogin = new Date();
     await this.userRepository.save(userEntity);
+
     return { userRo: user, cookieSettings, token };
   }
 
@@ -132,6 +133,7 @@ export class UserService {
         name: LoginOneTimePasswordAuditEventName.requested,
         details: { outcome: LoginOneTimePasswordRequestOutcome.unknownUser },
       });
+
       return;
     }
 
@@ -141,6 +143,7 @@ export class UserService {
         userId: user.id,
         details: { outcome: LoginOneTimePasswordRequestOutcome.entraUser },
       });
+
       return;
     }
 
@@ -154,6 +157,7 @@ export class UserService {
         userId: user.id,
         details: { outcome: LoginOneTimePasswordRequestOutcome.refused },
       });
+
       return;
     }
 
@@ -282,6 +286,7 @@ export class UserService {
           },
         });
       }
+
       throw new HttpException('Unauthorized', HttpStatus.UNAUTHORIZED);
     }
 
@@ -290,6 +295,7 @@ export class UserService {
       name: LoginOneTimePasswordAuditEventName.succeeded,
       userId: userEntity.id,
     });
+
     return loginResponse;
   }
 
@@ -378,6 +384,7 @@ export class UserService {
         }
       }
     }
+
     return programIdScopeObjects;
   }
 
@@ -403,6 +410,7 @@ export class UserService {
       const errors = 'User not found or no assigned programs';
       throw new HttpException({ errors }, HttpStatus.NOT_FOUND);
     }
+
     return user;
   }
 
@@ -418,6 +426,7 @@ export class UserService {
         (permission) => permission.name,
       );
     }
+
     return userRoleResponse;
   }
 
@@ -460,9 +469,11 @@ export class UserService {
         );
       }
     }
+
     userRoleEntity.permissions = permissionEntities;
 
     const createdUserRole = await this.userRoleRepository.save(userRoleEntity);
+
     return this.getUserRoleResponse(createdUserRole);
   }
 
@@ -490,10 +501,12 @@ export class UserService {
           }),
         );
       }
+
       existingRole.permissions = permissionEntities;
     }
 
     const savedUserRole = await this.userRoleRepository.save(existingRole);
+
     return this.getUserRoleResponse(savedUserRole);
   }
 
@@ -503,6 +516,7 @@ export class UserService {
     const existingRole = await this.findRoleOrThrow(userRoleId);
     this.throwIfDefaultUserRole(existingRole);
     const deletedUserRole = await this.userRoleRepository.remove(existingRole);
+
     return this.getUserRoleResponse(deletedUserRole);
   }
 
@@ -510,6 +524,7 @@ export class UserService {
     if (!this.isDefaultUserRoleName({ roleName: userRole.role })) {
       return;
     }
+
     throw new HttpException(
       `Role '${userRole.role}' is a default role and cannot be updated or deleted`,
       HttpStatus.BAD_REQUEST,
@@ -527,6 +542,7 @@ export class UserService {
     if (!existingRole) {
       throw new HttpException('Role not found', HttpStatus.NOT_FOUND);
     }
+
     return existingRole;
   }
 
@@ -590,6 +606,7 @@ export class UserService {
     newUser.userType = userType;
     newUser.isEntraUser = isEntraUser;
     newUser.displayName = displayName || username.split('@')[0];
+
     return await this.userRepository.save(newUser);
   }
 
@@ -607,6 +624,7 @@ export class UserService {
     updated.salt = this.generateSalt();
     updated.password = this.hashPassword(dto.newPassword, updated.salt);
     await this.userRepository.save(updated);
+
     return await this.buildUserRO(updated);
   }
 
@@ -615,6 +633,7 @@ export class UserService {
     if (!userEntity) {
       throw new HttpException('User not found.', HttpStatus.NOT_FOUND);
     }
+
     for (const key of Object.keys(userData)) {
       userEntity[key] = userData[key];
     }
@@ -645,6 +664,7 @@ export class UserService {
       const errors = { User: `user with userId ${userId} not found` };
       throw new HttpException({ errors }, HttpStatus.NOT_FOUND);
     }
+
     const program = await this.programRepository.findOneBy({
       id: programId,
     });
@@ -695,6 +715,7 @@ export class UserService {
           await this.userAccessGroupAssignmentsService.getAccessGroupsOfAssignment(
             { programAidworkerAssignmentId: programAssignment.id },
           );
+
         return response;
       }
     }
@@ -715,6 +736,7 @@ export class UserService {
       await this.userAccessGroupAssignmentsService.getAccessGroupsOfAssignment({
         programAidworkerAssignmentId: newAssignment.id,
       });
+
     return response;
   }
 
@@ -766,9 +788,11 @@ export class UserService {
     if (scope) {
       restrictions.push('scope');
     }
+
     if (accessGroups && accessGroups.length > 0) {
       restrictions.push('access groups');
     }
+
     if (restrictions.length === 0) {
       return;
     }
@@ -804,6 +828,7 @@ export class UserService {
       const errors = { User: ' not found' };
       throw new HttpException({ errors }, HttpStatus.NOT_FOUND);
     }
+
     const program = await this.programRepository.findOneBy({
       id: programId,
     });
@@ -833,6 +858,7 @@ export class UserService {
         if (rolesToDelete.length === 0 || rolesToKeep.length === 0) {
           // If no roles to delete are passed OR no roles are left, delete the assignment
           await this.assignmentRepository.remove(programAssignment);
+
           return;
         } else if (rolesToKeep.length > 0) {
           // Keep only the roles that are not in the newRoles array
@@ -842,6 +868,7 @@ export class UserService {
           await this.assignmentRepository.save(programAssignment);
           resultRoles = rolesToKeep;
         }
+
         return {
           programId,
           userId,
@@ -854,6 +881,7 @@ export class UserService {
         };
       }
     }
+
     const errors = `User assignment for user id ${userId} to program ${programId} not found`;
     throw new HttpException({ errors }, HttpStatus.NOT_FOUND);
   }
@@ -875,6 +903,7 @@ export class UserService {
           HttpStatus.CONFLICT,
         );
       }
+
       throw e;
     }
   }
@@ -1051,6 +1080,7 @@ export class UserService {
         }
       }
     }
+
     return permissionsObject;
   }
 
@@ -1250,6 +1280,7 @@ export class UserService {
       const errors = { User: ' not found' };
       throw new HttpException({ errors }, HttpStatus.NOT_FOUND);
     }
+
     const program = await this.programRepository.findOneBy({
       id: programId,
     });
@@ -1316,6 +1347,7 @@ export class UserService {
         };
       }
     }
+
     const errors = `User assignment for user id ${userId} to program ${programId} not found`;
     throw new HttpException({ errors }, HttpStatus.NOT_FOUND);
   }
@@ -1334,6 +1366,7 @@ export class UserService {
         HttpStatus.NOT_FOUND,
       );
     }
+
     return assignment.scope;
   }
 
@@ -1351,6 +1384,7 @@ export class UserService {
     if (!assignment) {
       return [];
     }
+
     return this.userAccessGroupAssignmentsService.getAccessGroupsOfAssignment({
       programAidworkerAssignmentId: assignment.id,
     });
@@ -1365,6 +1399,7 @@ export class UserService {
       (programAssignment) => programAssignment.programId === programId,
     );
     const scope = assignment?.scope ? assignment.scope : '';
+
     return scope;
   }
 
@@ -1377,6 +1412,7 @@ export class UserService {
     if (!user || !user.username) {
       throw new HttpException('User not found', HttpStatus.NOT_FOUND);
     }
+
     user.salt = this.generateSalt();
     const password = this.generateStrongPassword();
     user.password = this.hashPassword(password, user.salt);
@@ -1401,6 +1437,7 @@ export class UserService {
     if (IS_DEVELOPMENT && env.USERCONFIG_121_SERVICE_PASSWORD_TESTING) {
       return env.USERCONFIG_121_SERVICE_PASSWORD_TESTING;
     }
+
     return crypto.randomBytes(30).toString('base64').slice(0, 25);
   }
 }

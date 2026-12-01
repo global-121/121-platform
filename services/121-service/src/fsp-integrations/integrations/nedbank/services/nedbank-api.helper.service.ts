@@ -30,6 +30,7 @@ export class NedbankApiHelperService {
     if (responseBody.Code) {
       additionalInfo.push(`Code: ${responseBody.Code}`);
     }
+
     if (responseBody.Id) {
       additionalInfo.push(`Id: ${responseBody.Id}`);
     }

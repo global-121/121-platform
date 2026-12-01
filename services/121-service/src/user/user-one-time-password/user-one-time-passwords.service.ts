@@ -53,6 +53,7 @@ export class UserOneTimePasswordsService {
       { length: ONE_TIME_PASSWORD_LENGTH },
       () => ONE_TIME_PASSWORD_CHARACTERS[crypto.randomInt(ONE_TIME_PASSWORD_CHARACTERS.length)],
     );
+
     return characters.join('');
   }
 
@@ -94,6 +95,7 @@ export class UserOneTimePasswordsService {
           maxFailedAttempts: ONE_TIME_PASSWORD_MAX_FAILED_ATTEMPTS,
           lockedUntil,
         });
+
       return {
         isVerified: false,
         failureReason: OneTimePasswordVerificationFailureReason.wrongCode,
@@ -132,12 +134,15 @@ export class UserOneTimePasswordsService {
     if (userOneTimePassword.failedAttempts >= ONE_TIME_PASSWORD_MAX_FAILED_ATTEMPTS) {
       return OneTimePasswordVerificationFailureReason.locked;
     }
+
     if (userOneTimePassword.consumedAt !== null) {
       return OneTimePasswordVerificationFailureReason.consumed;
     }
+
     if (userOneTimePassword.expiresAt <= now) {
       return OneTimePasswordVerificationFailureReason.expired;
     }
+
     return undefined;
   }
 

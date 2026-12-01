@@ -159,6 +159,7 @@ export class SeedMockHelperService {
     if (referenceIds) {
       queryParams += `filter.referenceId=$in:${referenceIds.join(',')}&`;
     }
+
     if (filter) {
       for (const [key, value] of Object.entries(filter)) {
         queryParams += `${key}=${value}&`;
@@ -214,6 +215,7 @@ export class SeedMockHelperService {
       ) {
         return;
       }
+
       await setTimeout(100);
     }
   }
@@ -237,6 +239,7 @@ export class SeedMockHelperService {
       data,
       reason,
     };
+
     return await this.httpService.patch(url, body, headers);
   }
 
@@ -258,7 +261,9 @@ export class SeedMockHelperService {
     const queryParams = new URLSearchParams();
     attributes.forEach((attr) => queryParams.append('select', attr));
     if (page) queryParams.append('page', page.toString());
+
     if (limit) queryParams.append('limit', limit.toString());
+
     Object.keys(filter).forEach((key) => queryParams.append(key, filter[key]));
 
     const url = `${getBaseUrl()}/programs/${programId}/registrations?${queryParams}`;
@@ -373,6 +378,7 @@ export class SeedMockHelperService {
           const transaction = transactions.find(
             (txn) => txn.registrationReferenceId === referenceId,
           );
+
           return transaction && completeStatuses.includes(transaction.status);
         });
       }

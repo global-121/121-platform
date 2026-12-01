@@ -10,6 +10,7 @@ export const getEnvVariablesForFsp = ({
 }): EnvVariablesReadOnly => {
   return names.reduce((fspSpecificVariables, name) => {
     fspSpecificVariables[name] = allEnvVariables[name];
+
     return fspSpecificVariables;
   }, {} as EnvVariables);
 };

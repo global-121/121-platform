@@ -29,6 +29,7 @@ export default {
       if (node.type === 'Identifier') {
         return node.name;
       }
+
       if (
         node.type === 'MemberExpression' &&
         !node.computed &&
@@ -36,6 +37,7 @@ export default {
       ) {
         return node.property.name;
       }
+
       return null;
     }
 
@@ -43,9 +45,11 @@ export default {
       if (!node) {
         return false;
       }
+
       if (node.type === 'Literal' && node.value === 500) {
         return true;
       }
+
       if (
         node.type === 'MemberExpression' &&
         !node.computed &&
@@ -55,6 +59,7 @@ export default {
       ) {
         return true;
       }
+
       return false;
     }
 
@@ -64,6 +69,7 @@ export default {
         if (!argument || argument.type !== 'NewExpression') {
           return;
         }
+
         const className = getClassName(argument.callee);
         if (!className) {
           return;
@@ -74,6 +80,7 @@ export default {
             node: argument,
             messageId: 'noInternalServerErrorException',
           });
+
           return;
         }
 

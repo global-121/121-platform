@@ -23,6 +23,7 @@ export class ProgramRepository extends Repository<ProgramEntity> {
     if (!program) {
       throw new Error(`Program with id ${id} not found`);
     }
+
     return program;
   }
 

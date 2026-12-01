@@ -28,6 +28,7 @@ export class SoapService {
       'user-agent': 'sampleTest',
       'Content-Type': 'text/xml;charset=UTF-8',
     };
+
     return soapRequest({
       headers,
       url,
@@ -46,6 +47,7 @@ export class SoapService {
         );
         const { body } = response;
         const jsonResponse = convert.xml2js(body, { compact: true });
+
         return jsonResponse['soap:Envelope']['soap:Body'];
       })
       .catch((err: any) => {
@@ -57,6 +59,7 @@ export class SoapService {
             data: { error: err },
           },
         );
+
         return err;
       });
   }
@@ -72,6 +75,7 @@ export class SoapService {
     headerPart = this.setValue(headerPart, [0, 0, 0], username);
     headerPart = this.setValue(headerPart, [0, 1, 0], password);
     payload['elements'][0]['elements'].unshift(headerPart);
+
     return payload;
   }
 
@@ -79,6 +83,7 @@ export class SoapService {
     const path = './src/shared/xml/' + xmlName + '.xml';
     const xml = fs.readFileSync(path, 'utf-8');
     const jsObject = convert.xml2js(xml);
+
     return jsObject;
   }
 
@@ -106,8 +111,10 @@ export class SoapService {
         rootElement = this.getChild(rootElement, subElementXMLIndex);
       }
     }
+
     pathIndices.push(0);
     payload = this.setValue(payload, pathIndices, value);
+
     return payload;
   }
 
@@ -120,6 +127,7 @@ export class SoapService {
     if (firstIndex == undefined) {
       throw new Error('Invalid indices array.');
     }
+
     if (indices.length > 0) {
       xml['elements'][firstIndex] = this.setValue(
         this.getChild(xml, firstIndex),
@@ -129,6 +137,7 @@ export class SoapService {
     } else {
       xml['elements'][firstIndex]['text'] = value;
     }
+
     return xml;
   }
 
@@ -138,6 +147,7 @@ export class SoapService {
         el.elements[0].text = value;
       }
     }
+
     return xml;
   }
 }

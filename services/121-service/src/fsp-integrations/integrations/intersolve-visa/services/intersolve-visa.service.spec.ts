@@ -835,6 +835,7 @@ describe('IntersolveVisaService', () => {
       const customerWithCards = new IntersolveVisaCustomerEntity();
       customerWithCards.holderId = 'holder-1';
       customerWithCards.intersolveVisaParentWallet = parentWalletWithCards;
+
       return customerWithCards;
     };
 

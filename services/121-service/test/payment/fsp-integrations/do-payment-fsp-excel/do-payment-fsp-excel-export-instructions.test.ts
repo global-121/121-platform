@@ -135,6 +135,7 @@ describe('Do payment with Excel FSP', () => {
       for (const transaction of transactionsResponse.body.data) {
         expect(transaction.status).toBe(TransactionStatusEnum.waiting);
       }
+
       // Sort fspInstructions by phoneNumber
       expect(fspInstructionsResponse.statusCode).toBe(HttpStatus.OK);
 
@@ -174,6 +175,7 @@ describe('Do payment with Excel FSP', () => {
               ? String(registration[field])
               : '';
         }
+
         return obj;
       };
 

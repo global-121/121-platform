@@ -106,6 +106,7 @@ export class AzureAdStrategy
           isEntraUser: true,
         });
       }
+
       // Update last login only once per day (instead of on every request)
       const today = new Date();
       const lastLogin = user.lastLogin;
@@ -134,6 +135,7 @@ export class AzureAdStrategy
           HttpStatus.BAD_REQUEST,
         );
       }
+
       const hasPermission = await this.userService.canActivate(
         authParams.permissions,
         request.params.programId,
@@ -168,6 +170,7 @@ export class AzureAdStrategy
         : [],
       isOrganizationAdmin: payload.isOrganizationAdmin,
     };
+
     return userToken;
   }
 }

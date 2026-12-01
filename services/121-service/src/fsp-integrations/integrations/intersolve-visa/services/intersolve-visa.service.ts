@@ -112,6 +112,7 @@ export class IntersolveVisaService {
         reference: transferReference,
       });
     }
+
     return {
       isNewCardCreated: createDebitCardReturn.isNewCardCreated,
       amountTransferredInMajorUnit: transferValueInMajorUnit,
@@ -240,6 +241,7 @@ export class IntersolveVisaService {
       await this.intersolveVisaCustomerScopedRepository.save(
         newIntersolveVisaCustomer,
       );
+
     return intersolveVisaCustomer;
   }
 
@@ -278,6 +280,7 @@ export class IntersolveVisaService {
       );
     //  Since the parent wallet is created, we can assume that the child wallets are not created yet.
     savedIntersolveVisaParentWallet.intersolveVisaChildWallets = [];
+
     return savedIntersolveVisaParentWallet;
   }
 
@@ -292,6 +295,7 @@ export class IntersolveVisaService {
     if (intersolveVisaParentWallet.isLinkedToVisaCustomer) {
       return;
     }
+
     // if not, link parent wallet to customer (registerHolder returns nothing if success and throw exception if failed)
     await this.intersolveVisaApiService.registerHolder({
       holderId: intersolveVisaCustomer.holderId,
@@ -340,6 +344,7 @@ export class IntersolveVisaService {
       await this.intersolveVisaChildWalletScopedRepository.save(
         newIntersolveVisaChildWallet,
       );
+
     // Return the new child wallet as an array
     return [intersolveVisaChildWallet];
   }
@@ -352,6 +357,7 @@ export class IntersolveVisaService {
     if (intersolveVisaChildWallet.isLinkedToParentWallet) {
       return;
     }
+
     // if not, link child wallet to parent wallet (linkWallet returns nothing if success and throw exception if failed)
     await this.linkWallets({
       parentTokenCode: intersolveVisaParentWallet.tokenCode,
@@ -418,6 +424,7 @@ export class IntersolveVisaService {
         where: { id: Equal(intersolveVisaParentWallet.id) },
         relations: { intersolveVisaChildWallets: true },
       });
+
     return updatedParentWallet;
   }
 
@@ -447,6 +454,7 @@ export class IntersolveVisaService {
       updatePayload.lastUsedDate =
         getTransactionInformationResultDto.lastTransactionDate;
     }
+
     await this.intersolveVisaParentWalletScopedRepository.updateUnscoped(
       intersolveVisaParentWallet.id,
       updatePayload as QueryDeepPartialEntity<IntersolveVisaParentWalletEntity>,
@@ -461,6 +469,7 @@ export class IntersolveVisaService {
       await this.intersolveVisaChildWalletScopedRepository.findOneOrFail({
         where: { id: Equal(intersolveVisaChildWallet.id) },
       });
+
     return updatedChildWallet;
   }
 
@@ -521,11 +530,13 @@ export class IntersolveVisaService {
         'This Registration does not have an Intersolve Visa Customer. Cannot replace card.',
       );
     }
+
     if (!intersolveVisaCustomer.intersolveVisaParentWallet) {
       throw new Error(
         'This Registration does not have an Intersolve Visa Parent Wallet. Cannot replace card.',
       );
     }
+
     if (
       !intersolveVisaCustomer.intersolveVisaParentWallet
         .intersolveVisaChildWallets.length
@@ -534,6 +545,7 @@ export class IntersolveVisaService {
         'This Registration does not have an Intersolve Visa Child Wallet. Cannot replace card.',
       );
     }
+
     const childWalletToReplace = this.getNewestChildWallet(
       intersolveVisaCustomer.intersolveVisaParentWallet
         .intersolveVisaChildWallets,
@@ -625,6 +637,7 @@ export class IntersolveVisaService {
         registrationId: Equal(registrationId),
       },
     });
+
     return count > 0;
   }
 
@@ -640,6 +653,7 @@ export class IntersolveVisaService {
     if (tokenCode) {
       const getTokenResult =
         await this.intersolveVisaApiService.getToken(tokenCode);
+
       return {
         ...getTokenResult,
         code: tokenCode,
@@ -746,8 +760,10 @@ export class IntersolveVisaService {
         HttpStatus.BAD_REQUEST,
       );
     }
+
     await this.intersolveVisaApiService.setTokenBlocked(tokenCode, pause);
     wallet.isTokenBlocked = pause;
+
     return await this.intersolveVisaChildWalletScopedRepository.save(wallet);
   }
 
@@ -820,6 +836,7 @@ export class IntersolveVisaService {
       if (!customer.intersolveVisaParentWallet) {
         continue;
       }
+
       try {
         for (const childWallet of customer.intersolveVisaParentWallet
           .intersolveVisaChildWallets) {
@@ -829,6 +846,7 @@ export class IntersolveVisaService {
             await this.updateChildWallet(childWallet);
           }
         }
+
         await this.updateParentWallet(customer.intersolveVisaParentWallet);
       } catch (error) {
         if (error instanceof IntersolveVisaApiError) {
@@ -882,6 +900,7 @@ export class IntersolveVisaService {
         `IntersolveVisaCustomerEntity with registrationId ${registrationId} not found.`,
       );
     }
+
     if (contactInformation.phoneNumber) {
       await this.intersolveVisaApiService.updateCustomerPhoneNumber({
         holderId: customer.holderId,
@@ -904,6 +923,7 @@ export class IntersolveVisaService {
     ) {
       return;
     }
+
     await this.intersolveVisaApiService.updateCustomerAddress({
       holderId: customer.holderId,
       addressStreet: contactInformation.addressStreet,
@@ -930,6 +950,7 @@ export class IntersolveVisaService {
     if (!childWallets || childWallets.length === 0) {
       return undefined;
     }
+
     return this.getNewestChildWallet(childWallets);
   }
 

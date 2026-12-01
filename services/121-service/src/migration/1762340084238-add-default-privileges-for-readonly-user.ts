@@ -11,6 +11,7 @@ export class AddDefaultPrivilegesForReadonlyUser1762340084238 implements Migrati
       // We're not sure all instances have a readonly user.
       return;
     }
+
     await queryRunner.query(
       `GRANT USAGE ON SCHEMA "121-service" TO "readonlyuser";`,
     );

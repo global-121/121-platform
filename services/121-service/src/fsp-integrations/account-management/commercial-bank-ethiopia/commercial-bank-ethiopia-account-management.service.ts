@@ -45,6 +45,7 @@ export class CommercialBankEthiopiaAccountManagementService {
         await this.retrieveAndUpsertAccountEnquiriesForProgram(programId);
       totalAccountEnquiries += accountEnquiriesPerProgram;
     }
+
     return totalAccountEnquiries;
   }
 
@@ -90,7 +91,9 @@ export class CommercialBankEthiopiaAccountManagementService {
         credentials,
       });
     }
+
     console.timeEnd(logMessageProgram);
+
     return registrationsWithCbe.length;
   }
 
@@ -114,6 +117,7 @@ export class CommercialBankEthiopiaAccountManagementService {
         `Error fetching validation status for Registration ID ${registration.id} with account number ${registration.bankAccountNumber}:`,
         error,
       );
+
       return;
     }
 
@@ -159,6 +163,7 @@ export class CommercialBankEthiopiaAccountManagementService {
             ? validationResult.Status.messages[0]._text
             : validationResult.Status.messages._text));
     }
+
     const existingRecord =
       await this.commercialBankEthiopiaAccountEnquiriesScopedRepo.findOne({
         where: { registrationId: Equal(registration.id) },

@@ -55,8 +55,10 @@ export class RegistrationEventSeedFactory extends BaseSeedFactory<RegistrationEv
         'No registration events found to duplicate for programId',
         programId,
       );
+
       return;
     }
+
     // Map new registrations to original registrations by index
     const allNewEvents: DeepPartial<RegistrationEventEntity>[] = [];
     const eventMapping: {
@@ -80,6 +82,7 @@ export class RegistrationEventSeedFactory extends BaseSeedFactory<RegistrationEv
         eventMapping.push({ origEvent: event, newRegistrationId });
       }
     }
+
     // Insert all events in one batch
     const insertedEventIds = await this.insertEntitiesBatch(allNewEvents);
     // Collect all attributes for all new events
@@ -100,6 +103,7 @@ export class RegistrationEventSeedFactory extends BaseSeedFactory<RegistrationEv
         }
       }
     }
+
     if (allNewAttrs.length > 0) {
       await this.attrBatchHelper.batchInsert(allNewAttrs);
     }

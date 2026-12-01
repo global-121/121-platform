@@ -130,6 +130,7 @@ export class TransactionJobsNedbankService implements TransactionJobService<Nedb
           errorMessage: error?.message,
           newTransactionStatus: TransactionStatusEnum.error,
         });
+
         return;
       } else {
         throw error;
@@ -178,6 +179,7 @@ export class TransactionJobsNedbankService implements TransactionJobService<Nedb
       /[^a-zA-Z0-9-]/g,
       '',
     ); // All non-alphanumeric characters (except hyphens) are removed because the nedbank API does not accept them
+
     return `${sanitizedPaymentReferencePrefix.slice(0, 18)}-${phoneNumber}`;
   }
 }

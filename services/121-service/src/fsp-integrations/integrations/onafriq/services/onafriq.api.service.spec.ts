@@ -54,6 +54,7 @@ describe('OnafriqApiService', () => {
       } catch (e) {
         error = e;
       }
+
       expect(error).toBeInstanceOf(OnafriqError);
       expect((error as OnafriqError).message).toMatchSnapshot();
     });

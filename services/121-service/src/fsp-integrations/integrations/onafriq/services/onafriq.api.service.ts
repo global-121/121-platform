@@ -73,6 +73,7 @@ export class OnafriqApiService {
         headers,
         this.httpsAgent,
       ));
+
     return { status, statusText, data };
   }
 
@@ -139,6 +140,7 @@ export class OnafriqApiService {
         OnafriqApiResponseStatusType.genericError,
       );
     }
+
     return response;
   }
 }

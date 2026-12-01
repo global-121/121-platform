@@ -12,9 +12,11 @@ let appTitle = '121-service';
 if (env.ENV_NAME) {
   appTitle += ` [${env.ENV_NAME}]`;
 }
+
 if (IS_DEVELOPMENT) {
   appTitle = 'Squagger ' + appTitle;
 }
+
 export const APP_TITLE = appTitle;
 
 let headerStyle = '#171e50';
@@ -76,6 +78,7 @@ export const getBaseUrl = (): string => {
   if (IS_DEVELOPMENT) {
     return `http://localhost:${env.PORT_121_SERVICE}/api`;
   }
+
   return EXTERNAL_API.rootApi;
 };
 

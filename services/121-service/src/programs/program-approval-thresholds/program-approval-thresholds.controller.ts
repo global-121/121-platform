@@ -59,6 +59,7 @@ export class ProgramApprovalThresholdsController {
     @Req() req: ScopedUserRequest,
   ): Promise<GetProgramApprovalThresholdResponseDto[]> {
     const currentUserId = RequestHelper.getUserId(req);
+
     return await this.programApprovalThresholdsService.createOrReplaceProgramApprovalThresholds(
       {
         programId,

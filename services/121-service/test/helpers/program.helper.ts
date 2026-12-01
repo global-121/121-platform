@@ -283,6 +283,7 @@ export async function doPayment({
   if (startResult.status !== HttpStatus.ACCEPTED) {
     return startResult;
   }
+
   // In success cases, we return the createResult to get the paymentId from
   return createResult;
 }
@@ -308,9 +309,11 @@ export async function retryPayment({
       queryParams[key] = value;
     }
   }
+
   if (search) {
     queryParams['search'] = search;
   }
+
   if (referenceIds && referenceIds.length > 0) {
     queryParams['filter.registrationReferenceId'] =
       `$in:${referenceIds.join(',')}`;
@@ -359,11 +362,13 @@ export async function waitForPaymentNotInProgress({
     if (result.inProgress === false) {
       return;
     }
+
     if (Date.now() - startTime > maxWaitTimeMs) {
       throw new Error(
         `Timeout: Payment still in progress after ${maxWaitTimeMs}ms`,
       );
     }
+
     await waitFor(pollIntervalMs);
   }
 }
@@ -386,11 +391,13 @@ export async function waitForPaymentInProgress({
     if (result.inProgress === true) {
       return;
     }
+
     if (Date.now() - startTime > maxWaitTimeMs) {
       throw new Error(
         `Timeout: Payment not in progress after ${maxWaitTimeMs}ms`,
       );
     }
+
     await waitFor(pollIntervalMs);
   }
 }
@@ -421,17 +428,21 @@ export async function getTransactionsByPaymentIdPaginated({
   if (page) {
     queryParams['page'] = String(page);
   }
+
   if (limit) {
     queryParams['limit'] = String(limit);
   }
+
   if (filter) {
     for (const [key, value] of Object.entries(filter)) {
       queryParams[key] = value;
     }
   }
+
   if (search) {
     queryParams['search'] = search;
   }
+
   if (registrationReferenceId) {
     // add filter
     queryParams['filter.registrationReferenceId'] = registrationReferenceId;
@@ -497,6 +508,7 @@ export async function exportTransactionsByDateRangeJson({
   const workbook = XLSX.read(response.body, { type: 'buffer' });
   const firstSheetName = workbook.SheetNames[0];
   const worksheet = workbook.Sheets[firstSheetName];
+
   return XLSX.utils.sheet_to_json(worksheet);
 }
 
@@ -580,6 +592,7 @@ function jsonArrayToCsv(json: object[]): string {
       .join(',');
   });
   csv.unshift(columnHeaders.join(',')); // add header column
+
   return csv.join('\r\n');
 }
 
@@ -603,6 +616,7 @@ export async function exportList({
   for (const [key, value] of Object.entries(options)) {
     queryParams[key] = value;
   }
+
   return await getServer()
     .get(`/programs/${programId}/metrics/export-list/${exportType}`)
     .set('Cookie', [accessToken])
@@ -648,6 +662,7 @@ export async function waitForPaymentAndTransactionsToComplete({
         const transaction = transactions.find(
           (txn) => txn.registrationReferenceId === referenceId,
         );
+
         return transaction && completeStatuses.includes(transaction.status);
       });
     }
@@ -688,6 +703,7 @@ export async function waitForStatusUpdateToComplete(
       const registration = registrations.body.data.find(
         (r) => r.referenceId === referenceId,
       );
+
       return registration && registration.status === newRegistrationStatus;
     });
 
@@ -734,6 +750,7 @@ export async function waitForMessagesToComplete({
           referenceId,
           accessToken,
         );
+
         return { referenceId, messageHistory: response.body };
       }),
     );
@@ -769,6 +786,7 @@ export async function waitForMessagesToComplete({
         );
       }
     }
+
     throw new Error(`Timeout waiting for messages to be sent`);
   }
 }
@@ -793,8 +811,10 @@ function filterByExpectedAttribute({
         if (m.attributes.notificationType === 'sms') {
           validStatuses.push('sent');
         }
+
         return validStatuses.includes(m.attributes.status);
       });
+
       return !messagesWithValidStatus.some((m) => {
         return expectedMessageAttribute.values.includes(
           m.attributes[expectedMessageAttribute.key],
@@ -821,8 +841,10 @@ function filterByMinimumMessages({
         if (m.attributes.notificationType === 'sms') {
           validStatuses.push('sent');
         }
+
         return validStatuses.includes(m.attributes.status);
       });
+
       return messagesWithValidStatus.length < minimumNumberOfMessages;
     })
     .map(({ referenceId }) => referenceId);
@@ -955,6 +977,7 @@ export async function removeDeprecatedImageCodes({
   if (mockCurrentDateIsoString) {
     body.mockCurrentDate = mockCurrentDateIsoString;
   }
+
   return await getServer()
     .delete('/cronjobs/fsps/intersolve-voucher/deprecated-image-codes')
     .set('Cookie', [accessToken])
@@ -1011,14 +1034,17 @@ export async function getRegistrationEventsMonitoring({
   if (page) {
     queryParams['page'] = String(page);
   }
+
   if (limit) {
     queryParams['limit'] = String(limit);
   }
+
   if (filter) {
     for (const [key, value] of Object.entries(filter)) {
       queryParams[key] = value;
     }
   }
+
   if (search) {
     queryParams['search'] = search;
   }

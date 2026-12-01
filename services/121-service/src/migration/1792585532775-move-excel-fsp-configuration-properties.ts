@@ -163,6 +163,7 @@ export class MoveExcelFspConfigurationProperties1792585532775 implements Migrati
       console.warn(
         `Skipping Excel FSP configuration ${configuration.id}: export fields contain invalid JSON.`,
       );
+
       return null;
     }
 
@@ -170,6 +171,7 @@ export class MoveExcelFspConfigurationProperties1792585532775 implements Migrati
       console.warn(
         `Skipping Excel FSP configuration ${configuration.id}: export fields must be a JSON array.`,
       );
+
       return null;
     }
 

@@ -127,14 +127,17 @@ export class RegistrationsCreationService {
         String(GenericRegistrationAttributes.paymentAmountMultiplier),
       );
     }
+
     if (program.enableMaxPayments) {
       genericAttributes.push(String(GenericRegistrationAttributes.maxPayments));
     }
+
     if (program.enableScope) {
       genericAttributes.push(String(GenericRegistrationAttributes.scope));
     }
 
     const attributes = genericAttributes.concat(dynamicAttributes);
+
     return [...new Set(attributes)]; // Deduplicates attributes
   }
 
@@ -152,6 +155,7 @@ export class RegistrationsCreationService {
       program.id,
       userId,
     );
+
     return await this.importValidatedRegistrations({
       validatedImportRecords,
       program,
@@ -168,6 +172,7 @@ export class RegistrationsCreationService {
       csvFile,
       MAX_REGISTRATION_IMPORT_ROWS_PER_UPLOAD,
     );
+
     // TODO: Improve the typing of what comes out validateCsv function to avoid this cast
     return this.importRegistrations({
       inputRegistrations: importRecords as Record<
@@ -210,12 +215,15 @@ export class RegistrationsCreationService {
         registration.paymentAmountMultiplier =
           record.paymentAmountMultiplier || 1;
       }
+
       if (program.enableMaxPayments) {
         registration.maxPayments = record.maxPayments;
       }
+
       if (program.enableScope) {
         registration.scope = record.scope || '';
       }
+
       for await (const att of dynamicAttributes) {
         if (att.type === RegistrationAttributeTypes.boolean) {
           customData[att.name] =
@@ -257,6 +265,7 @@ export class RegistrationsCreationService {
       );
       countImported += 1;
     }
+
     await this.registrationDataScopedRepository.save(
       registrationDataArrayAllPa,
       {
@@ -298,6 +307,7 @@ export class RegistrationsCreationService {
           registration.referenceId,
         );
       }
+
       if (program.paymentAmountMultiplierFormula) {
         await this.inclusionScoreService.calculatePaymentAmountMultiplier(
           program,
@@ -330,6 +340,7 @@ export class RegistrationsCreationService {
           },
         });
     }
+
     return programFspConfigurations;
   }
 
@@ -348,6 +359,7 @@ export class RegistrationsCreationService {
         return true;
       }
     }
+
     return false;
   }
 
@@ -372,6 +384,7 @@ export class RegistrationsCreationService {
       } else {
         values.push(customData[att.name]);
       }
+
       for (const value of values) {
         if (value != null) {
           const registrationData = new RegistrationAttributeDataEntity();
@@ -383,6 +396,7 @@ export class RegistrationsCreationService {
         }
       }
     }
+
     return registrationDataArray;
   }
 
@@ -403,6 +417,7 @@ export class RegistrationsCreationService {
         isRequired: attribute.isRequired,
       } as AttributeWithOptionalLabel;
     });
+
     return programRegistrationAttributes;
   }
 
@@ -429,6 +444,7 @@ export class RegistrationsCreationService {
         validationConfig,
       });
     this.throwIfValidationErrors(errors);
+
     return validRegistrations;
   }
 

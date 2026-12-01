@@ -20,6 +20,7 @@ export class RemoveSelectForValidation1707311790028 implements MigrationInterfac
           where "id" = 2;
         `);
     }
+
     // Update registration status from selectedForValidation to registered (if any)
     await queryRunner.query(`
     UPDATE "121-service"."registration" SET "registrationStatus" = 'registered' WHERE "registrationStatus" = 'selectedForValidation';

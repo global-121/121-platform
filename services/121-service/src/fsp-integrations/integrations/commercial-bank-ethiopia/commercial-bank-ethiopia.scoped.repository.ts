@@ -35,6 +35,7 @@ export class CbeTransferScopedRepository extends ScopedRepository<CbeTransferEnt
         `No existing CBE transfer found for transactionId ${transactionId} while processing retry.`,
       );
     }
+
     return existingCbeTransfer;
   }
 }

@@ -7,6 +7,7 @@ export class AirtelEncryptionService {
     const formattedKey = `-----BEGIN PUBLIC KEY-----\n${key
       .match(/.{1,64}/g)
       ?.join('\n')}\n-----END PUBLIC KEY-----`;
+
     return formattedKey;
   }
 
@@ -20,6 +21,7 @@ export class AirtelEncryptionService {
       },
       Buffer.from(data),
     );
+
     return encrypted.toString('base64');
   }
 }

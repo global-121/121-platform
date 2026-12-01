@@ -108,6 +108,7 @@ export class PaymentsReportingHelperService {
           ],
         ];
       }
+
       if (fspConfig.fspName === Fsps.nedbank) {
         fields = [
           ...fields,
@@ -131,6 +132,7 @@ export class PaymentsReportingHelperService {
         ];
       }
     }
+
     return fields;
   }
 
@@ -224,6 +226,7 @@ export class PaymentsReportingHelperService {
     const row = aggregationResults.find(
       (r) => r.paymentId === paymentId && r.status === status,
     );
+
     return row
       ? {
           count: Number(row.count),

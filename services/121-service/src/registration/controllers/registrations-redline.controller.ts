@@ -55,6 +55,7 @@ export class RegistrationsRedlineController {
         HttpStatus.BAD_REQUEST,
       );
     }
+
     return await this.registrationsService.searchRegistration(
       phonenumber,
       userId,

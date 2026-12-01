@@ -6,6 +6,7 @@ const formatArray = (array: string[]): string => {
       if (index === array.length - 1) {
         return `'${item}'`;
       }
+
       return `'${item}',`;
     })
     .join(' ');

@@ -197,13 +197,16 @@ export class SeedHelperService {
       lineCount++;
       if (lineCount >= limit) break;
     }
+
     output.end();
+
     return tempFilePath;
   }
 
   private importData(subPath: string) {
     const filePath = this.getSeedDataPath(subPath);
     const fileContent = fs.readFileSync(filePath, 'utf-8');
+
     return JSON.parse(fileContent);
   }
 
@@ -451,8 +454,10 @@ export class SeedHelperService {
       console.log(
         `User "${userInput.type}" not created, because username or password not set in environment`,
       );
+
       return;
     }
+
     const userRepository = this.dataSource.getRepository(UserEntity);
     const user = await userRepository.findOne({
       where: { username: Equal(userInput.username) },
@@ -676,6 +681,7 @@ export class SeedHelperService {
             fspConfigurationProperties: [],
           })
         : FspConfigurationStates.configured;
+
     return fspConfigEntity;
   }
 
@@ -691,6 +697,7 @@ export class SeedHelperService {
         // eslint-disable-next-line n/no-process-env -- Not all FSP-Config-properties are known in code, so we need to check with the runtime environment
         fspConfigPropertyValue = process.env[property.value] || property.value;
       }
+
       const fspConfigPropertyEntity =
         new ProgramFspConfigurationPropertyEntity();
       fspConfigPropertyEntity.name =
@@ -698,6 +705,7 @@ export class SeedHelperService {
       fspConfigPropertyEntity.value = fspConfigPropertyValue;
       fspConfigPropertyEntities.push(fspConfigPropertyEntity);
     }
+
     return fspConfigPropertyEntities;
   }
 
@@ -716,6 +724,7 @@ export class SeedHelperService {
     const user = await userRepository.findOneBy({
       id: userId,
     });
+
     return assignmentRepository.save({
       scope,
       user,

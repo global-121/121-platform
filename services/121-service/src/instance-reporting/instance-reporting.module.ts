@@ -33,6 +33,7 @@ const INSTANCE_REPORTING_CONTAINER_NAME = 'instance-reporting-data';
           INSTANCE_REPORTING_CONTAINER_NAME,
         );
         await containerClient.createIfNotExists();
+
         return containerClient;
       },
     },

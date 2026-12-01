@@ -145,6 +145,7 @@ export class ProgramAttachmentsController {
   ): Promise<GetProgramAttachmentResponseDto[]> {
     const scope = RequestHelper.getUserScope(req);
     const accessGroups = RequestHelper.getUserAccessGroups(req);
+
     return this.programAttachmentsService.getProgramAttachments({
       programId,
       scope,

@@ -108,6 +108,7 @@ export class OnafriqReconciliationService {
         console.log(
           `POST /onafriq/callback - Unexpected status code received. Code: ${onafriqTransactionCallbackJob.statusCode}, Message: ${onafriqTransactionCallbackJob.statusMessage}`,
         );
+
         return; // Exit early for unexpected status codes
     }
 
@@ -123,9 +124,11 @@ export class OnafriqReconciliationService {
     if (code === OnafriqApiCallbackStatusCode.success) {
       return OnafriqTransactionStatus.success;
     }
+
     if (code.startsWith('ER')) {
       return OnafriqTransactionStatus.error;
     }
+
     return OnafriqTransactionStatus.other;
   }
 
@@ -138,6 +141,7 @@ export class OnafriqReconciliationService {
       });
       result += report.length;
     }
+
     return result;
   }
 
@@ -165,6 +169,7 @@ export class OnafriqReconciliationService {
       yesterdayEnd.setUTCHours(23, 59, 59, 999);
       createdFilter = Between(yesterdayStart, yesterdayEnd);
     }
+
     const where = {
       transaction: {
         payment: { programId: Equal(programId) },
@@ -187,6 +192,7 @@ export class OnafriqReconciliationService {
       // No Onafriq FSP configured for this program, so nothing to send. Without this, the cronjobs.test API-test breaks.
       return [];
     }
+
     const programFspConfigProperties =
       await this.programFspConfigurationRepository.getPropertiesByNamesOrThrow({
         programFspConfigurationId: fspConfigs[0].id, // There will be just 1 fspConfig per program for Onafriq
@@ -270,6 +276,7 @@ export class OnafriqReconciliationService {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
+
     return `${year}_${month}_${day}`;
   }
 }

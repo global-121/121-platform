@@ -69,6 +69,7 @@ describe('Do payment to 1 PA with Fsp Onafriq', () => {
     const descriptionCounts = data.reduce(
       (acc, event) => {
         acc[event.description] = (acc[event.description] || 0) + 1;
+
         return acc;
       },
       {} as Record<string, number>,

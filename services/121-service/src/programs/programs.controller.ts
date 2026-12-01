@@ -249,7 +249,9 @@ and adjust as needed.`,
     if (body.secret !== env.RESET_SECRET) {
       return res.status(HttpStatus.FORBIDDEN).send('Not allowed');
     }
+
     await this.programService.deleteProgram(programId);
+
     return res
       .status(HttpStatus.NO_CONTENT)
       .send('The program has been successfully deleted.');
@@ -469,6 +471,7 @@ and adjust as needed.`,
   ): Promise<AccessGroupLevelsResponseDto> {
     const accessGroupRegistrationAttributeNames =
       await this.programService.getAccessGroupLevels(programId);
+
     return { accessGroupRegistrationAttributeNames };
   }
 
@@ -499,6 +502,7 @@ and adjust as needed.`,
         accessGroupRegistrationAttributeNames:
           updateProgramAccessGroupLevelsDto.accessGroupRegistrationAttributeNames,
       });
+
     return { accessGroupRegistrationAttributeNames };
   }
 }

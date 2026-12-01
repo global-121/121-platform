@@ -334,6 +334,7 @@ export class ProgramFspConfigurationsService {
       programFspConfigurationId: config.id,
       fspName: config.fspName,
     });
+
     return ProgramFspConfigurationMapper.mapPropertyEntitiesToDtos(properties);
   }
 
@@ -360,6 +361,7 @@ export class ProgramFspConfigurationsService {
         );
       }
     }
+
     if (errors.length > 0) {
       const errorsString = errors.join(' ');
       throw new HttpException(errorsString, HttpStatus.BAD_REQUEST);
@@ -469,6 +471,7 @@ export class ProgramFspConfigurationsService {
       programFspConfigurationId,
       { state },
     );
+
     return state;
   }
 
@@ -481,6 +484,7 @@ export class ProgramFspConfigurationsService {
         inputProperties,
         programFspConfigurationId,
       );
+
     return this.programFspConfigurationPropertyRepository.save(
       propertiesToSave,
     );
@@ -494,6 +498,7 @@ export class ProgramFspConfigurationsService {
     await this.programFspConfigurationPropertyRepository.delete({
       programFspConfigurationId: Equal(programFspConfigurationId),
     });
+
     // create new properties
     return await this.createPropertyEntities(
       programFspConfigurationId,
@@ -517,6 +522,7 @@ export class ProgramFspConfigurationsService {
         HttpStatus.NOT_FOUND,
       );
     }
+
     return config;
   }
 
@@ -537,6 +543,7 @@ export class ProgramFspConfigurationsService {
         HttpStatus.NOT_FOUND,
       );
     }
+
     return property;
   }
 
@@ -552,6 +559,7 @@ export class ProgramFspConfigurationsService {
       await this.programFspConfigurationPropertyRepository.find({
         where: { programFspConfigurationId: Equal(config.id) },
       });
+
     return ProgramFspConfigurationMapper.mapPropertyEntitiesToDtos(
       allProperties,
     );

@@ -145,6 +145,7 @@ export class PaymentsReportingService {
       },
       order: { rank: 'ASC' },
     });
+
     return this.mapPaymentApprovalToResponseDto(paymentApprovals);
   }
 
@@ -166,6 +167,7 @@ export class PaymentsReportingService {
     const sortedApprovers = (approverAssignments ?? [])
       .slice()
       .sort((a, b) => a.id - b.id);
+
     return sortedApprovers
       .map((assignment) => assignment.user?.username)
       .filter((username): username is string => Boolean(username));
@@ -299,8 +301,10 @@ export class PaymentsReportingService {
       if (!registrationView) {
         return { ...transaction };
       }
+
       // De-structure 'name' as 'registrationName', and spread the rest
       const { name, referenceId: _referenceId, ...rest } = registrationView;
+
       return {
         ...transaction,
         registrationName: name,
@@ -319,6 +323,7 @@ export class PaymentsReportingService {
     paymentId: number;
   }): Promise<PaymentEventsReturnDto> {
     await this.findPaymentOrThrow(programId, paymentId);
+
     return this.paymentEventsService.getPaymentEvents(paymentId);
   }
 
@@ -407,6 +412,7 @@ export class PaymentsReportingService {
     });
 
     const referenceIds = result.data.map((t) => t.registrationReferenceId);
+
     return referenceIds.filter(
       (referenceId) => referenceId !== null && referenceId !== undefined,
     );

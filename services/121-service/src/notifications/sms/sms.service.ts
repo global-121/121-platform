@@ -123,9 +123,11 @@ export class SmsService {
     if (message.errorCode) {
       twilioMessage.errorCode = message.errorCode.toString();
     }
+
     if (message.errorMessage) {
       twilioMessage.errorMessage = message.errorMessage;
     }
+
     const twilioMessageSave =
       await this.twilioMessageRepository.save(twilioMessage);
     await this.lastMessageService.updateLatestMessage(twilioMessageSave);
@@ -135,6 +137,7 @@ export class SmsService {
     const findOneOptions = {
       sid,
     };
+
     return await this.twilioMessageRepository.findOneBy(findOneOptions);
   }
 }

@@ -47,7 +47,9 @@ export class InclusionScoreService {
       paymentAmountMultiplier +=
         Number(factorElements[0]) * Number(factorValue);
     }
+
     registration.paymentAmountMultiplier = paymentAmountMultiplier;
+
     return await this.registrationScopedRepository.save(registration);
   }
 
@@ -99,6 +101,7 @@ export class InclusionScoreService {
         }
       }
     }
+
     return scoreList;
   }
 
@@ -127,6 +130,7 @@ export class InclusionScoreService {
         }
       }
     }
+
     return totalScore;
   }
 
@@ -138,6 +142,7 @@ export class InclusionScoreService {
     if (Object.keys(programRegistrationAttribute.scoring).length === 0) {
       return 0;
     }
+
     let score = 0;
     const options = JSON.parse(
       JSON.stringify(programRegistrationAttribute.options),
@@ -150,6 +155,7 @@ export class InclusionScoreService {
         score = Number(programRegistrationAttribute.scoring[value.option]);
       }
     }
+
     return score;
   }
 
@@ -161,6 +167,7 @@ export class InclusionScoreService {
     if (Object.keys(programRegistrationAttribute.scoring).length === 0) {
       return 0;
     }
+
     let score = 0;
     const options = JSON.parse(
       JSON.stringify(programRegistrationAttribute.options),
@@ -176,6 +183,7 @@ export class InclusionScoreService {
         }
       }
     }
+
     return score;
   }
 
@@ -188,9 +196,11 @@ export class InclusionScoreService {
       if (isNaN(answerPA)) {
         answerPA = 0;
       }
+
       score =
         Number(programRegistrationAttribute.scoring['multiplier']) * answerPA;
     }
+
     return score;
   }
 }

@@ -80,6 +80,7 @@ describe('/ Users', () => {
       const user = getAllUsersAfterDelete.body[i].username;
       userListAfterDelete.push(user);
     }
+
     expect(usersLengthAfterDelete).toBe(usersLengthBeforeDelete - 1);
     expect(userListAfterDelete).not.toEqual(userListBeforeDelete);
   });

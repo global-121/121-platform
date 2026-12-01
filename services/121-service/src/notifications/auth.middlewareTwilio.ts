@@ -34,6 +34,7 @@ export class AuthMiddlewareTwilio implements NestMiddleware {
     if (Array.isArray(twilioSignature)) {
       twilioSignature = twilioSignature[0];
     }
+
     if (!twilioSignature) {
       throw new HttpException(
         'Twilio signature not found',

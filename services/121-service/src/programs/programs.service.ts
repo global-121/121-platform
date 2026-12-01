@@ -104,6 +104,7 @@ export class ProgramService {
     if (!includeMetricsUrl) {
       delete outputProgram.monitoringDashboardUrl;
     }
+
     return outputProgram;
   }
 
@@ -119,6 +120,7 @@ export class ProgramService {
 
     const programDto: ProgramReturnDto =
       this.fillProgramReturnDto(programEntity);
+
     return programDto;
   }
 
@@ -126,6 +128,7 @@ export class ProgramService {
     if (!programData.programRegistrationAttributes) {
       return;
     }
+
     const programAttributeNames = programData.programRegistrationAttributes.map(
       (attr) => attr.name,
     );
@@ -431,6 +434,7 @@ export class ProgramService {
 
     const programDto: ProgramReturnDto =
       this.fillProgramReturnDto(savedProgram);
+
     return programDto;
   }
 
@@ -563,6 +567,7 @@ export class ProgramService {
         wallets.push(wallet);
       }
     }
+
     return wallets;
   }
 }

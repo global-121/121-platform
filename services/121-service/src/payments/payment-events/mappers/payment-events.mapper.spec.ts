@@ -30,6 +30,7 @@ describe('PaymentEventsMapper', () => {
     entity.paymentId = testPaymentId;
     entity.user = user;
     entity.attributes = attributes || [];
+
     return entity;
   };
 
@@ -43,6 +44,7 @@ describe('PaymentEventsMapper', () => {
     entity.value = value;
     entity.created = new Date();
     entity.updated = new Date();
+
     return entity;
   };
 

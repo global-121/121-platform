@@ -11,6 +11,7 @@ import { AppDataSource } from '@121-service/src/appdatasource';
       provide: DataSource,
       useFactory: async () => {
         await AppDataSource.initialize();
+
         return AppDataSource;
       },
     },

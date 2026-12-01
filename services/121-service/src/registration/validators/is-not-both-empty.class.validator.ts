@@ -24,10 +24,12 @@ export function IsNotBothEmpty<T extends object>(
         validate(value: string, args: ValidationArguments) {
           const [relatedPropertyName] = args.constraints;
           const relatedValue = (args.object as any)[relatedPropertyName];
+
           return !(!value && !relatedValue);
         },
         defaultMessage(args: ValidationArguments) {
           const [relatedPropertyName] = args.constraints;
+
           return `${propertyName.toString()} and ${relatedPropertyName} cannot both be empty`;
         },
       },

@@ -84,6 +84,7 @@ export class TransactionJobsOnafriqService implements TransactionJobService<Onaf
       ) {
         // Return early, as this job re-attempt has already been processed before, which should not be overwritten
         console.error(error.message);
+
         return;
       } else if (error instanceof OnafriqError) {
         // store error transactionEvent and update transaction to 'error'
@@ -93,6 +94,7 @@ export class TransactionJobsOnafriqService implements TransactionJobService<Onaf
           errorMessage: error.message,
           newTransactionStatus: TransactionStatusEnum.error,
         });
+
         return;
       } else {
         throw error;
@@ -128,6 +130,7 @@ export class TransactionJobsOnafriqService implements TransactionJobService<Onaf
           thirdPartyTransId,
         },
       );
+
       return;
     }
 
@@ -157,6 +160,7 @@ export class TransactionJobsOnafriqService implements TransactionJobService<Onaf
           FspConfigurationProperties.currencyCodeOnafriq,
         ],
       });
+
     return {
       corporateCode: programFspConfigProperties.find(
         (c) => c.name === FspConfigurationProperties.corporateCodeOnafriq,

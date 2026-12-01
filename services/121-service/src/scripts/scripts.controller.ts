@@ -134,6 +134,7 @@ export class ScriptsController {
           HttpStatus.BAD_REQUEST,
         );
       }
+
       const booleanMockPv = mockPv
         ? JSON.parse(mockPv as unknown as string)
         : true;
@@ -165,6 +166,7 @@ export class ScriptsController {
           HttpStatus.BAD_REQUEST,
         );
       }
+
       await this.scriptsService.loadSeedScenario({
         resetIdentifier,
         seedScript: script,
@@ -223,6 +225,7 @@ export class ScriptsController {
     if (body.secret !== env.RESET_SECRET) {
       return res.status(HttpStatus.FORBIDDEN).send('Not allowed');
     }
+
     if (IS_PRODUCTION) {
       return res
         .status(HttpStatus.BAD_REQUEST)
@@ -230,6 +233,7 @@ export class ScriptsController {
           'Duplicating registrations is NOT allowed in production environments',
         );
     }
+
     await this.scriptsService.duplicateData({
       powerNrRegistrationsString: mockPowerNumberRegistrations,
       nrPaymentsString: mockNumberPayments,

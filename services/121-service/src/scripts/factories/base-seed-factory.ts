@@ -20,9 +20,11 @@ export abstract class BaseSeedFactory<T extends Base121Entity> {
       if (result && Array.isArray(result.identifiers)) {
         insertedIds.push(...result.identifiers.map((idObj) => idObj.id));
       }
+
       processedSoFar += batch.length;
       this.logBatchProgress(processedSoFar, entitiesData.length, 'Inserted');
     }
+
     return insertedIds;
   }
 

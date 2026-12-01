@@ -26,6 +26,7 @@ export class AuthenticatedUserGuard
     if (!endpointParameters?.isGuarded) {
       return true;
     }
+
     return super.canActivate(context);
   }
 }

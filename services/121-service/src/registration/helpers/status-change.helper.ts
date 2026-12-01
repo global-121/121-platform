@@ -27,6 +27,7 @@ export class StatusChangeHelper {
       [declined]: [included, deleted],
       [deleted]: [],
     };
+
     return validStatusChanges[from].includes(to);
   }
 }

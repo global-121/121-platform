@@ -90,6 +90,7 @@ export class RegistrationsService {
       const errors = `ReferenceId is not set`;
       throw new HttpException({ errors }, HttpStatus.NOT_FOUND);
     }
+
     const registration =
       await this.registrationScopedRepository.getWithRelationsByReferenceIdAndProgramId(
         {
@@ -102,6 +103,7 @@ export class RegistrationsService {
       const errors = `ReferenceId ${referenceId} is not known in this program (within your scope).`;
       throw new HttpException({ errors }, HttpStatus.NOT_FOUND);
     }
+
     return registration;
   }
 
@@ -190,6 +192,7 @@ export class RegistrationsService {
         `Unexpected error: ReferenceId '${referenceId}' not found in pagination query results.`,
       );
     }
+
     return paginateResult.data[0];
   }
 
@@ -216,6 +219,7 @@ export class RegistrationsService {
         hasPersonalReadPermission: true,
         queryBuilder,
       });
+
     return paginateResult.data[0];
   }
 
@@ -227,6 +231,7 @@ export class RegistrationsService {
       const errors = 'This user is not known.';
       throw new HttpException({ errors }, HttpStatus.NOT_FOUND);
     }
+
     return user;
   }
 
@@ -243,6 +248,7 @@ export class RegistrationsService {
       id: programId,
     });
     await this.registrationScopedRepository.save(registration);
+
     return this.setRegistrationStatus(
       postData.referenceId,
       RegistrationStatusEnum.new,
@@ -272,6 +278,7 @@ export class RegistrationsService {
       registrationAfterUpdate,
       { explicitRegistrationPropertyNames: ['status'] },
     );
+
     return registrationAfterUpdate;
   }
 
@@ -295,6 +302,7 @@ export class RegistrationsService {
     if (!customDataValue) {
       return customDataValue;
     }
+
     return await this.lookupService.lookupAndCorrect(String(customDataValue));
   }
 
@@ -312,6 +320,7 @@ export class RegistrationsService {
     userId: number,
   ): Promise<ImportResult> {
     const program = await this.findProgramOrThrow(programId);
+
     return await this.registrationsCreationService.importRegistrationsFromCsv(
       csvFile,
       program,
@@ -339,6 +348,7 @@ export class RegistrationsService {
     userId: number,
   ): Promise<ImportResult> {
     const program = await this.findProgramOrThrow(programId);
+
     return await this.registrationsCreationService.importRegistrations({
       inputRegistrations: jsonData,
       program,
@@ -355,6 +365,7 @@ export class RegistrationsService {
       const errors = 'Program not found.';
       throw new HttpException({ errors }, HttpStatus.NOT_FOUND);
     }
+
     return program;
   }
 
@@ -466,6 +477,7 @@ export class RegistrationsService {
         ) {
           maxPaymentsMatchesPaymentCount = true;
         }
+
         registrationToUpdate = await this.updateAttribute({
           attribute: attributeKey,
           value: attributeValue,
@@ -519,6 +531,7 @@ export class RegistrationsService {
         { ...newRegistration },
         { reason },
       );
+
       return newRegistration;
     }
   }
@@ -568,6 +581,7 @@ export class RegistrationsService {
           newFspConfigurationName: String(value),
         });
     }
+
     const savedRegistration: RegistrationEntity =
       await this.registrationScopedRepository.save(registration);
     const calculatedRegistration =
@@ -684,6 +698,7 @@ export class RegistrationsService {
         }
       }
     }
+
     return filteredRegistrations;
   }
 
@@ -705,6 +720,7 @@ export class RegistrationsService {
       const error = `FSP with this name not found`;
       throw new Error(error);
     }
+
     return newFspConfig.id;
   }
 
@@ -723,6 +739,7 @@ export class RegistrationsService {
     if (duplicates.length === 0) {
       return [];
     }
+
     const referenceIds = duplicates.map((d) => d.referenceId);
     // Get the full names of the duplicates using the pagination functionality
     // This is done to avoid duplicating the complex logic of retrieving full names, which is already implemented in the pagination service
@@ -740,6 +757,7 @@ export class RegistrationsService {
       const registration = registrationViews.find(
         (r) => r.id === duplicate.registrationId,
       );
+
       return {
         registrationId: duplicate.registrationId,
         registrationProgramId: duplicate.registrationProgramId,
@@ -786,6 +804,7 @@ export class RegistrationsService {
       const error = `Not all registrations were found in program ${programId}. Expected ${registrationIds.length} but found ${registrations.length}. Missing registraitonIds: ${missingIds.join(', ')}`;
       throw new HttpException(error, HttpStatus.BAD_REQUEST);
     }
+
     // Generate all possible pairs of registration IDs and create unique entities
     for (let i = 0; i < registrations.length; i++) {
       for (let j = i + 1; j < registrations.length; j++) {

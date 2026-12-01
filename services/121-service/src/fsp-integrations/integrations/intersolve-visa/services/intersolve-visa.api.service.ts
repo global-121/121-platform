@@ -68,10 +68,12 @@ export class IntersolveVisaApiService {
     if (env.INTERSOLVE_MODE === FspMode.mock) {
       return 'mocked-token';
     }
+
     if (isTokenValid(this.tokenSet)) {
       // Return cached token
       return this.tokenSet.accessToken;
     }
+
     // If not valid, request new token
     const config = await openidClient.discovery(
       new URL(env.INTERSOLVE_VISA_OIDC_ISSUER!), // It's checked on startup in the FspEnvVariableValidationService that this is set, so we can safely use the non-null assertion operator here.
@@ -94,6 +96,7 @@ export class IntersolveVisaApiService {
       accessToken,
       expiresIn: expiresInSeconds,
     });
+
     return this.tokenSet.accessToken;
   }
 
@@ -146,6 +149,7 @@ export class IntersolveVisaApiService {
     const createCustomerResultDto: CreateCustomerResult = {
       holderId: createCustomerResponseDto.data.data.id,
     };
+
     return createCustomerResultDto;
   }
 
@@ -206,15 +210,19 @@ export class IntersolveVisaApiService {
         balance = balanceObject.quantity.value;
       }
     }
+
     if (tokenData?.status) {
       status = tokenData.status;
     }
+
     if (tokenData?.blocked === true || tokenData?.blocked === false) {
       blocked = tokenData.blocked;
     }
+
     if (tokenData?.holderId) {
       holderId = tokenData.holderId;
     }
+
     const getTokenResult: GetTokenResult = {
       blocked,
       status,
@@ -242,6 +250,7 @@ export class IntersolveVisaApiService {
     const getPhysicalCardReturnDto: GetPhysicalCardResult = {
       status: getPhysicalCardResponseDto.data.data.status,
     };
+
     return getPhysicalCardReturnDto;
   }
 
@@ -294,6 +303,7 @@ export class IntersolveVisaApiService {
         spentThisMonth,
         lastTransactionDate,
       };
+
     return getTransactionInformationResultDto;
   }
 
@@ -329,9 +339,11 @@ export class IntersolveVisaApiService {
       );
       if (sortedByDate.length > 0) {
         const dateString = sortedByDate[0].createdAt;
+
         return new Date(dateString);
       }
     }
+
     return null;
   }
 
@@ -358,8 +370,10 @@ export class IntersolveVisaApiService {
         total += transaction.quantity.value;
       }
     }
+
     // We get back negative numbers which needs to be reversed to a positive number
     const reversed = -total;
+
     return reversed;
   }
 
@@ -673,11 +687,13 @@ export class IntersolveVisaApiService {
     ) {
       return undefined;
     }
+
     let message = '';
     for (const [i, error] of errorsInResponseDto.entries()) {
       const newLine = i < errorsInResponseDto.length - 1 ? '\n' : '';
       message = `${message}${error.code}: ${error.description} Field: ${error.field}${newLine}`;
     }
+
     return message;
   }
 
@@ -742,12 +758,15 @@ export class IntersolveVisaApiService {
     if (!response) {
       return 'Intersolve URL could not be reached.';
     }
+
     if (!response.status) {
       return "Intersolve response did not contain a 'status' field.";
     }
+
     if (!response.statusText) {
       return "Intersolve response did not contain a 'statusText' field.";
     }
+
     if (!this.isSuccessResponseStatus(response.status)) {
       return `${
         this.convertResponseErrorsToMessage(response.data?.errors) ??
@@ -761,6 +780,7 @@ export class IntersolveVisaApiService {
   private getTwoMonthsAgo(): Date {
     const date = new Date();
     date.setMonth(date.getMonth() - 2);
+
     return date;
   }
 

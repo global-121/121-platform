@@ -25,10 +25,12 @@ export function IsNotBothPresent<T extends object>(
         validate(value: string, args: ValidationArguments) {
           const [relatedPropertyName] = args.constraints;
           const relatedValue = (args.object as any)[relatedPropertyName];
+
           return !(value && relatedValue);
         },
         defaultMessage(args: ValidationArguments) {
           const [relatedPropertyName] = args.constraints;
+
           return `Only one of ${propertyName.toString()} or ${relatedPropertyName} can be present`;
         },
       },

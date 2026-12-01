@@ -107,6 +107,7 @@ export class ProgramRegistrationAttributesService {
           });
         }
       }
+
       filterableAttributes.push({
         group: group.group,
         filters: filterableAttributesPerGroup,
@@ -175,6 +176,7 @@ export class ProgramRegistrationAttributesService {
         label: null,
       });
     }
+
     return defaultAttributes;
   }
 
@@ -193,6 +195,7 @@ export class ProgramRegistrationAttributesService {
         isRequired: c.isRequired,
       };
     });
+
     return programRegistrationAttributes;
   }
 
@@ -211,6 +214,7 @@ export class ProgramRegistrationAttributesService {
         showInPeopleAffectedTable: true,
       });
     }
+
     const rawProgramAttributes = await queryRegistrationAttr.getMany();
     const programAttributes = rawProgramAttributes.map((c) => {
       return {
@@ -314,6 +318,7 @@ export class ProgramRegistrationAttributesService {
         entitiesToSave.push(newAttribute);
       }
     }
+
     await this.programRegistrationAttributeRepository.save(entitiesToSave);
   }
 
@@ -352,6 +357,7 @@ export class ProgramRegistrationAttributesService {
     const preservedExistingOptions = existingOptions.filter(
       (option) => !incomingOptionValues.has(option.option),
     );
+
     return [...incomingOptions, ...preservedExistingOptions];
   }
 
@@ -366,6 +372,7 @@ export class ProgramRegistrationAttributesService {
       programId,
       createProgramRegistrationAttribute,
     });
+
     return ProgramRegistrationAttributeMapper.entityToDto(entity);
   }
 
@@ -387,6 +394,7 @@ export class ProgramRegistrationAttributesService {
       )} are already in use`;
       throw new HttpException({ errors }, HttpStatus.BAD_REQUEST);
     }
+
     if (registrationViewAttributeNames.includes(name)) {
       const errors = `Unable to create program registration attribute with name ${name}. The names ${registrationViewAttributeNames.join(
         ', ',
@@ -427,6 +435,7 @@ export class ProgramRegistrationAttributesService {
         const errorMessage = error.message; // Get the error message from QueryFailedError
         throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
       }
+
       // Unexpected error
       throw error;
     }
@@ -454,6 +463,7 @@ export class ProgramRegistrationAttributesService {
     programRegistrationAttribute.isRequired = attribute.isRequired ?? false;
     programRegistrationAttribute.showInPeopleAffectedTable =
       attribute.showInPeopleAffectedTable ?? false;
+
     return programRegistrationAttribute;
   }
 
@@ -491,6 +501,7 @@ export class ProgramRegistrationAttributesService {
     await this.programRegistrationAttributeRepository.save(
       updatedProgramRegistrationAttribute,
     );
+
     return updatedProgramRegistrationAttribute;
   }
 
@@ -560,6 +571,7 @@ export class ProgramRegistrationAttributesService {
       });
       updatedAttributes.push(...updatedChunk);
     }
+
     await this.programRegistrationAttributeRepository.save(updatedAttributes);
 
     return updatedAttributes;

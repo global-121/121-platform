@@ -17,6 +17,7 @@ export class TransactionEvents1760532935192 implements MigrationInterface {
     if (showConsoleTime) {
       console.time('general setup');
     }
+
     const transactionTempTableName = 'transaction_temp';
     // copy original transaction table to a temporary table
     await queryRunner.query(
@@ -168,27 +169,34 @@ export class TransactionEvents1760532935192 implements MigrationInterface {
     if (showConsoleTime) {
       console.time('fill transaction table');
     }
+
     await this.fillTransactionTable(queryRunner);
     if (showConsoleTime) {
       console.timeEnd('fill transaction table');
     }
+
     if (showConsoleTime) {
       console.time('add created events');
     }
+
     await this.addTransactionCreatedEvents(queryRunner);
     if (showConsoleTime) {
       console.timeEnd('add created events');
     }
+
     if (showConsoleTime) {
       console.time('add initiated events');
     }
+
     await this.addTransactionInitiatedEvents(queryRunner);
     if (showConsoleTime) {
       console.timeEnd('add initiated events');
     }
+
     if (showConsoleTime) {
       console.time('fill last transaction event table');
     }
+
     await this.fillLastTransactionEventTable(queryRunner);
     if (showConsoleTime) {
       console.timeEnd('fill last transaction event table');
@@ -205,6 +213,7 @@ export class TransactionEvents1760532935192 implements MigrationInterface {
     if (showConsoleTime) {
       console.time('update twilio messages');
     }
+
     await this.updateFkToNullOfTransactionsThatNoLongerExist(
       'twilio_message',
       queryRunner,
@@ -217,6 +226,7 @@ export class TransactionEvents1760532935192 implements MigrationInterface {
     if (showConsoleTime) {
       console.time('update intersolve issue vouchers');
     }
+
     await this.updateFkToNullOfTransactionsThatNoLongerExist(
       'intersolve_issue_voucher_request',
       queryRunner,
@@ -229,6 +239,7 @@ export class TransactionEvents1760532935192 implements MigrationInterface {
     if (showConsoleTime) {
       console.time('update onafriq transactions');
     }
+
     await this.removeRelatedRecordsOfTransactionsThatNoLongerExist(
       'onafriq_transaction',
       queryRunner,
@@ -241,6 +252,7 @@ export class TransactionEvents1760532935192 implements MigrationInterface {
     if (showConsoleTime) {
       console.time('update safaricom transfers');
     }
+
     await this.removeRelatedRecordsOfTransactionsThatNoLongerExist(
       'safaricom_transfer',
       queryRunner,
@@ -253,6 +265,7 @@ export class TransactionEvents1760532935192 implements MigrationInterface {
     if (showConsoleTime) {
       console.time('update cbe transfers');
     }
+
     await this.removeRelatedRecordsOfTransactionsThatNoLongerExist(
       'cbe_transfer',
       queryRunner,
@@ -265,6 +278,7 @@ export class TransactionEvents1760532935192 implements MigrationInterface {
     if (showConsoleTime) {
       console.time('update nedbank vouchers');
     }
+
     await this.removeRelatedRecordsOfTransactionsThatNoLongerExist(
       'nedbank_voucher',
       queryRunner,
@@ -359,6 +373,7 @@ export class TransactionEvents1760532935192 implements MigrationInterface {
         NULL AS "errorMessage"
       FROM "121-service"."transaction_temp" t inner join "121-service".latest_transaction lt ON t.id = lt."transactionId";
       `;
+
     // We only need one created event per transaction, so joining with latest_transaction to avoid duplicates
     // Use the the latest transaction timestamps for the created/updated of the event because this probably matches the timestamp of the transaction of that payment for that registration
     return queryRunner.query(q);
@@ -386,6 +401,7 @@ export class TransactionEvents1760532935192 implements MigrationInterface {
         t."errorMessage" AS "errorMessage"
       FROM "121-service"."transaction_temp" t inner join "121-service".latest_transaction lt ON t.id = lt."transactionId";
       `;
+
     // We only need one initiated event per transaction, so joining with latest_transaction to avoid duplicates
     // Use the the latest transaction timestamps for the created/updated of the event because this probably matches the timestamp of the transaction of that payment for that registration
     return queryRunner.query(q);

@@ -22,6 +22,7 @@ export class ProgramAidworkerAssignmentRepository extends Repository<ProgramAidw
         programApprovalThresholdId: Not(IsNull()),
       },
     });
+
     return assignment !== null;
   }
 }
