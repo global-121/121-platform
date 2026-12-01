@@ -58,6 +58,7 @@ export class RegistrationsTableComponent {
 
   private readonly registrationsPaginateQuery = computed<PaginateQuery>(() => {
     const paginateQuery = this.paginateQuery() ?? {};
+
     return {
       ...paginateQuery,
       filter: {
@@ -93,6 +94,7 @@ export class RegistrationsTableComponent {
     if (!this.program.isSuccess() || !this.tableColumns.isSuccess()) {
       return [];
     }
+
     const registrationTableColumns = this.tableColumns.data();
 
     return registrationTableColumns.filter(

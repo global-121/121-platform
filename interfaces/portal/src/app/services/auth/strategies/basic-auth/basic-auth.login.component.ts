@@ -65,6 +65,7 @@ export class BasicAuthLoginComponent {
       this.oneTimePasswordRequest.set(oneTimePasswordRequest);
       setOneTimePasswordRequestInSessionStorage(oneTimePasswordRequest);
     }
+
     this.goToStep({ step: LoginStep.oneTimePassword, email });
   }
 
@@ -74,6 +75,7 @@ export class BasicAuthLoginComponent {
     email: string;
   }): boolean {
     const oneTimePasswordRequest = this.oneTimePasswordRequest();
+
     return (
       oneTimePasswordRequest?.email.toLowerCase() === email.toLowerCase() &&
       Date.now() - oneTimePasswordRequest.requestedAt <

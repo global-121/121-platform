@@ -115,6 +115,7 @@ export class ChangeStatusDialogComponent implements IActionDataHandler<Registrat
     if (!status) {
       return '';
     }
+
     return REGISTRATION_STATUS_ICON[status];
   });
 
@@ -123,6 +124,7 @@ export class ChangeStatusDialogComponent implements IActionDataHandler<Registrat
     if (!status) {
       return '';
     }
+
     return REGISTRATION_STATUS_LABELS[status];
   });
 
@@ -131,6 +133,7 @@ export class ChangeStatusDialogComponent implements IActionDataHandler<Registrat
     if (!status) {
       return '';
     }
+
     return REGISTRATION_STATUS_VERB[status];
   });
 
@@ -139,6 +142,7 @@ export class ChangeStatusDialogComponent implements IActionDataHandler<Registrat
     if (!status) {
       return undefined;
     }
+
     return REGISTRATION_STATUS_PENDING_APPROVAL_EXPLANATION[status];
   });
 
@@ -158,11 +162,13 @@ export class ChangeStatusDialogComponent implements IActionDataHandler<Registrat
     if (!status) {
       return false;
     }
+
     const statusesWithSendMessageEnabled = [
       RegistrationStatusEnum.included,
       RegistrationStatusEnum.paused,
       RegistrationStatusEnum.declined,
     ];
+
     return statusesWithSendMessageEnabled.includes(status);
   });
 
@@ -171,11 +177,13 @@ export class ChangeStatusDialogComponent implements IActionDataHandler<Registrat
     if (!status) {
       return false;
     }
+
     const statusesForWhichReasonIsRequired = [
       RegistrationStatusEnum.declined,
       RegistrationStatusEnum.paused,
       RegistrationStatusEnum.deleted,
     ];
+
     return statusesForWhichReasonIsRequired.includes(status);
   });
 
@@ -200,6 +208,7 @@ export class ChangeStatusDialogComponent implements IActionDataHandler<Registrat
     queryFn: async () => {
       // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- guaranteed by enabled
       const status = this.status()!;
+
       return (
         (await this.messagingService.getTemplateTypeByRegistrationStatus({
           status,
@@ -236,6 +245,7 @@ export class ChangeStatusDialogComponent implements IActionDataHandler<Registrat
     onSuccess: (data, variables) => {
       if (!variables.dryRun) {
         this.onStatusChangeApplied({ data });
+
         return;
       }
 
@@ -246,6 +256,7 @@ export class ChangeStatusDialogComponent implements IActionDataHandler<Registrat
         this.duplicateCount() > 0
       ) {
         this.showDuplicatesErrorDialog();
+
         return;
       }
 
@@ -271,6 +282,7 @@ export class ChangeStatusDialogComponent implements IActionDataHandler<Registrat
 
     if (!hasBlockingRegistrations) {
       this.changeStatusMutation.mutate({ dryRun: false });
+
       return;
     }
 
@@ -278,6 +290,7 @@ export class ChangeStatusDialogComponent implements IActionDataHandler<Registrat
 
     if (data.applicableCount === 0) {
       this.dryRunFailureDialogVisible.set(true);
+
       return;
     }
 
@@ -301,8 +314,10 @@ export class ChangeStatusDialogComponent implements IActionDataHandler<Registrat
       this.reasonValidationErrorMessage.set(
         $localize`:@@generic-required-field:This field is required.`,
       );
+
       return;
     }
+
     this.changeStatusMutation.mutate({ dryRun: true });
   }
 

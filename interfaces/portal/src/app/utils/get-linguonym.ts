@@ -26,5 +26,6 @@ export const getLinguonym = ({
   } catch (_) {
     // do nothing
   }
+
   return possibleLinguonym ?? languageToDisplayNameOf;
 };

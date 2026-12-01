@@ -30,6 +30,7 @@ export class GetRegistrationPreferredLanguageNameService {
     languageCode: RegistrationPreferredLanguage,
   ): string {
     const UILanguage = getUILanguageFromLocale(this.currentLocale);
+
     return getLinguonym({
       languageToDisplayNameOf: languageCode,
       languageToShowNameIn: UILanguage,

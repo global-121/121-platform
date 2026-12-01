@@ -87,6 +87,7 @@ describe('PaymentSummaryCardComponent - paymentTitle', () => {
       ...basePaymentData,
       ...overrides,
     });
+
     return fixture;
   };
 

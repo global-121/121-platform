@@ -15,5 +15,6 @@ export const shouldBeEnabled = (envVariable) => {
     'enabled',
     'enable',
   ];
+
   return !!envVariable && enabledValues.includes(envVariable.toLowerCase());
 };

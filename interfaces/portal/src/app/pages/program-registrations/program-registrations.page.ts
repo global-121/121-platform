@@ -126,8 +126,10 @@ export class ProgramRegistrationsPageComponent {
 
         if (!registration) {
           this.toastService.showGenericError();
+
           return;
         }
+
         const url = this.router.serializeUrl(
           this.router.createUrlTree(
             registrationLink({
@@ -191,6 +193,7 @@ export class ProgramRegistrationsPageComponent {
           : TrackingAction.clickBulkActionButton,
         name: `send-message for:none`,
       });
+
       return;
     }
 
@@ -225,6 +228,7 @@ export class ProgramRegistrationsPageComponent {
           : TrackingAction.clickBulkActionButton,
         name: `change-status:${status} for:none`,
       });
+
       return;
     }
 

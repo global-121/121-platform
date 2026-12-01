@@ -22,10 +22,12 @@ export const areAutomatedPopupsBlocked = (): boolean => {
     typeof testPopup.closed === 'undefined'
   ) {
     console.info(`Automated popups are blocked by the users' browser.`);
+
     return true; // Popup is blocked
   } else {
     testPopup.close();
     console.info(`Automated popups are allowed by the users' browser.`);
+
     return false; // Popup is not blocked
   }
 };

@@ -203,6 +203,7 @@ export const routes: Routes = [
             canActivate: [
               (route) => {
                 const authService = inject(AuthService);
+
                 return authService.hasSomePermission({
                   programId: Number(route.parent?.params.programId),
                   optionalPermissions: [

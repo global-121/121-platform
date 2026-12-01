@@ -101,6 +101,7 @@ export class ProgramRegistrationDebitCardsPageComponent {
     const allTokenCodes = this.walletWithCards
       .data()
       .cards.map((card) => card.tokenCode);
+
     return allTokenCodes.filter(
       (tokenCode) => tokenCode !== this.currentCard()?.tokenCode,
     );
@@ -140,6 +141,7 @@ export class ProgramRegistrationDebitCardsPageComponent {
     if (distributionByMailEnabled === undefined) {
       return true;
     }
+
     return distributionByMailEnabled.value;
   });
 
@@ -155,6 +157,7 @@ export class ProgramRegistrationDebitCardsPageComponent {
     if (!value) {
       return 0;
     }
+
     return value / 100;
   };
 
@@ -230,6 +233,7 @@ export class ProgramRegistrationDebitCardsPageComponent {
       const { chipVariant, chipLabel } = getChipDataByVisaCardStatus(
         card.status,
       );
+
       return {
         tokenCode: card.tokenCode,
         chipVariant,

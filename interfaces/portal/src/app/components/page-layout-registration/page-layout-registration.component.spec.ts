@@ -54,6 +54,7 @@ describe('Registration profile access group', () => {
     if (!userRole) {
       throw new Error(`${defaultUserRole} role must be configured`);
     }
+
     return userRole.permissions;
   };
 
@@ -151,6 +152,7 @@ describe('Registration profile access group', () => {
     fixture.componentRef.setInput('programId', '1');
     fixture.componentRef.setInput('registrationId', '1');
     fixture.detectChanges();
+
     return fixture;
   };
 
@@ -213,6 +215,7 @@ describe('Registration profile access group', () => {
               queryKey: ['levels-without-initial-data', levels],
               queryFn: () => {
                 accessGroupLevelsRequestCount++;
+
                 return Promise.resolve(levels);
               },
             }),

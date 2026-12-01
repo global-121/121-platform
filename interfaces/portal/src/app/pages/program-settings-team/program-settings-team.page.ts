@@ -245,8 +245,10 @@ export class ProgramSettingsTeamPageComponent {
         const user = this.selectedUser();
         if (!user) {
           this.toastService.showGenericError();
+
           return;
         }
+
         void navigator.clipboard.writeText(user.username);
         this.toastService.showToast({
           detail: $localize`Email copied to clipboard`,
@@ -346,6 +348,7 @@ export class ProgramSettingsTeamPageComponent {
 
     if (!userToEdit) {
       this.toastService.showGenericError();
+
       return;
     }
 

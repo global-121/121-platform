@@ -6,6 +6,7 @@ const hasI18nIndicators = (diff) => {
   if (diff.trim() === '') {
     return false;
   }
+
   return diff
     .split('\n')
     .filter(
@@ -25,6 +26,7 @@ const main = () => {
     console.log(
       '[extract-i18n:smart] No changed lines with $localize or i18n detected. Skipping.',
     );
+
     return;
   }
 

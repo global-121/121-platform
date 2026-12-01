@@ -24,6 +24,7 @@ export class ImageViewerService {
     this._openImageUrls.update((imageUrls) => {
       const updatedImageUrls = new Set(imageUrls);
       updatedImageUrls.delete(imageUrl);
+
       return updatedImageUrls;
     });
   }

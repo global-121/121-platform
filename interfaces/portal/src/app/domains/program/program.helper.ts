@@ -154,6 +154,7 @@ export const mergeUILanguageForProgramLanguageAttributes = ({
         });
     }
   }
+
   return result;
 };
 
@@ -174,15 +175,18 @@ const isUILanguageTranslationObject = (
   if (!objToValidate) {
     return false;
   }
+
   if (typeof objToValidate !== 'object' || Array.isArray(objToValidate)) {
     return false;
   }
+
   const keys = Object.keys(objToValidate);
   for (const key of keys) {
     if (!isStringEnumValue(UILanguage, key)) {
       return false;
     }
   }
+
   return true;
 };
 

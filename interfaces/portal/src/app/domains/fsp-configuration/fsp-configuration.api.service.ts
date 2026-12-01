@@ -54,6 +54,7 @@ export class FspConfigurationApiService extends DomainApiService {
           const fspConfigurations = await this.queryClient.query(
             this.getFspConfigurations(programId)(),
           );
+
           return Promise.all(
             fspConfigurations
               .filter(({ fspName }) => fspName === Fsps.excel)
@@ -99,6 +100,7 @@ export class FspConfigurationApiService extends DomainApiService {
         // Without this, the order would depend on the order in which the configurations were
         // last edited, which makes configurations jump around in the list after editing them.
         const fspSettingsOrder = Object.keys(FSP_SETTINGS);
+
         return response.sort(
           (a, b) =>
             fspSettingsOrder.indexOf(a.fspName) -

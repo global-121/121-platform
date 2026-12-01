@@ -113,6 +113,7 @@ export class MsalAuthStrategy implements IAuthStrategy {
     } else {
       this.msalService.logoutRedirect(logoutRequest);
     }
+
     return;
   }
 
@@ -135,6 +136,7 @@ export class MsalAuthStrategy implements IAuthStrategy {
   public handleAuthCallback(nextPageUrl: string) {
     if (isIframed()) {
       void this.refreshUserAndNavigate(nextPageUrl);
+
       return;
     }
 
@@ -144,6 +146,7 @@ export class MsalAuthStrategy implements IAuthStrategy {
         if (!data) {
           return;
         }
+
         subscription.unsubscribe();
 
         void this.refreshUserAndNavigate(nextPageUrl);

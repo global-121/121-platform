@@ -108,11 +108,14 @@ export class ProgramFormBudgetComponent {
     fixedTransferValue: (control) => {
       if (control.errors?.min) {
         const min = get(control.errors.min, 'min') ?? 1;
+
         return $localize`This field needs to be at least ${min}.`;
       }
+
       if (control.errors?.required) {
         return $localize`:@@generic-required-field:This field is required.`;
       }
+
       return undefined;
     },
   });

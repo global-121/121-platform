@@ -134,6 +134,7 @@ export class QueryTableComponent<TData extends { id: PropertyKey }, TContext> {
 
   readonly selectedColumnsStateKey = computed(() => {
     const key = this.localStorageKey();
+
     return key ? `${key}-selected-columns` : undefined;
   });
 
@@ -205,9 +206,11 @@ export class QueryTableComponent<TData extends { id: PropertyKey }, TContext> {
     if (this.globalFilterFields()?.length === 0) {
       return false;
     }
+
     if (this.globalFilterFields() || this.serverSideFiltering()) {
       return true;
     }
+
     return false;
   };
 

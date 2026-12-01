@@ -133,8 +133,10 @@ export class KoboIntegrationCardComponent {
         this.toastService.showToast({
           detail: $localize`Integration updated successfully.`,
         });
+
         return;
       }
+
       this.toastService.showToast({
         severity: 'info',
         summary: $localize`:@@generic-info:Info`,
@@ -203,6 +205,7 @@ export class KoboIntegrationCardComponent {
 
     if (fspConfigurationCount === 0) {
       this.noFspConfiguredDialogVisible.set(true);
+
       return;
     }
 
@@ -211,6 +214,7 @@ export class KoboIntegrationCardComponent {
         severity: 'warn',
         detail: $localize`You do not have permission to configure Kobo integration`,
       });
+
       return;
     }
 

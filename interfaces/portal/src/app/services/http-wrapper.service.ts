@@ -79,6 +79,7 @@ export class HttpWrapperService {
         $localize`:@@error-rate-limit:Rate limit exceeded. Please try again later.`,
       );
       this.isRateLimitErrorShown = false;
+
       return of(
         new Error(
           $localize`:@@error-rate-limit:Rate limit exceeded. Please try again later.`,
@@ -127,6 +128,7 @@ export class HttpWrapperService {
 
             try {
               const text = JSON.parse(err) as { detail?: string };
+
               return text.detail ?? err;
             } catch {
               return err;

@@ -75,6 +75,7 @@ export class ChangeStatusContentsWithCustomMessageComponent implements OnInit {
     if (!this.formGroup.valid || !this.formGroup.value.customMessage) {
       return;
     }
+
     this.previewData.set({
       messageType: 'custom',
       customMessage: this.formGroup.value.customMessage,

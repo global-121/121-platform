@@ -69,6 +69,7 @@ export class CardEditableComponent<TMutationData = unknown> {
           severity: 'error',
           detail: $localize`Please correct the errors in the form.`,
         });
+
         return;
       }
     }

@@ -115,6 +115,7 @@ export class ProgramSummaryCardComponent {
     if (!data) {
       return;
     }
+
     return data.sort((a, b) => (a.paymentId < b.paymentId ? 1 : -1))[0];
   });
 

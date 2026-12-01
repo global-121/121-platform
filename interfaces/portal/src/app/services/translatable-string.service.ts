@@ -58,6 +58,7 @@ export class TranslatableStringService {
       if (!isStringEnumValue(UILanguage, availableLanguages[0])) {
         return undefined;
       }
+
       return translationMapping[availableLanguages[0]];
     }
 

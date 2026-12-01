@@ -109,6 +109,7 @@ export class RegistrationsTableColumnService {
             ...scopeColumns,
             ...programSpecificColumns,
           ];
+
           return this.processColumns({ columns: allColumns, program });
         },
       });
@@ -346,12 +347,15 @@ export class RegistrationsTableColumnService {
     if (aIndex === -1 && bIndex === -1) {
       return 0;
     }
+
     if (aIndex === -1) {
       return 1;
     }
+
     if (bIndex === -1) {
       return -1;
     }
+
     return aIndex - bIndex;
   }
 

@@ -371,6 +371,7 @@ describe('QueryTableComponent', () => {
         hostElement.querySelectorAll<HTMLTableCellElement>('th'),
       ).find((header) => {
         const headerText = header.textContent as null | string;
+
         return !!headerText && headerText.includes('Actions');
       });
 

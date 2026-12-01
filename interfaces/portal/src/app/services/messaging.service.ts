@@ -138,6 +138,7 @@ export class MessagingService {
     const templates = await this.queryClient.query(
       this.notificationApiService.getMessageTemplates(programId)(),
     );
+
     return templates.find((template) => template.type === type);
   }
 
@@ -151,6 +152,7 @@ export class MessagingService {
     const templates = await this.queryClient.query(
       this.notificationApiService.getMessageTemplates(programId)(),
     );
+
     return templates.find((template) => template.type === status.toLowerCase())
       ?.type;
   }

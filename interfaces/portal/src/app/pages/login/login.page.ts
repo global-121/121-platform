@@ -53,6 +53,7 @@ export class LoginPageComponent {
     if (typeof returnUrl !== 'string') {
       return undefined;
     }
+
     return returnUrl;
   });
 

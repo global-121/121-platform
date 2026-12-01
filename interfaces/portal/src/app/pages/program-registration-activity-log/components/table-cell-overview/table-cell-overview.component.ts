@@ -96,6 +96,7 @@ export class TableCellOverviewComponent implements TableCellComponent<
     if (item.type === ActivityTypeEnum.Transaction) {
       return item.attributes.paymentId.toString();
     }
+
     return undefined;
   });
 
@@ -104,6 +105,7 @@ export class TableCellOverviewComponent implements TableCellComponent<
     if (!referenceId) {
       return;
     }
+
     if (!this.paymentId()) {
       return undefined;
     }
@@ -163,6 +165,7 @@ export class TableCellOverviewComponent implements TableCellComponent<
     if (item.type !== ActivityTypeEnum.Transaction) {
       return false;
     }
+
     return item.attributes.status === TransactionStatusEnum.error;
   });
 
@@ -188,6 +191,7 @@ export class TableCellOverviewComponent implements TableCellComponent<
     if (!referenceId) {
       return;
     }
+
     const referenceIds = [referenceId];
     this.retryTransactionsDialog().retryFailedTransactions({
       transactionCount: 1,

@@ -12,6 +12,7 @@ export const authGuard: CanActivateFn = (_, state) => {
   }
 
   const router = inject(Router);
+
   return router.navigate(['/', AppRoutes.login], {
     queryParams: {
       returnUrl: state.url,

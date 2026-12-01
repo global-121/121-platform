@@ -67,6 +67,7 @@ export class PaymentSummaryCardComponent {
   // Use live data for latest payment if available, otherwise use passed-in data
   readonly currentPaymentData = computed(() => {
     const latestPaymentData = this.latestPayment.data();
+
     return this.isLatestPayment() && latestPaymentData
       ? latestPaymentData
       : this.paymentData();
@@ -79,6 +80,7 @@ export class PaymentSummaryCardComponent {
     )) {
       total += status.count;
     }
+
     return total;
   });
 
@@ -89,6 +91,7 @@ export class PaymentSummaryCardComponent {
     )) {
       total += status.transferValue;
     }
+
     return total;
   });
 
@@ -117,6 +120,7 @@ export class PaymentSummaryCardComponent {
     }
 
     const localizedText = $localize`:@@page-title-program-payment:Payment`;
+
     return `${localizedText} ${this.paymentCreationDate()}`;
   });
 

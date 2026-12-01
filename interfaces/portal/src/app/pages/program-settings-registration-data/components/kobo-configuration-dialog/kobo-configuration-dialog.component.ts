@@ -117,9 +117,11 @@ export class KoboConfigurationDialogComponent {
         if (!control.value) {
           return $localize`This field is required.`;
         }
+
         if (!control.valid) {
           return $localize`We couldn't find this form in Kobo. Check the URL to make sure the form is deployed.`;
         }
+
         return;
       },
     },

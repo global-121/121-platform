@@ -66,6 +66,7 @@ export class QueryTablePaginationService<TData> {
     if (!paginateQuery) {
       return;
     }
+
     onUpdate(paginateQuery);
   }
 }

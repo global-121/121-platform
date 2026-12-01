@@ -182,6 +182,7 @@ export class PageLayoutPaymentComponent {
 
   private readonly transactionsPaginateQuery = computed<PaginateQuery>(() => {
     const paginateQuery = this.paginateQuery() ?? {};
+
     return {
       ...paginateQuery,
     };
@@ -263,6 +264,7 @@ export class PageLayoutPaymentComponent {
     for (const status of Object.values(statuses)) {
       totalRegistrations += status.count;
     }
+
     return totalRegistrations.toString();
   });
 
@@ -344,9 +346,11 @@ export class PageLayoutPaymentComponent {
       if (!this.paymentAggregate.isSuccess()) {
         return '';
       }
+
       const count =
         this.paymentAggregate.data().aggregationsPerStatus[transactionStatus]
           .count;
+
       return count.toString() + ' ' + $localize`registrations`;
     });
 
@@ -358,6 +362,7 @@ export class PageLayoutPaymentComponent {
       if (!this.paymentAggregate.isSuccess()) {
         return '';
       }
+
       const totalPaymentAmount =
         this.paymentAggregate.data().aggregationsPerStatus[status]
           .transferValue;

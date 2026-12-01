@@ -61,6 +61,7 @@ export class UserDialogComponent {
         headerIcon: 'pi pi-pencil',
       };
     }
+
     return {
       header: $localize`Add user`,
       proceedLabel: $localize`Add user`,
@@ -97,6 +98,7 @@ export class UserDialogComponent {
           displayName: displayNameValue,
         });
       }
+
       return this.userApiService.createUser({
         username: usernameValue,
         displayName: displayNameValue,

@@ -42,6 +42,7 @@ export class LogService {
 
     this.appInsights.addTelemetryInitializer((envelope) => {
       if (!envelope.tags) return;
+
       envelope.tags['ai.cloud.role'] = 'portal';
       envelope.tags['ai.cloud.roleInstance'] = window.location.hostname;
     });
@@ -56,6 +57,7 @@ export class LogService {
     if (this.appInsightsInitialized) {
       this.appInsights.trackEvent({ name }, properties);
     }
+
     console.info(`LOG Event: "${name}"`, properties);
   }
 
@@ -65,6 +67,7 @@ export class LogService {
         exception,
       });
     }
+
     console.error(`LOG Exception`, exception);
   }
 
@@ -75,6 +78,7 @@ export class LogService {
     if (this.appInsightsInitialized) {
       this.appInsights.trackTrace({ message }, properties);
     }
+
     console.error(`LOG Trace: "${message}"`, properties);
   }
 }

@@ -154,6 +154,7 @@ const contentSecurityPolicyValue = Array.from(contentSecurityPolicy)
   .map((directive) => {
     const directiveKey = directive[0];
     const values = directive[1];
+
     return `${directiveKey} ${values.join(' ')}`;
   })
   .join(' ; ');
@@ -162,6 +163,7 @@ const contentSecurityPolicyValue = Array.from(contentSecurityPolicy)
 if (shouldBeEnabled(process.env.DEBUG)) {
   console.log(`Content-Security-Policy: "${contentSecurityPolicyValue}"`);
 }
+
 swaConfig.globalHeaders['Content-Security-Policy'] = contentSecurityPolicyValue;
 
 // Write result

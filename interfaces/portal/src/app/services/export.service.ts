@@ -34,6 +34,7 @@ import { isErrorWithStatusCode } from '~/utils/is-error-with-status-code.helper'
 export class ExportService {
   static toExportFileName(filename: string, extension: string): string {
     const date = new Date();
+
     return `${filename}-${date.toISOString().slice(0, 10)}.${extension}`;
   }
 
@@ -121,6 +122,7 @@ export class ExportService {
     return {
       mutationFn: async () => {
         this.showStartExportToast(toastService);
+
         return await this.queryClient.query(
           this.programApiService.getCooperativeBankOfOromiaAccountsReport(
             programId,
@@ -200,6 +202,7 @@ export class ExportService {
 
         try {
           const file = await this.queryClient.query(query);
+
           return {
             file,
             filename: ExportService.toExportFileName(filename ?? type, format),
@@ -215,6 +218,7 @@ export class ExportService {
               cause: error,
             });
           }
+
           throw error;
         }
       },

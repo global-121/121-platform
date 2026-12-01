@@ -127,6 +127,7 @@ export class RegistrationQuestionsCardComponent {
               label[language] = translatedLabel;
             }
           }
+
           attributesToUpdate.push({
             programRegistrationAttributeName: attributeName,
             updateProgramRegistrationAttribute: { label },
@@ -167,6 +168,7 @@ export class RegistrationQuestionsCardComponent {
     if (!this.program.isSuccess()) {
       return;
     }
+
     const formGroupObject = Object.fromEntries(
       this.programAttributes().map((attribute) => [
         attribute.name,
@@ -206,6 +208,7 @@ export class RegistrationQuestionsCardComponent {
           this.getLabelToShow({ language, attribute }),
         );
       }
+
       labels.set(attribute.name, labelsToShow);
     }
 
@@ -224,6 +227,7 @@ export class RegistrationQuestionsCardComponent {
         }),
       );
     }
+
     return labels;
   });
 

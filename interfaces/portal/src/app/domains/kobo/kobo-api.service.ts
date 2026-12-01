@@ -31,6 +31,7 @@ export class KoboApiService extends DomainApiService {
         ) {
           return false;
         }
+
         return failureCount < 3;
       },
     });

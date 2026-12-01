@@ -174,6 +174,7 @@ export class ProgramSettingsFinanceComponent {
 
   readonly originalFsps = computed(() => {
     const fspConfigs = this.program.data()?.programFspConfigurations ?? [];
+
     return [...new Set(fspConfigs.map((fsp) => fsp.fspName))];
   });
 

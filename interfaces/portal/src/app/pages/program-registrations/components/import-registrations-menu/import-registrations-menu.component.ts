@@ -63,6 +63,7 @@ export class ImportRegistrationsMenuComponent {
         if (!actionData) {
           return;
         }
+
         this.updateSelectedRegistrationsActionData.set(actionData);
         this.updateExistingRegistrationsDialogVisible.set(true);
       },

@@ -94,6 +94,7 @@ export class KoboIntegrationErrorDialogComponent {
           KoboErrorDisplayType.missingField,
       )
       .map((error: KoboValidationError) => error.attributeName);
+
     return [...new Set(fields)];
   });
 

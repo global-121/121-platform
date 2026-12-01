@@ -199,6 +199,7 @@ export class EditPersonalInformationComponent
         severity: 'error',
         detail: $localize`Please correct the errors in the form.`,
       });
+
       return;
     }
 
@@ -208,6 +209,7 @@ export class EditPersonalInformationComponent
         summary: $localize`Operation not possible.`,
         detail: $localize`No changes detected.`,
       });
+
       return;
     }
 
@@ -218,8 +220,10 @@ export class EditPersonalInformationComponent
   canDeactivate($event?: BeforeUnloadEvent) {
     if (this.hasChanges()) {
       $event?.preventDefault();
+
       return false;
     }
+
     return true;
   }
 }

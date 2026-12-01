@@ -84,8 +84,10 @@ export class RetryTransactionsDialogComponent {
       if (data.nonApplicableCount === 0) {
         if (variables.dryRun) {
           this.retryFailedTransactionsMutation.mutate({ dryRun: false });
+
           return;
         }
+
         this.confirmationDialog().hide();
         this.toastService.showToast({
           summary: $localize`Retrying transactions`,
@@ -139,6 +141,7 @@ export class RetryTransactionsDialogComponent {
       if (!formattedTransactionCount) {
         return '';
       }
+
       return $localize`You are about to retry ${formattedTransactionCount} transaction(s).
       The transaction status will change to 'Processing' until received by the
       registration.`;
@@ -168,6 +171,7 @@ export class RetryTransactionsDialogComponent {
         severity: 'warn',
         detail: $localize`A payment is currently in progress. Please wait until it has finished.`,
       });
+
       return;
     }
 

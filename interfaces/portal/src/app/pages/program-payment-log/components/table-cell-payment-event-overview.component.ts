@@ -48,6 +48,7 @@ export class TableCellPaymentEventOverviewComponent implements TableCellComponen
         if (event.attributes.note) {
           return $localize`${label} payment (${order} of ${total}). Note: ${event.attributes.note}`;
         }
+
         return $localize`${label} payment (${order} of ${total})`;
       }
       case PaymentEvent.renamed: {
@@ -55,6 +56,7 @@ export class TableCellPaymentEventOverviewComponent implements TableCellComponen
         if (!oldValue || !newValue) {
           return $localize`${label} payment`;
         }
+
         return $localize`Payment renamed from "${oldValue}" to "${newValue}"`;
       }
       default:
