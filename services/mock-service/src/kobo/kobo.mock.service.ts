@@ -418,6 +418,7 @@ const generateManyChoices = ({
 }): KoboChoice[] =>
   Array.from({ length: count }, (_, index) => {
     const optionNumber = index + 1;
+
     return {
       name: `option_${optionNumber}`,
       $kuid: `kuid_opt_${optionNumber}`,
@@ -760,6 +761,7 @@ export class KoboMockService {
       if (!status) {
         throw error; // rethrow if it's not an HTTP error or doesn't have a response
       }
+
       const body = response?.data ?? { message: error?.message };
       throw new HttpException(body, status);
     }
@@ -783,6 +785,7 @@ export class KoboMockService {
   }): Record<string, any>[] {
     return Array.from({ length: count }, (_, index) => {
       const optionNumber = index + 1;
+
       return this.createSubmissionForOption({
         optionNumber,
         uid_asset,

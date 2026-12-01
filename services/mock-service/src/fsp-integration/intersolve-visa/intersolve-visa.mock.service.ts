@@ -70,6 +70,7 @@ export class IntersolveVisaMockService {
       res.status = HttpStatus.CREATED;
       res.statusText = 'OK';
     }
+
     // in all below cases,pass different holderId to use in follow-up API-call (which does not take lastName as input)
     if (
       lastName.includes('mock-fail-create-wallet') ||
@@ -84,6 +85,7 @@ export class IntersolveVisaMockService {
     ) {
       res.data.data.id = lastName;
     }
+
     return res;
   }
 
@@ -203,6 +205,7 @@ export class IntersolveVisaMockService {
       response.status = HttpStatus.NOT_FOUND;
       response.statusText = 'NOT_FOUND';
     }
+
     // in all below cases,pass different tokenCode to use in follow-up API-call (which does not take holderId as input)
     // uuid is needed to not run into unqiue constraint on token code
     if (
@@ -240,6 +243,7 @@ export class IntersolveVisaMockService {
       res.status = HttpStatus.NOT_FOUND;
       res.statusText = 'NOT_FOUND';
     }
+
     return res;
   }
 
@@ -263,6 +267,7 @@ export class IntersolveVisaMockService {
       res.status = HttpStatus.NOT_FOUND;
       res.statusText = 'NOT_FOUND';
     }
+
     const mobileNumberRegex = /^\+[1-9]\d{5,14}$/;
     if (!mobileNumberRegex.test(mobileNumber)) {
       res.data.success = false;
@@ -275,6 +280,7 @@ export class IntersolveVisaMockService {
       res.status = HttpStatus.BAD_REQUEST;
       res.statusText = 'BAD_REQUEST';
     }
+
     return res;
   }
 
@@ -314,6 +320,7 @@ export class IntersolveVisaMockService {
       response.status = HttpStatus.NOT_FOUND;
       response.statusText = 'NOT FOUND';
     }
+
     return response;
   }
 
@@ -353,6 +360,7 @@ export class IntersolveVisaMockService {
     } catch (error) {
       currentBalance = 2500;
     }
+
     const response = new IntersolveVisaMockResponseDto();
     response.status = HttpStatus.OK;
     response.data = {
@@ -391,6 +399,7 @@ export class IntersolveVisaMockService {
       if (!response.data.errors) {
         response.data.errors = [];
       }
+
       response.data.errors.push({
         code: 'NOT_FOUND',
         field: 'mock field',
@@ -399,6 +408,7 @@ export class IntersolveVisaMockService {
       response.status = HttpStatus.NOT_FOUND;
       response.statusText = 'NOT FOUND';
     }
+
     return response;
   }
 
@@ -424,6 +434,7 @@ export class IntersolveVisaMockService {
         status: returnStatus,
       },
     };
+
     return response;
   }
 
@@ -498,6 +509,7 @@ export class IntersolveVisaMockService {
       } catch (error) {
         spentAmount = 200;
       }
+
       response.data.data = [
         {
           id: 1,
@@ -563,6 +575,7 @@ export class IntersolveVisaMockService {
       statusText: 'No Content',
       data: {},
     };
+
     return res;
   }
 
@@ -594,6 +607,7 @@ export class IntersolveVisaMockService {
         ],
       },
     };
+
     return response;
   }
 
@@ -616,6 +630,7 @@ export class IntersolveVisaMockService {
         },
       };
     }
+
     return {
       status: HttpStatus.OK,
       statusText: 'OK',
@@ -647,6 +662,7 @@ export class IntersolveVisaMockService {
         };
       }
     }
+
     return {
       status: HttpStatus.OK,
       statusText: 'OK',
@@ -678,6 +694,7 @@ export class IntersolveVisaMockService {
         };
       }
     }
+
     return {
       status: HttpStatus.OK,
       statusText: 'OK',
@@ -716,6 +733,7 @@ export class IntersolveVisaMockService {
         description: 'Individual profile',
       },
     };
+
     return response;
   }
 
@@ -739,6 +757,7 @@ export class IntersolveVisaMockService {
         },
       };
     }
+
     return {
       status: HttpStatus.OK,
       statusText: 'OK',
@@ -764,6 +783,7 @@ export class IntersolveVisaMockService {
         },
       };
     }
+
     return {
       status: HttpStatus.OK,
       statusText: 'OK',
@@ -797,6 +817,7 @@ export class IntersolveVisaMockService {
         },
       };
     }
+
     if (toToken.includes('mock-fail-transaction')) {
       // We assume this is the correct response for a failed transaction
       // However I do not know a scenario where this would fail, maybe when our token code does not exist or is out of funding
@@ -814,6 +835,7 @@ export class IntersolveVisaMockService {
         },
       };
     }
+
     // Return error if the amount is not an integer
     // If we post a non integer to the real API, it will return a similar error
     if (!Number.isInteger(amount)) {
@@ -867,6 +889,7 @@ export class IntersolveVisaMockService {
         },
       };
     }
+
     return {
       status: HttpStatus.OK,
       statusText: 'OK',

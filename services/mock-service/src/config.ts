@@ -11,6 +11,7 @@ let appTitle = 'Mock-Service';
 if (env.ENV_NAME) {
   appTitle += ` [${env.ENV_NAME}]`;
 }
+
 export const APP_TITLE = appTitle;
 
 let headerStyle = '#FFA368';

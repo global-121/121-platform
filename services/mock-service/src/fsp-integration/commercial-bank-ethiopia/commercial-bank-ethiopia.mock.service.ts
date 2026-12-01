@@ -147,6 +147,7 @@ export class CommercialBankEthiopiaMockService {
       const errors = 'No response';
       throw new HttpException({ errors }, HttpStatus.INTERNAL_SERVER_ERROR);
     }
+
     const { userName, password } = this.extractCredentials(payload);
 
     const missingFields = this.getMissingFields({
@@ -279,6 +280,7 @@ export class CommercialBankEthiopiaMockService {
         },
       },
     };
+
     return response;
   }
 
@@ -290,6 +292,7 @@ export class CommercialBankEthiopiaMockService {
       payload['soapenv:Envelope']?.['soapenv:Body']?.['cber:RMTFundtransfer']?.[
         'WebRequestCommon'
       ] ?? {};
+
     return {
       userName: webRequestCommon['userName'] ?? undefined,
       password: webRequestCommon['password'] ?? undefined,
@@ -324,6 +327,7 @@ export class CommercialBankEthiopiaMockService {
       payload['soapenv:Envelope']?.['soapenv:Body']?.['cber:RMTFundtransfer']?.[
         'FUNDSTRANSFERCBEREMITANCEType'
       ] ?? {};
+
     return {
       debitAmount: base['fun:DEBITAMOUNT']?._text,
       debitTheirRef: base['fun:DEBITTHEIRREF']?._text,
@@ -413,6 +417,7 @@ export class CommercialBankEthiopiaMockService {
         },
       },
     };
+
     return response;
   }
 }

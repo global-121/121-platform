@@ -69,6 +69,7 @@ export class TwilioController {
     };
   }> {
     console.info(`GET api/v1/Content/${contentSid}`);
+
     return this.twilioService.fetchContent({ contentSid });
   }
 }

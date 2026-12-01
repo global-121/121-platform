@@ -50,13 +50,16 @@ export class TwilioService {
     if (!phoneNumber) {
       phoneNumber = '+31600000000';
     }
+
     if (phoneNumber.includes(MockPhoneNumbers.LookupFail)) {
       return {
         phone_number: null,
         national_format: null,
       };
     }
+
     await setTimeoutQueue(400); // This is the average time of an actual twilio lookup
+
     return {
       phone_number: phoneNumber,
       national_format: phoneNumber,
@@ -141,6 +144,7 @@ export class TwilioService {
         messageSid,
         response,
       });
+
       return response;
     }
 
@@ -192,6 +196,7 @@ export class TwilioService {
         messageSid,
         response,
       });
+
       return response;
     }
 
@@ -218,6 +223,7 @@ export class TwilioService {
         isYesMessage = true;
       }
     }
+
     if (
       isYesMessage &&
       !twilioMessagesCreateDto.To.includes(

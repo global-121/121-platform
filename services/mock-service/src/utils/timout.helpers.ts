@@ -6,6 +6,7 @@ export const createCancelableTimeout = async (ms: number): Promise<void> => {
   await setTimeout(ms);
   if (global.queueCallbacks[randomString] === 'timeout') {
     delete global.queueCallbacks[randomString];
+
     return;
   } else {
     throw new Error(`This queue has been cancelled: ${randomString}`);

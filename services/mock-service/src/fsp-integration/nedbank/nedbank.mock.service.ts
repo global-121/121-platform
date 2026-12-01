@@ -85,6 +85,7 @@ export class NedbankMockService {
           ],
         };
       }
+
       // Loop over NedbankVoucherStatus enum and check if the orderCreateReference is conttains the enum value
       for (const status in NedbankVoucherStatus) {
         if (orderCreateReference.includes(NedbankVoucherStatus[status])) {
@@ -100,6 +101,7 @@ export class NedbankMockService {
         }
       }
     }
+
     return {
       Data: {
         Transactions: {
@@ -160,6 +162,7 @@ export class NedbankMockService {
         ],
       };
     }
+
     if (
       Data.Initiation.CreditorAccount.Identification.includes(
         NedbankMockNumber.failTimoutSimulate,
@@ -171,6 +174,7 @@ export class NedbankMockService {
       // TODO: discuss if we can find a more elegant way to simulate a timeout error
       return;
     }
+
     if (Number(Data.Initiation.InstructedAmount.Amount.slice(0, -3)) > 5000) {
       return {
         Message: 'BUSINESS ERROR',
