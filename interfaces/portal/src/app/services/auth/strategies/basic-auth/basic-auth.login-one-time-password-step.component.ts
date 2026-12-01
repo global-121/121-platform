@@ -204,12 +204,6 @@ export class BasicAuthLoginOneTimePasswordStepComponent {
     inputs[Math.min(filledLength, inputs.length - 1)].focus();
   }
 
-  onOneTimePasswordEnter(event: Event): void {
-    if (event.defaultPrevented) {
-      this.submitOneTimePassword();
-    }
-  }
-
   private submitOneTimePassword(): void {
     if (this.loginMutation.isPending()) {
       return;

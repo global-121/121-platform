@@ -284,7 +284,6 @@ describe('Logging in with a one-time code', () => {
   });
 
   it.each([
-    { shortcut: 'Enter', modifier: {} },
     { shortcut: 'Ctrl+Enter', modifier: { ctrlKey: true } },
     { shortcut: 'Cmd+Enter', modifier: { metaKey: true } },
   ])(
@@ -298,13 +297,10 @@ describe('Logging in with a one-time code', () => {
       await flushMutation();
 
       // Act
-      // PrimeNG only blocks Enter in a box without selected text, unlike the
-      // last box, which the focus move selected
       inputs[0].dispatchEvent(
         new KeyboardEvent('keydown', {
           key: 'Enter',
           bubbles: true,
-          cancelable: true,
           ...modifier,
         }),
       );
