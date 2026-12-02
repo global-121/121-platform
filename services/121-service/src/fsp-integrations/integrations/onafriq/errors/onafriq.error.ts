@@ -5,6 +5,7 @@ type TypeGenericOrDuplicateTransId =
 
 export class OnafriqError extends Error {
   type: TypeGenericOrDuplicateTransId;
+
   constructor(message: string, type: TypeGenericOrDuplicateTransId) {
     super(message);
     this.name = 'OnafriqApiError';

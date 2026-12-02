@@ -198,6 +198,7 @@ export class MergeLvvPv1702982630555 implements MigrationInterface {
     await this.mergeNameFirstLastRegData(queryRunner);
     await this.convertFirstNameToFullnameQuestion(queryRunner);
   }
+
   private async mergeNameFirstLastRegData(
     queryRunner: QueryRunner,
   ): Promise<void> {

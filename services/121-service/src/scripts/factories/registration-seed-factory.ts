@@ -20,6 +20,7 @@ const FIRST_PHONE_NUMBER_SUBSCRIBER_PART = 100_000_000;
 export class RegistrationSeedFactory extends BaseSeedFactory<RegistrationEntity> {
   private readonly attributeDataFactory: RegistrationAttributeSeedFactory;
   private readonly eventDataFactory: RegistrationEventSeedFactory;
+
   constructor(
     dataSource: DataSource,
     seedAccessGroupService: SeedAccessGroupService,

@@ -149,6 +149,7 @@ export class DeduplicationCardComponent {
       },
     };
   });
+
   constructor() {
     effect(() => {
       if (!this.programId()) {
@@ -160,6 +161,7 @@ export class DeduplicationCardComponent {
       });
     });
   }
+
   private getAttributesToUpdate(selectedFields: string[]) {
     const attributesToUpdate: UpdateProgramRegistrationAttributesBatchDto[] =
       [];

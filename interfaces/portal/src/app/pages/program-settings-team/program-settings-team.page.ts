@@ -270,6 +270,7 @@ export class ProgramSettingsTeamPageComponent {
       },
     },
   ]);
+
   private getAccessGroupsLabel({
     accessGroups,
     accessGroupAttributes,

@@ -22,6 +22,7 @@ import { RequestHelper } from '@121-service/src/utils/request-helper/request-hel
 @Controller()
 export class ActivitiesController {
   constructor(private readonly activitiesService: ActivitiesService) {}
+
   @AuthenticatedUser()
   @ApiOperation({ summary: '[SCOPED] Get activities for registration' })
   @ApiResponse({

@@ -20,6 +20,7 @@ export class ProgramRegistrationAttributeRefactor1729605362361 implements Migrat
     // console.timeEnd('Migration');
     // throw new Error('You shall not pass! Use this to prevent the migration from passing');
   }
+
   private async createNewTablesAndViews(
     queryRunner: QueryRunner,
   ): Promise<void> {

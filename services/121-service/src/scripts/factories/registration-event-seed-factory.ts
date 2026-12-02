@@ -11,6 +11,7 @@ class AttributeBatchInsertHelper extends BaseSeedFactory<RegistrationEventAttrib
       dataSource.getRepository(RegistrationEventAttributeEntity),
     );
   }
+
   public async batchInsert(
     attrs: DeepPartial<RegistrationEventAttributeEntity>[],
   ) {
@@ -20,6 +21,7 @@ class AttributeBatchInsertHelper extends BaseSeedFactory<RegistrationEventAttrib
 
 export class RegistrationEventSeedFactory extends BaseSeedFactory<RegistrationEventEntity> {
   private readonly attrBatchHelper: AttributeBatchInsertHelper;
+
   constructor(dataSource: DataSource) {
     super(dataSource, dataSource.getRepository(RegistrationEventEntity));
     this.attrBatchHelper = new AttributeBatchInsertHelper(dataSource);

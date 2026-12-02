@@ -22,6 +22,7 @@ export class CooperativeBankOfOromiaAccountManagementController {
   public constructor(
     private cooperativeBankOfOromiaAccountManagementService: CooperativeBankOfOromiaAccountManagementService,
   ) {}
+
   @AuthenticatedUser({ isAdmin: true })
   @ApiOperation({
     summary:

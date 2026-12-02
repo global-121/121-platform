@@ -303,6 +303,7 @@ export class PageLayoutRegistrationComponent {
   readonly duplicateChipData = computed(() =>
     getChipDataByDuplicateStatus(this.registration.data()?.duplicateStatus),
   );
+
   sendMessage() {
     const registration = this.registration.data();
     if (!registration) {
