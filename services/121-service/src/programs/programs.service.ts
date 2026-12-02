@@ -145,7 +145,6 @@ export class ProgramService {
   public async create(
     programData: CreateProgramDto,
     userId: number,
-    isAdmin: boolean,
   ): Promise<ProgramEntity> {
     let newProgram;
 
@@ -237,7 +236,6 @@ export class ProgramService {
     await this.userService.assignUsersToNewProgram({
       programId: newProgram.id,
       creatingUserId: userId,
-      creatingUserIsAdmin: isAdmin,
     });
 
     return newProgram;
@@ -253,12 +251,10 @@ export class ProgramService {
     copyFromProgramId,
     programData,
     userId,
-    isAdmin,
   }: {
     copyFromProgramId: number;
     programData: CreateProgramDto;
     userId: number;
-    isAdmin: boolean;
   }): Promise<ProgramEntity> {
     const sourceExists = await this.programRepository.exists({
       where: { id: Equal(copyFromProgramId) },
@@ -270,7 +266,7 @@ export class ProgramService {
       );
     }
 
-    const newProgram = await this.create(programData, userId, isAdmin);
+    const newProgram = await this.create(programData, userId);
 
     await this.duplicateFspConfigurations({
       sourceProgramId: copyFromProgramId,

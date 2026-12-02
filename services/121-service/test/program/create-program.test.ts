@@ -271,7 +271,7 @@ describe('Create program', () => {
     expect(getProgramResponse.statusCode).toBe(HttpStatus.NOT_FOUND);
   });
 
-  it('should assign existing admin users to a newly created program, even when the creator is not an admin', async () => {
+  it('should assign existing admin users as program admin to a newly created program, even when the creator is not an admin', async () => {
     // Arrange: create an organization-admin (non-admin) user who will create the program
     const organizationAdminUsername = 'org-admin-creator@example.org';
     const organizationAdminPassword = 'org-admin-creator-password';
@@ -325,9 +325,9 @@ describe('Create program', () => {
       (user) => user.username === env.USERCONFIG_121_SERVICE_EMAIL_ADMIN,
     );
     expect(seedAdmin).toBeDefined();
-    expect(seedAdmin?.roles.map((role) => role.role)).toContain(
-      DefaultUserRole.Admin,
-    );
+    expect(seedAdmin?.roles.map((role) => role.role)).toEqual([
+      DefaultUserRole.ProgramAdmin,
+    ]);
 
     const creator = programUsers.find(
       (user) => user.username === organizationAdminUsername,
@@ -336,6 +336,38 @@ describe('Create program', () => {
     expect(creator?.roles.map((role) => role.role)).toContain(
       DefaultUserRole.ProgramAdmin,
     );
+  });
+
+  it('should assign program admin to an admin creating a program', async () => {
+    // Arrange
+    const minimalProgram = {
+      titlePortal: { en: 'Program created by admin' },
+      currency: CurrencyCode.EUR,
+    };
+
+    // Act
+    const createProgramResponse = await postProgram(
+      minimalProgram,
+      accessToken,
+    );
+
+    // Assert
+    expect(createProgramResponse.statusCode).toBe(HttpStatus.CREATED);
+    const programUsersResponse = await getAllUsersByProgramId({
+      accessToken,
+      programId: createProgramResponse.body.id,
+    });
+    const programUsers: {
+      username: string;
+      roles: { role: string }[];
+    }[] = programUsersResponse.body;
+
+    const creator = programUsers.find(
+      (user) => user.username === env.USERCONFIG_121_SERVICE_EMAIL_ADMIN,
+    );
+    expect(creator?.roles.map((role) => role.role)).toEqual([
+      DefaultUserRole.ProgramAdmin,
+    ]);
   });
 
   it.each([
