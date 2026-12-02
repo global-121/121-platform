@@ -49,6 +49,7 @@ export class CommercialBankEthiopiaApiService {
         const result = {
           resultDescription: 'Transaction is DUPLICATED',
         };
+
         return result;
       }
 
@@ -352,6 +353,7 @@ export class CommercialBankEthiopiaApiService {
       'ECONNREFUSED',
       'ETIMEDOUT',
     ];
+
     return connectionErrorCodes.includes(error.code);
   }
 }

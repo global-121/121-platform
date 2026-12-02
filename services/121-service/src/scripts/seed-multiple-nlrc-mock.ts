@@ -59,6 +59,7 @@ export class SeedMultipleNLRCMockData implements InterfaceScript<SeedMultipleNLR
         HttpStatus.BAD_REQUEST,
       );
     }
+
     const { powerNrRegistrations, nrPayments, powerNrMessages } =
       await this.seedMockHelper.validateParametersForDataDuplication({
         powerNrRegistrationsString,
@@ -80,6 +81,7 @@ export class SeedMultipleNLRCMockData implements InterfaceScript<SeedMultipleNLR
       programIds.push(programIdOcw);
       await this.seedRegistrationForProgram(programIdOcw, registrationVisa);
     }
+
     if (mockPv) {
       const programIdPv = 2;
       programIds.push(programIdPv);

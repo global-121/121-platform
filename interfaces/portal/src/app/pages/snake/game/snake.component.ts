@@ -55,21 +55,25 @@ export class SnakeComponent implements AfterViewInit {
       case 'w':
       case 'ArrowUp':
         if (this.lastInputDirection.y !== 0) break;
+
         this.inputDirection = { x: 0, y: -1 };
         break;
       case 's':
       case 'ArrowDown':
         if (this.lastInputDirection.y !== 0) break;
+
         this.inputDirection = { x: 0, y: 1 };
         break;
       case 'a':
       case 'ArrowLeft':
         if (this.lastInputDirection.x !== 0) break;
+
         this.inputDirection = { x: -1, y: 0 };
         break;
       case 'd':
       case 'ArrowRight':
         if (this.lastInputDirection.x !== 0) break;
+
         this.inputDirection = { x: 1, y: 0 };
         break;
     }
@@ -88,6 +92,7 @@ export class SnakeComponent implements AfterViewInit {
 
   private gameLoop(currentTime: number) {
     if (!this.isGameStarted() || this.isGameOver()) return;
+
     window.requestAnimationFrame(this.gameLoop.bind(this));
     const secondsSinceLastRender = (currentTime - this.lastRenderTime) / 1000;
     if (secondsSinceLastRender < 1 / this.SNAKE_SPEED) return;
@@ -201,6 +206,7 @@ export class SnakeComponent implements AfterViewInit {
   }): boolean {
     return this.snakeBody.some((segment, index) => {
       if (ignoreHead && index === 0) return false;
+
       return segment.x === position.x && segment.y === position.y;
     });
   }
@@ -222,6 +228,7 @@ export class SnakeComponent implements AfterViewInit {
 
   private getInputDirection() {
     this.lastInputDirection = this.inputDirection;
+
     return this.inputDirection;
   }
 

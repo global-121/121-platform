@@ -37,6 +37,7 @@ export class TableCellTransactionHistoryOverviewComponent implements TableCellCo
     if (event.errorMessage) {
       return `${event.description} - Error: ${event.errorMessage}`;
     }
+
     return event.description;
   });
   readonly icon = computed(() => {
@@ -44,6 +45,7 @@ export class TableCellTransactionHistoryOverviewComponent implements TableCellCo
     if (event.errorMessage) {
       return 'pi pi-exclamation-triangle';
     }
+
     return 'pi pi-check-circle';
   });
 }

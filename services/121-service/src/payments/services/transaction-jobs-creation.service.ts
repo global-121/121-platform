@@ -148,6 +148,7 @@ export class TransactionJobsCreationService {
       default:
         // For FSPs that don't have a specific implementation
         console.log(`No specific transaction job handler for FSP: ${fspName}`);
+
         return;
     }
   }
@@ -194,6 +195,7 @@ export class TransactionJobsCreationService {
           const base = sharedJobsByReferenceId.get(
             registrationView.referenceId,
           );
+
           return {
             ...base!,
             // FSP-specific additions:
@@ -261,6 +263,7 @@ export class TransactionJobsCreationService {
           const base = sharedJobsByReferenceId.get(
             registrationView.referenceId,
           );
+
           return {
             ...base!,
             // FSP-specific additions:
@@ -310,6 +313,7 @@ export class TransactionJobsCreationService {
     const safaricomTransferJobs: SafaricomTransactionJobDto[] =
       registrationViews.map((registrationView): SafaricomTransactionJobDto => {
         const base = sharedJobsByReferenceId.get(registrationView.referenceId);
+
         return {
           ...base!,
           // FSP-specific additions:
@@ -356,6 +360,7 @@ export class TransactionJobsCreationService {
     const airtelTransferJobs: AirtelTransactionJobDto[] = registrationViews.map(
       (registrationView): AirtelTransactionJobDto => {
         const base = sharedJobsByReferenceId.get(registrationView.referenceId);
+
         return {
           ...base!,
           // FSP-specific additions:
@@ -405,6 +410,7 @@ export class TransactionJobsCreationService {
           const base = sharedJobsByReferenceId.get(
             registrationView.referenceId,
           );
+
           return {
             ...base!,
             // FSP-specific additions:
@@ -452,6 +458,7 @@ export class TransactionJobsCreationService {
     const nedbankTransferJobs: NedbankTransactionJobDto[] =
       registrationViews.map((registrationView): NedbankTransactionJobDto => {
         const base = sharedJobsByReferenceId.get(registrationView.referenceId);
+
         return {
           ...base!,
           // FSP-specific additions:
@@ -497,6 +504,7 @@ export class TransactionJobsCreationService {
     const onafriqTransactionJobs: OnafriqTransactionJobDto[] =
       registrationViews.map((registrationView): OnafriqTransactionJobDto => {
         const base = sharedJobsByReferenceId.get(registrationView.referenceId);
+
         return {
           ...base!,
           // FSP-specific additions:
@@ -545,6 +553,7 @@ export class TransactionJobsCreationService {
     const excelTransactionJobs: ExcelTransactionJobDto[] =
       registrationViews.map((registrationView): ExcelTransactionJobDto => {
         const base = sharedJobsByReferenceId.get(registrationView.referenceId);
+
         return {
           ...base!,
           // FSP-specific additions: none for Excel
@@ -592,6 +601,7 @@ export class TransactionJobsCreationService {
           const base = sharedJobsByReferenceId.get(
             registrationView.referenceId,
           );
+
           return {
             ...base!,
             // FSP-specific additions:
@@ -648,6 +658,7 @@ export class TransactionJobsCreationService {
     const mtnTransferJobs: MtnTransactionJobDto[] = registrationViews.map(
       (registrationView): MtnTransactionJobDto => {
         const base = sharedJobsByReferenceId.get(registrationView.referenceId);
+
         return {
           ...base!,
           // FSP-specific additions:
@@ -687,6 +698,7 @@ export class TransactionJobsCreationService {
           const base = sharedJobsByReferenceId.get(
             registrationView.referenceId,
           );
+
           return {
             ...base!,
             registrationFullName: registrationView[FspAttributes.fullName]!,
@@ -736,6 +748,7 @@ export class TransactionJobsCreationService {
           select: selectForPayment,
         },
       );
+
     return registrationViews;
   }
 

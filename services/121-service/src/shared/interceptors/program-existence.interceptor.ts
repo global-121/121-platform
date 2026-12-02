@@ -29,6 +29,7 @@ export class ProgramExistenceInterceptor implements NestInterceptor {
     if (!request.params.programId) {
       return next.handle();
     }
+
     const programId = request.params.programId;
     const handler = context.getHandler();
     const classRef = context.getClass();

@@ -19,6 +19,7 @@ class MockTwilioRequestClient extends RequestClient {
     [key: string]: unknown;
   }) {
     opts.uri = opts.uri.replace(/^https:\/\/.*?\.twilio\.com/, this.mockUrl);
+
     return super.request<TData>(opts);
   }
 }

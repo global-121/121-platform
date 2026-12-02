@@ -76,6 +76,7 @@ describe('send arbitrary messages to set of registrations', () => {
       const messages = response.body;
       messageHistories.push(messages);
     }
+
     const messageHistoryPa1 = messageHistories[0];
     const messageHistoryPa2 = messageHistories[1];
 

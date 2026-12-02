@@ -88,12 +88,16 @@ describe('IntersolveVisaAccountManagementService', () => {
               .mockImplementation(async ({ name }) => {
                 if (name === FspConfigurationProperties.brandCode)
                   return 'BRAND';
+
                 if (name === FspConfigurationProperties.coverLetterCode)
                   return 'COVER_LETTER';
+
                 if (name === FspConfigurationProperties.cardDistributionByMail)
                   return false;
+
                 if (name === FspConfigurationProperties.fundingTokenCode)
                   return 'FUNDING_TOKEN';
+
                 return undefined;
               }),
           },

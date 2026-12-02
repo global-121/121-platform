@@ -31,6 +31,7 @@ export class NoteScopedRepository extends ScopedRepository<NoteEntity> {
       relations: { user: true },
       order: { created: 'DESC', id: 'DESC' },
     });
+
     return result;
   }
 }

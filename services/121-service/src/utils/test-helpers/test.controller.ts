@@ -37,6 +37,7 @@ export class TestController {
     if (body.secret !== env.RESET_SECRET) {
       return res.status(HttpStatus.FORBIDDEN).send('Not allowed');
     }
+
     if (!IS_DEVELOPMENT) {
       return;
     }
@@ -60,6 +61,7 @@ export class TestController {
         `${entity}: [${path.map((p) => `'${p}'`).join(', ')}]`,
     );
     console.log('missingEntries: ', missingEntries);
+
     return missingEntries;
   }
 
@@ -129,6 +131,7 @@ export class TestController {
     path: string[] = [],
   ): string[] | null {
     if (entity === 'RegistrationEntity') return path;
+
     if (visited.has(entity)) return null;
 
     visited.add(entity);
@@ -146,6 +149,7 @@ export class TestController {
       );
       if (result) return result;
     }
+
     return null;
   }
 }

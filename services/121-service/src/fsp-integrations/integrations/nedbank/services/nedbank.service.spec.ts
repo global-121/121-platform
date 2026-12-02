@@ -84,6 +84,7 @@ describe('NedbankService', () => {
       } catch (e) {
         error = e;
       }
+
       expect(error).toBeInstanceOf(NedbankError);
       expect(error.message).toMatchSnapshot();
       expect(apiService.createOrder).not.toHaveBeenCalled();
@@ -104,6 +105,7 @@ describe('NedbankService', () => {
       } catch (e) {
         error = e;
       }
+
       expect(error).toBeInstanceOf(NedbankError);
       expect(error.message).toMatchSnapshot();
       expect(apiService.createOrder).not.toHaveBeenCalled();
@@ -124,6 +126,7 @@ describe('NedbankService', () => {
       } catch (e) {
         error = e;
       }
+
       expect(error).toBeInstanceOf(NedbankError);
       expect(error.message).toMatchSnapshot();
       expect(apiService.createOrder).not.toHaveBeenCalled();

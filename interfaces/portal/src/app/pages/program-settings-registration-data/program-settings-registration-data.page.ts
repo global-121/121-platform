@@ -73,6 +73,7 @@ export class ProgramSettingsRegistrationDataPageComponent {
     ) {
       return null;
     }
+
     return this.fspConfigurations.data()?.length ?? 0;
   });
 

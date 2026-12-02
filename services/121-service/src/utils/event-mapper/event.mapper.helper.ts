@@ -13,7 +13,9 @@ export function mapEventsToDto<T, D>(
     const type = getType(entity);
     count[type] = (count[type] ?? 0) + 1;
   }
+
   const total = entities.length;
+
   return {
     meta: { count, total },
     data,

@@ -23,6 +23,7 @@ export class IncludeInTransactionExportBoolean1753719988082 implements Migration
         );
       }
     }
+
     await queryRunner.query(
       `ALTER TABLE "121-service"."program_registration_attribute" DROP COLUMN "export"`,
     );

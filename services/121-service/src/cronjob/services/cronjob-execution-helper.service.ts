@@ -27,6 +27,7 @@ export class CronjobExecutionHelperService {
         isError: false,
       });
       this.azureLogService.traceAzure(cronjobResultMessage);
+
       return batchSize;
     } catch (error) {
       // 1. Log the stack trace to the Node logs
@@ -54,12 +55,15 @@ export class CronjobExecutionHelperService {
     if (typeof batchSize === 'number') {
       details.push(`batchSize=${batchSize}`);
     }
+
     if (isError) {
       details.push('isError=true');
     }
+
     if (details.length > 0) {
       message += ` (${details.join(', ')})`;
     }
+
     return message;
   }
 }

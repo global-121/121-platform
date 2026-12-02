@@ -55,6 +55,7 @@ export class CommercialBankEthiopiaApiClientService implements OnModuleDestroy {
         },
       );
     }
+
     // Use a 'default' https agent for Mock mode and for CBE Acceptance environment, without certificate
     return new https.Agent(cbeConnectionConfig);
   }
@@ -136,6 +137,7 @@ export class CommercialBankEthiopiaApiClientService implements OnModuleDestroy {
               'ns10:AccountEnquiryResponse'
             ];
           }
+
           return null;
         },
       )

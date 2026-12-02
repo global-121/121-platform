@@ -75,6 +75,7 @@ export class PaymentsExecutionService {
           HttpStatus.BAD_REQUEST,
         );
       }
+
       const programFspConfigurationNames =
         uniqueFspConfigsForApprovedTransactions.map(
           (config) => config.programFspConfigurationName,
@@ -162,6 +163,7 @@ export class PaymentsExecutionService {
       if (fspConfigTransactions.length === 0) {
         continue;
       }
+
       await this.transactionsService.saveProgressBulk({
         newTransactionStatus: TransactionStatusEnum.error,
         transactionIds: transactions.map((t) => t.id),

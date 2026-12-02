@@ -76,6 +76,7 @@ export class TransactionRepository extends Repository<TransactionEntity> {
     if (!transaction) {
       throw new Error(`Transaction with id ${transactionId} not found`);
     }
+
     return transaction.status as TransactionStatusEnum;
   }
 
@@ -114,6 +115,7 @@ export class TransactionRepository extends Repository<TransactionEntity> {
         `Registration of transaction with id ${transactionId} not found`,
       );
     }
+
     return transaction.registration.referenceId;
   }
 

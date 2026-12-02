@@ -61,6 +61,7 @@ export class RequiredAttributesComponent {
 
   readonly programFspNames = computed(() => {
     const fspConfigs = this.fspConfigurations.data() ?? [];
+
     return fspConfigs.map((fspConfig) => fspConfig.name);
   });
 

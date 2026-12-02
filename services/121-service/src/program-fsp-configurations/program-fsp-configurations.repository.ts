@@ -94,9 +94,11 @@ export class ProgramFspConfigurationRepository extends Repository<ProgramFspConf
     if (typeof propertyUsername?.value == 'string') {
       response.username = propertyUsername.value;
     }
+
     if (typeof propertyPassword?.value == 'string') {
       response.password = propertyPassword.value;
     }
+
     return response;
   }
 

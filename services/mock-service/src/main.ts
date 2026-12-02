@@ -83,6 +83,7 @@ const bootstrap = async (): Promise<void> => {
             throw new HttpException(e, HttpStatus.INTERNAL_SERVER_ERROR);
           }
         }
+
         throw new BadRequestException(errors);
       },
     }),

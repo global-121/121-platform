@@ -11,6 +11,7 @@ export const ValidationPipeOptions = {
         throw new Error(`Unknown validation value: ${JSON.stringify(e)}`);
       }
     }
+
     throw new BadRequestException(errors);
   },
 };

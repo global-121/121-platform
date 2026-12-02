@@ -104,6 +104,7 @@ export class MetricsService {
             HttpStatus.BAD_REQUEST,
           );
         }
+
         return this.getRegistrationsExport({
           programId,
           paginationQuery,
@@ -138,6 +139,7 @@ export class MetricsService {
       fileName: ExportType.registrations,
       data,
     };
+
     return response;
   }
 
@@ -168,6 +170,7 @@ export class MetricsService {
         ]?.[preferredLanguage] as string | undefined;
       }
     }
+
     rows = await this.replaceValueWithDropdownLabel({
       rows,
       select: paginationQuery.select,
@@ -186,8 +189,10 @@ export class MetricsService {
         'paymentAmountMultiplier',
         'paymentCount',
       ];
+
       return this.orderObjectKeys(row, keyOrder);
     });
+
     return orderedObjects;
   }
 
@@ -217,6 +222,7 @@ export class MetricsService {
         paginateQuery: paginateQueryForBulk,
         queryBuilder,
       });
+
     return data;
   }
 
@@ -262,6 +268,7 @@ export class MetricsService {
       fileName: ExportType.vouchersWithBalance,
       data: vouchersWithBalance,
     };
+
     return response;
   }
 
@@ -403,6 +410,7 @@ export class MetricsService {
       });
       previousRegistrationProgramId = cardRawData.paId;
     }
+
     return exportCardDetailsArray;
   }
 
@@ -417,6 +425,7 @@ export class MetricsService {
       .andWhere({ registrationStatus: Not(RegistrationStatusEnum.deleted) })
       .groupBy(`registration."registrationStatus"`);
     const res = await query.getRawMany<RegistrationStatusStats>();
+
     return res;
   }
 
@@ -438,13 +447,16 @@ export class MetricsService {
     if (startDate) {
       query.andWhere('registration.created >= :startDate', { startDate });
     }
+
     const res = (await query.getRawMany()).reduce(
       (dates: Record<string, number>, r) => {
         dates[r.created] = Number(r.count);
+
         return dates;
       },
       {},
     );
+
     return res;
   }
 
@@ -516,6 +528,7 @@ export class MetricsService {
       );
       res[month].approved += Number(statuses.approved.transferValue);
     }
+
     return res;
   }
 }

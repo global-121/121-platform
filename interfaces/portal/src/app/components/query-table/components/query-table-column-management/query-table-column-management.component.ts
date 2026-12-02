@@ -92,6 +92,7 @@ export class QueryTableColumnManagementComponent<
     const fieldNames = Array.from(
       new Set(fields.map((col) => col.field)).values(),
     );
+
     return fieldNames;
   }
 
@@ -99,6 +100,7 @@ export class QueryTableColumnManagementComponent<
     let { selectedColumns } = this.formGroup.getRawValue();
     if (selectedColumns.length === 0) {
       this.formError.set($localize`At least one column must be selected`);
+
       return;
     }
 

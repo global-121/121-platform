@@ -69,6 +69,7 @@ export class RegistrationsPerStatusChartComponent {
       RegistrationStatusEnum.paused,
       RegistrationStatusEnum.deleted,
     ];
+
     return registrationStatusSortOrder.filter((status) =>
       Object.keys(this.queryData()).includes(status),
     );
@@ -91,6 +92,7 @@ export class RegistrationsPerStatusChartComponent {
       [RegistrationStatusEnum.deleted]: themeColors.grey[500],
       [RegistrationStatusEnum.paused]: themeColors.orange[500],
     };
+
     return this.labels().map(
       (registrationStatus) => colors[registrationStatus],
     );

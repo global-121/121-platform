@@ -54,6 +54,7 @@ describe('InstanceReportingBlobService', () => {
     mockGetBlockBlobClient.mockImplementation((blobPath: string) => ({
       uploadStream: (stream: Readable) => {
         uploadedStreams.set(blobPath, stream);
+
         return Promise.resolve();
       },
     }));

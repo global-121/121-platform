@@ -157,6 +157,7 @@ class PaymentsPage extends BasePage {
     expectedValue: number,
   ) {
     if (!elementText) throw new Error('Element text is null');
+
     const extractedValue = elementText.replace(/[^0-9.]/g, '');
     const actualNumber = parseFloat(extractedValue);
     expect(actualNumber).toBeCloseTo(expectedValue, 2);

@@ -58,6 +58,7 @@ export class SyncDefaultRoles1790861746910 implements MigrationInterface {
       if (driftedDefaultRole.assignmentIds.length === 0) {
         continue;
       }
+
       reassignments.push(
         await this.createReassignment({
           queryRunner,
@@ -73,12 +74,14 @@ export class SyncDefaultRoles1790861746910 implements MigrationInterface {
       if (!reassignment.replacesDefaultRole) {
         continue;
       }
+
       await this.unassignRole({
         queryRunner,
         roleId: reassignment.defaultRoleId,
         assignmentIds: reassignment.assignmentIds,
       });
     }
+
     for (const reassignment of reassignments) {
       await this.assignRole({
         queryRunner,

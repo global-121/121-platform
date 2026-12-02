@@ -6,6 +6,7 @@ export class UserMapper {
     const userOwnerDto = new UserOwnerDto();
     userOwnerDto.id = userEntity.id;
     userOwnerDto.username = userEntity.username;
+
     return userOwnerDto;
   }
 }

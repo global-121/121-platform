@@ -22,11 +22,13 @@ export const unknownArrayToCsvBlob = (data: unknown[]): Blob => {
       }
     });
   }
+
   const columnsArray = Array.from(columns);
 
   // Still default to "just parse it" if we couldn't figure out the columns.
   const csvContent = Papa.unparse(data, {
     columns: columnsArray.length > 0 ? columnsArray : undefined,
   });
+
   return csvContentToBlob({ csvContent });
 };

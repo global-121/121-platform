@@ -25,6 +25,7 @@ export class IntersolveVisaMockController {
   @Post('customer-payments/v1/customers/create-individual')
   public createCustomer(@Body() dto: Record<string, any>): Record<string, any> {
     const result = this.intersolveVisaMockService.createCustomerMock(dto);
+
     return result;
   }
 
@@ -181,6 +182,7 @@ export class IntersolveVisaMockController {
     @Param('fromToken') _fromToken: string,
   ): IntersolveVisaMockResponseDto {
     const toToken = payload.creditor.tokenCode;
+
     return this.intersolveVisaMockService.transfer(
       toToken,
       payload.quantity.value,

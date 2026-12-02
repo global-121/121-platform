@@ -310,6 +310,7 @@ export class KoboValidationService {
         return;
       }
     }
+
     return {
       type: KoboValidationErrorType.missingEnglishLanguage,
       attributeName: 'languages',
@@ -368,6 +369,7 @@ export class KoboValidationService {
     if (!scopeEnabled) {
       return;
     }
+
     const scopeItem = koboSurveyItems.find(
       (item) => item.name === GenericRegistrationAttributes.scope,
     );
@@ -488,6 +490,7 @@ export class KoboValidationService {
         const isoCode = KoboLanguageMapper.extractIsoCode({
           koboSurveyLanguage: language,
         });
+
         return !isoCode;
       })
       .map((language) => ({
@@ -696,6 +699,7 @@ export class KoboValidationService {
     if (!error) {
       return accumulatedErrors;
     }
+
     if (Array.isArray(error)) {
       return [...accumulatedErrors, ...error];
     } else {

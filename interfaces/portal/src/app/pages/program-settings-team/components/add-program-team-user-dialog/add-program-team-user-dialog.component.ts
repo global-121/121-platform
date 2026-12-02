@@ -150,12 +150,14 @@ export class AddProgramTeamUserDialogComponent {
       if (!invalid) {
         return;
       }
+
       return $localize`Selecting a user is required`;
     },
     scopeValue: ({ invalid }) => {
       if (!invalid) {
         return;
       }
+
       return $localize`Enter a valid scope. No spaces are allowed.`;
     },
   });
@@ -175,6 +177,7 @@ export class AddProgramTeamUserDialogComponent {
     if (!user) {
       return false;
     }
+
     return this.authService.user?.username === user.username;
   });
   readonly availableUsersIsLoading = computed(
@@ -309,6 +312,7 @@ export class AddProgramTeamUserDialogComponent {
       .subscribe((previousLevelValue) => {
         if (previousLevelValue) {
           control.enable();
+
           return;
         }
 
@@ -334,6 +338,7 @@ export class AddProgramTeamUserDialogComponent {
   }) {
     if (!userToEdit) {
       this.formGroup.controls.userValue.enable();
+
       return;
     }
 

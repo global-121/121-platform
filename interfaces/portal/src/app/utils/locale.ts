@@ -42,6 +42,7 @@ const localeToUILanguageMap: Record<Locale, UILanguage> = {
 
 export const getLocaleLabel = (locale: Locale): string => {
   const uiLanguage = getUILanguageFromLocale(locale);
+
   return getLinguonym({
     languageToDisplayNameOf: uiLanguage,
     languageToShowNameIn: uiLanguage,
@@ -113,6 +114,7 @@ export const getLocaleForInitialization = ({
     // This in theory should never happen
     // But to be on the safe side, we revert to locale in URL
     localStorage.setItem(LOCAL_STORAGE_LOCALE_KEY, urlLocale);
+
     return { locale: urlLocale };
   }
 

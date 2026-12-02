@@ -70,6 +70,7 @@ export class TransactionJobsSafaricomService implements TransactionJobService<Sa
       if (error instanceof DuplicateOriginatorConversationIdError) {
         // Return early, as this job re-attempt has already been processed before, which should not be overwritten
         console.error(error.message);
+
         return;
       } else if (error instanceof SafaricomApiError) {
         // store error transactionEvent and update transaction to 'error'
@@ -79,6 +80,7 @@ export class TransactionJobsSafaricomService implements TransactionJobService<Sa
           errorMessage: error.message,
           newTransactionStatus: TransactionStatusEnum.error,
         });
+
         return;
       } else {
         throw error;
@@ -114,6 +116,7 @@ export class TransactionJobsSafaricomService implements TransactionJobService<Sa
           originatorConversationId,
         },
       );
+
       return;
     }
 

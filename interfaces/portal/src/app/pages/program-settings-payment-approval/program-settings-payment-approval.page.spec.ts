@@ -126,6 +126,7 @@ describe('ProgramSettingsPaymentApprovalPageComponent', () => {
       ProgramSettingsPaymentApprovalPageComponent,
     );
     fixture.componentRef.setInput('programId', '1');
+
     return fixture;
   };
 

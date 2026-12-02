@@ -42,6 +42,7 @@ export class AzureGraphTokenService {
         clientId: env.AZURE_USER_ASSIGNED_IDENTITY_CLIENT_ID,
       });
     }
+
     return this.credential;
   }
 }

@@ -49,6 +49,7 @@ export class LocaleSwitcherComponent {
       if (this.selectedLocale() === this.locale) {
         return;
       }
+
       changeLocale(this.selectedLocale());
     });
   }

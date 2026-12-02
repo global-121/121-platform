@@ -72,6 +72,7 @@ export class AirtelMockController {
     if ('error' in response) {
       throw new BadRequestException(response);
     }
+
     return response;
   }
 
@@ -112,6 +113,7 @@ export class AirtelMockController {
     );
 
     if (http === HttpStatus.FORBIDDEN) throw new ForbiddenException(body);
+
     if (http === HttpStatus.BAD_REQUEST) throw new BadRequestException(body);
 
     return body;
@@ -165,6 +167,7 @@ export class AirtelMockController {
     });
 
     if (http === HttpStatus.FORBIDDEN) throw new ForbiddenException(body);
+
     if (http === HttpStatus.BAD_REQUEST) throw new BadRequestException(body);
 
     return body;

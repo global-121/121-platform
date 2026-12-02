@@ -168,6 +168,7 @@ export class RegistrationAttributeService {
               language,
             ),
         }));
+
         return preferredLanguages.sort((a, b) =>
           a.label.localeCompare(b.label, this.locale),
         );
@@ -458,9 +459,11 @@ export class RegistrationAttributeService {
           if (!control.invalid) {
             return undefined;
           }
+
           if (attribute.pattern) {
             return $localize`Value does not match the required pattern: ${attribute.pattern}`;
           }
+
           return $localize`:@@generic-required-field:This field is required.`;
         },
       }),

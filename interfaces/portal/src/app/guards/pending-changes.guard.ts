@@ -20,5 +20,6 @@ export const pendingChangesGuard: CanDeactivateFn<ComponentCanDeactivate> = (
   }
 
   const dialogService = inject(UnsavedChangesService);
+
   return dialogService.confirm();
 };

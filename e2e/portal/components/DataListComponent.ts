@@ -22,6 +22,7 @@ class DataListComponent {
           "Field or value contains a colon character, please use test data that doesn't.",
         );
       }
+
       let [key, value] = element.split(':') as [string, string];
       key = key.trim();
       value = value.trim();

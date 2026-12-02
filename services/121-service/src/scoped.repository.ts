@@ -89,6 +89,7 @@ export class ScopedRepository<T extends ObjectLiteral> extends Repository<T> {
         'Invalid repository type: ScopedRepository should not be passed to a ScopedRepository constructor.',
       );
     }
+
     super(repository.target, repository.manager, repository.queryRunner);
     if (indirectRelationConfig[this.repository.metadata.name]) {
       this.relationArrayToRegistration =
@@ -119,9 +120,11 @@ export class ScopedRepository<T extends ObjectLiteral> extends Repository<T> {
     if (!requestHasUser(this.request)) {
       return this.repository.find(options);
     }
+
     const scopedResult = await this.createFindQueryBuilder({
       options,
     }).getMany();
+
     return scopedResult as FindReturnType<
       T,
       Options['select'],
@@ -149,6 +152,7 @@ export class ScopedRepository<T extends ObjectLiteral> extends Repository<T> {
     const [scopedResult, totalCount] = await this.createFindQueryBuilder({
       options,
     }).getManyAndCount();
+
     return [
       scopedResult as FindReturnType<
         T,
@@ -179,6 +183,7 @@ export class ScopedRepository<T extends ObjectLiteral> extends Repository<T> {
       // Same single-row limit TypeORM's findOne applies when delegating
       options: { ...options, take: 1 },
     }).getOne();
+
     return scopedResult as FindReturnType<
       T,
       Options['select'],
@@ -202,6 +207,7 @@ export class ScopedRepository<T extends ObjectLiteral> extends Repository<T> {
       // Same single-row limit TypeORM's findOneOrFail applies when delegating
       options: { ...options, take: 1 },
     }).getOneOrFail();
+
     return scopedResult as FindReturnType<
       T,
       Options['select'],
@@ -243,6 +249,7 @@ export class ScopedRepository<T extends ObjectLiteral> extends Repository<T> {
         qb = qb.leftJoin(`${joinProperty}.${relation}`, joinAlias);
         joinProperty = joinAlias;
       }
+
       qb = qb.leftJoin(`${joinProperty}.program`, 'scopedataprogramjoin');
       addScopeFilter({
         queryBuilder: qb,
@@ -256,6 +263,7 @@ export class ScopedRepository<T extends ObjectLiteral> extends Repository<T> {
         accessGroups: this.request.user.accessGroups,
       });
     }
+
     return new ScopedQueryBuilder(qb);
   }
 

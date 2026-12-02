@@ -49,12 +49,14 @@ export class SafaricomApiHelperService {
           duplicateOriginatorConversationIdErrorMessage,
         );
       }
+
       return `${transferResponse.data.errorCode} - ${transferResponse.data.errorMessage}`;
     } else if (!transferResponse.data.ResponseCode) {
       return `Error: ${transferResponse.data?.statusCode} ${transferResponse.data?.error}`;
     } else if (transferResponse.data.ResponseCode !== '0') {
       return `Response: ${transferResponse.data?.ResponseCode} - ${transferResponse.data?.ResponseDescription}`;
     }
+
     return; // All the checks above mean that at this stage transferResponse.data.ResponseCode === '0', which implies success
   }
 }

@@ -68,6 +68,7 @@ export class IntersolveVoucherMockService {
         },
       };
     }
+
     return new Promise((resolve) => resolve(response));
   }
 
@@ -119,6 +120,7 @@ export class IntersolveVoucherMockService {
       };
     } catch (error) {
       console.warn('Error extracting SOAP values from payload:', error);
+
       return { amount: null, refPos: null };
     }
   }
@@ -128,6 +130,7 @@ export class IntersolveVoucherMockService {
     elementName: string,
   ): string | null {
     const element = elements?.find((el: any) => el.name === elementName);
+
     return element?.elements?.[0]?.text || null;
   }
 
@@ -137,6 +140,7 @@ export class IntersolveVoucherMockService {
     if (!amount || String(amount).includes('${')) {
       missingParams.push('amount');
     }
+
     if (!refPos || String(refPos).includes('${')) {
       missingParams.push('refPos');
     }

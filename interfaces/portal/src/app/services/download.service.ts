@@ -49,9 +49,11 @@ export class DownloadService {
         if (indexA !== -1 && indexB !== -1) {
           return indexA - indexB;
         }
+
         if (indexA !== -1) {
           return -1;
         }
+
         if (indexB !== -1) {
           return 1;
         }

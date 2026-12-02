@@ -58,6 +58,7 @@ export class CooperativeBankOfOromiaMockController {
     if ('error' in response) {
       throw new BadRequestException(response);
     }
+
     return response;
   }
 
@@ -75,6 +76,7 @@ export class CooperativeBankOfOromiaMockController {
     if ('error' in response) {
       throw new BadRequestException(response);
     }
+
     return response;
   }
 

@@ -72,6 +72,7 @@ describe('Filter registrations', () => {
     for (const attribute of expectedAttributes) {
       expect(data[0]).toHaveProperty(attribute);
     }
+
     expect(meta.totalItems).toBe(1);
   });
 
@@ -107,6 +108,7 @@ describe('Filter registrations', () => {
       for (const attribute of expectedAttributes) {
         expect(data[0]).toHaveProperty(attribute);
       }
+
       expect(meta.totalItems).toBe(1);
     },
   );
@@ -220,6 +222,7 @@ describe('Filter registrations', () => {
     for (const attribute of expectedAttributes) {
       expect(data[0]).toHaveProperty(attribute);
     }
+
     expect(meta.totalItems).toBe(1);
   });
 
@@ -247,6 +250,7 @@ describe('Filter registrations', () => {
     for (const attribute of expectedAttributes) {
       expect(data[0]).toHaveProperty(attribute);
     }
+
     expect(meta.totalItems).toBe(1);
   });
 

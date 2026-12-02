@@ -117,6 +117,7 @@ export class SafaricomApiService {
         payload,
         headers,
       );
+
       return res;
     } catch (error) {
       console.error('Failed to make Safaricom B2C payment API call', error);

@@ -45,6 +45,7 @@ export class UserAccessGroupAssignmentsService {
     if (accessGroups === undefined) {
       return undefined;
     }
+
     if (accessGroups.length === 0) {
       return [];
     }
@@ -92,6 +93,7 @@ export class UserAccessGroupAssignmentsService {
     const accessGroupsByAssignmentId = await this.getAccessGroupsByAssignmentId(
       { programAidworkerAssignmentIds: [programAidworkerAssignmentId] },
     );
+
     return accessGroupsByAssignmentId.get(programAidworkerAssignmentId) ?? [];
   }
 
@@ -226,6 +228,7 @@ export class UserAccessGroupAssignmentsService {
           HttpStatus.BAD_REQUEST,
         );
       }
+
       return { level, value };
     });
   }
@@ -243,6 +246,7 @@ export class UserAccessGroupAssignmentsService {
           HttpStatus.BAD_REQUEST,
         );
       }
+
       providedLevelNames.add(level.name);
     }
   }

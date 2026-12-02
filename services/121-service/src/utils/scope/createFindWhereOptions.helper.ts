@@ -22,6 +22,7 @@ function getWhereQueryScope<T>(
       [relation]: whereQueryScopeRelated,
     };
   }
+
   return merge(optionsCopy?.where || {}, whereQueryScopeRelated);
 }
 
@@ -31,6 +32,7 @@ function getWhereQueryWithScope<T>(
   requestScope: string,
 ): FindOptionsWhere<T> {
   const whereQueryScope = { scope: Like(`${requestScope}%`) };
+
   return getWhereQueryScope(
     options,
     whereQueryScope,
@@ -43,6 +45,7 @@ function getWhereQueryToCheckIfScopeEnabled<T>(
   relationArrayToRegistration: string[],
 ): FindOptionsWhere<T> {
   const whereQueryScopeEnabled = { program: { enableScope: false } };
+
   return getWhereQueryScope(
     options,
     whereQueryScopeEnabled,

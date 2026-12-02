@@ -87,6 +87,7 @@ export class AlFouadService {
         referenceNumber,
         authIdentity,
       });
+
       return;
     }
 
@@ -159,6 +160,7 @@ export class AlFouadService {
     }
 
     const mockReferenceIds = Object.values(AlFouadMockReferenceId) as string[];
+
     return mockReferenceIds.includes(referenceId);
   }
 

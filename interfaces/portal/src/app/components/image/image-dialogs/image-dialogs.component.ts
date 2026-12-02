@@ -176,6 +176,7 @@ export class ImageDialogsComponent {
     this.downloadedImageObjectUrls.update((downloadedObjectUrls) => {
       const updatedObjectUrls = new Map(downloadedObjectUrls);
       updatedObjectUrls.set(imageUrl, URL.createObjectURL(blob));
+
       return updatedObjectUrls;
     });
   }

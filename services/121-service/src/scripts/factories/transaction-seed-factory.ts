@@ -56,6 +56,7 @@ export class TransactionSeedFactory extends BaseSeedFactory<TransactionEntity> {
     }
 
     await this.insertEntitiesBatch(transactionsData);
+
     return;
   }
 
@@ -74,8 +75,10 @@ export class TransactionSeedFactory extends BaseSeedFactory<TransactionEntity> {
       console.log(
         `No initial transaction found for program ${programId}, skipping extending transaction events.`,
       );
+
       return;
     }
+
     const initialEvents = await eventRepo.find({
       where: { transaction: Equal(initialTransaction.id) },
     });
@@ -99,6 +102,7 @@ export class TransactionSeedFactory extends BaseSeedFactory<TransactionEntity> {
       if (filteredBatch.length === 0) {
         break;
       }
+
       const eventsData: DeepPartial<TransactionEventEntity>[] = [];
       for (const transaction of filteredBatch) {
         for (const event of initialEvents) {
@@ -109,10 +113,12 @@ export class TransactionSeedFactory extends BaseSeedFactory<TransactionEntity> {
           });
         }
       }
+
       const insertBatchSize = 2500;
       for (const batch of chunk(eventsData, insertBatchSize)) {
         await eventRepo.insert(batch as any[]);
       }
+
       totalProcessed += filteredBatch.length;
       console.log(
         `Inserted event data for ${totalProcessed} transactions so far...`,
@@ -129,6 +135,7 @@ export class TransactionSeedFactory extends BaseSeedFactory<TransactionEntity> {
       programId,
       name,
     };
+
     return await this.paymentRepository.save(paymentData);
   }
 

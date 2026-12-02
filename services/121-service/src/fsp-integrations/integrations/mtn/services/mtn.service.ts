@@ -83,6 +83,7 @@ export class MtnService {
     if (mtnMockReferenceIds.includes(referenceId)) {
       return referenceId;
     }
+
     return seededMtnReferenceId;
   }
 
@@ -118,6 +119,7 @@ export class MtnService {
       referenceId: mtnReferenceId,
       requestIdentity,
     });
+
     return status;
   }
 

@@ -186,6 +186,7 @@ export class ExcelFspConfigurationDialogComponent {
           });
       } catch {
         this.toastService.showGenericError();
+
         return;
       }
     }

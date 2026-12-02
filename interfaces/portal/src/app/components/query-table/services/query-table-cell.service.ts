@@ -77,6 +77,7 @@ export class QueryTableCellService<TData> {
           `Expected field ${column.field} to be a Date or string, but got ${typeof text}`,
         );
       }
+
       return new DatePipe(this.locale).transform(
         new Date(parseDateValue({ value: text })),
         'short',
@@ -117,6 +118,7 @@ export class QueryTableCellService<TData> {
     if (column.getCellChipData) {
       return column.getCellChipData(item);
     }
+
     return undefined;
   }
 
@@ -129,6 +131,7 @@ export class QueryTableCellService<TData> {
       // sorting is disabled for computed fields
       return undefined;
     }
+
     return column.fieldForSort ?? column.field;
   }
 }

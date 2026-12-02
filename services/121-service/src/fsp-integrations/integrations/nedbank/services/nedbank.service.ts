@@ -29,18 +29,21 @@ export class NedbankService {
         NedbankErrorCode.invalidParameter,
       );
     }
+
     if (!phoneNumber.startsWith('27')) {
       throw new NedbankError(
         'Phone number must start with South-Africa country code: 27',
         NedbankErrorCode.invalidParameter,
       );
     }
+
     if (phoneNumber.length !== 11) {
       throw new NedbankError(
         'Phone number must be 11 numbers long (including 27 as country code)',
         NedbankErrorCode.invalidParameter,
       );
     }
+
     try {
       return await this.nedbankApiService.createOrder({
         transferValue,
@@ -52,6 +55,7 @@ export class NedbankService {
       if (error instanceof NedbankApiError) {
         throw new NedbankError(error.message, NedbankErrorCode.genericApiError);
       }
+
       throw error;
     }
   }
@@ -87,12 +91,14 @@ export class NedbankService {
             errorCode: NedbankErrorCode.voucherNotFound,
           };
         }
+
         if (error.code === NedbankApiErrorCode.NBApimTooManyRequestsError) {
           console.error(
             `Exceeded request limit to Nedbank for orderCreateReference: ${orderCreateReference}.
             Nedbank has a permanent counter for this limit, which will not reset unless we contact them.
             As a result, our system cannot determine the status of the voucher or the transaction.`,
           );
+
           // This error is thrown when we made too many requests to Nedbank.
           // In this case, we return a status of 'undefined' since we don't know the status of the voucher.
           return {
@@ -101,6 +107,7 @@ export class NedbankService {
             errorCode: NedbankErrorCode.tooManyRequestsForThisVoucher,
           };
         }
+
         return {
           status: NedbankVoucherStatus.FAILED,
           errorMessage,

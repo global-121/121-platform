@@ -15,9 +15,11 @@ export const AuthenticatedUser = (parameters?: AuthenticatedUserParameters) => {
   if (parameters?.permissions) {
     permissionsDescription = `Required permissions: ${parameters.permissions.join(', ')}`;
   }
+
   if (parameters?.isAdmin) {
     permissionsDescription = 'User must be an admin.';
   }
+
   if (parameters?.isOrganizationAdmin) {
     permissionsDescription = 'User must be an organization admin.';
   }

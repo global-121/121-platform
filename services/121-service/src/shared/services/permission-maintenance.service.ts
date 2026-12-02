@@ -74,6 +74,7 @@ export class PermissionMaintenanceService {
 
     if (!existingRole) {
       await this.createDefaultRole({ defaultRole, targetPermissions });
+
       return;
     }
 
@@ -182,6 +183,7 @@ export class PermissionMaintenanceService {
       permissionName,
     });
     allPermissions.push(createdPermission);
+
     return createdPermission;
   }
 

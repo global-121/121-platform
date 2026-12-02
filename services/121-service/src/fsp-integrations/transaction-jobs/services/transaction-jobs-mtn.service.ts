@@ -63,6 +63,7 @@ export class TransactionJobsMtnService implements TransactionJobService<MtnTrans
         errorMessage: `Program ${transactionJob.programId} has no currency configured`,
         newTransactionStatus: TransactionStatusEnum.error,
       });
+
       return;
     }
 
@@ -92,8 +93,10 @@ export class TransactionJobsMtnService implements TransactionJobService<MtnTrans
             requestIdentity,
             transactionEventContext,
           });
+
           return;
         }
+
         // 6b. Other API error: store error transaction event and update transaction to 'error'
         await this.transactionsService.saveProgress({
           context: transactionEventContext,
@@ -101,8 +104,10 @@ export class TransactionJobsMtnService implements TransactionJobService<MtnTrans
           errorMessage: error.message,
           newTransactionStatus: TransactionStatusEnum.error,
         });
+
         return;
       }
+
       throw error;
     }
 

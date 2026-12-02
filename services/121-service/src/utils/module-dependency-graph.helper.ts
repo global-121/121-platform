@@ -77,6 +77,7 @@ function buildGraph(tree: ModuleNode[]): GraphNode {
       if (!dependency) {
         throw new Error(`Unable to find ${importedModuleName}!`);
       }
+
       node.dependencies.add(dependency);
       dependency.dependents.add(node);
     }
@@ -87,6 +88,7 @@ function buildGraph(tree: ModuleNode[]): GraphNode {
   if (!root) {
     throw new Error('Unable to find root node');
   }
+
   return root;
 }
 
@@ -98,6 +100,7 @@ function collectEdges(
   if (visitedNodes.has(root)) {
     return edges;
   }
+
   visitedNodes.add(root);
 
   for (const dependency of root.dependencies) {
@@ -106,6 +109,7 @@ function collectEdges(
       edges.add(edge);
     }
   }
+
   return edges;
 }
 
@@ -114,5 +118,6 @@ export function getModuleDependencyEdges(
 ): ModuleDependencyEdge[] {
   const tree = exploreModules(app);
   const root = buildGraph(tree);
+
   return Array.from(collectEdges(root));
 }

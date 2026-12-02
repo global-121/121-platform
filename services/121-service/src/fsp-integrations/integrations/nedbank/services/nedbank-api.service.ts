@@ -34,6 +34,7 @@ export class NedbankApiService {
     });
 
     const createOrderResponse = await this.makeCreateOrderCall(payload);
+
     return createOrderResponse.data.Data.Status;
   }
 
@@ -104,6 +105,7 @@ export class NedbankApiService {
           method: 'GET',
         },
       );
+
     return response.data.Data.Transactions.Voucher.Status;
   }
 }

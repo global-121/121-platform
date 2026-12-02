@@ -45,6 +45,7 @@ describe('ExcelService', () => {
         registration.referenceId = index.toString();
         registrations.push(registration);
       }
+
       return registrations;
     };
 
@@ -62,6 +63,7 @@ describe('ExcelService', () => {
         transaction.transferValue = index * 10;
         transactions.push(transaction);
       }
+
       return transactions;
     };
 

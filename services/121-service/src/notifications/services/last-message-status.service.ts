@@ -20,6 +20,7 @@ export class LastMessageStatusService {
     if (!message.registrationId) {
       return;
     }
+
     const latestMessage =
       new LatestMessageEntity() as QueryDeepPartialEntity<LatestMessageEntity>;
     latestMessage.registrationId = message.registrationId;

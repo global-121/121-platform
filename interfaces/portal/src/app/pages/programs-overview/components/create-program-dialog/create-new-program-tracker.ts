@@ -101,6 +101,7 @@ export const createNewProgramTracker = ({
 
     events.push(...otherEvents);
     reset();
+
     return events;
   };
 

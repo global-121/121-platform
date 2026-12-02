@@ -41,6 +41,7 @@ export class PaymentEmailsService {
         if (!(error instanceof EmailDeliveryError)) {
           throw error;
         }
+
         this.azureLogService.logError(
           new Error('Failed to send approval request email', { cause: error }),
           true,
@@ -78,6 +79,7 @@ export class PaymentEmailsService {
       if (!(error instanceof EmailDeliveryError)) {
         throw error;
       }
+
       this.azureLogService.logError(
         new Error('Failed to send approval confirmation email', {
           cause: error,

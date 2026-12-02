@@ -63,6 +63,7 @@ export class MessageTemplateService {
         )}`;
         throw new HttpException({ errors }, HttpStatus.BAD_REQUEST);
       }
+
       if (!message) {
         const errors = `Message is required for message type '${type}'`;
         throw new HttpException({ errors }, HttpStatus.BAD_REQUEST);
@@ -125,6 +126,7 @@ export class MessageTemplateService {
       const errors = `No message template found with type '${type}' and language '${language}' in program ${programId}`;
       throw new HttpException({ errors }, HttpStatus.NOT_FOUND);
     }
+
     this.validateMessageAndContentSid({
       message: updateMessageTemplateDto.message,
       contentSid: updateMessageTemplateDto.contentSid,
@@ -202,6 +204,7 @@ export class MessageTemplateService {
         type: Equal(type),
       },
     });
+
     return !!template;
   }
 }

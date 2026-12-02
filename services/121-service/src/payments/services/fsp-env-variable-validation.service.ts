@@ -41,6 +41,7 @@ export class FspEnvVariableValidationService {
     if (messages.length === 0) {
       return { ok: true, messages: ['no missing variables'] };
     }
+
     return { ok: false, messages };
   }
 

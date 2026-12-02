@@ -91,6 +91,7 @@ export class MetricApiService extends DomainApiService {
     if (limitNumberOfPayments) {
       params = { ...params, limitNumberOfPayments };
     }
+
     return this.generateQueryOptions<ProgramAggregatePerPayment[]>({
       path: [...BASE_ENDPOINT(programId), 'all-payments-aggregates'],
       params,
@@ -111,6 +112,7 @@ export class MetricApiService extends DomainApiService {
         limitNumberOfPayments: limitNumberOfPayments.toString(),
       };
     }
+
     return this.generateQueryOptions<ProgramAggregatePerMonth>({
       path: [...BASE_ENDPOINT(programId), 'amount-sent-by-month'],
       params,

@@ -26,6 +26,7 @@ export class FormDefaultComponent<T extends FormGroup> {
     if (!this.formGroup().valid) {
       return;
     }
+
     this.mutation().mutate(this.formGroup().getRawValue());
   }
 }

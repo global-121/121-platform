@@ -40,6 +40,7 @@ class RegistrationActivityLogPage extends RegistrationBasePage {
       const titleLocator = dialog.getByRole('heading', { level: 3 });
       await expect(titleLocator).toContainText(title);
     }
+
     if (content) {
       await expect(dialog).toContainText(content);
     }

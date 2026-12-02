@@ -55,6 +55,7 @@ export class RegistrationViewsMapper {
           return true;
         }
       }
+
       return false;
     };
 
@@ -97,6 +98,7 @@ export class RegistrationViewsMapper {
         delete registration[key];
       }
     }
+
     return {
       ...registration,
       name,
@@ -115,6 +117,7 @@ export class RegistrationViewsMapper {
         nameParts.push(namePart);
       }
     }
+
     return nameParts.join(' ');
   }
 
@@ -133,6 +136,7 @@ export class RegistrationViewsMapper {
         );
       }
     }
+
     return rows;
   }
 

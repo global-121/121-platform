@@ -116,6 +116,7 @@ export class BasicAuthStrategy implements IAuthStrategy {
 
     const expiresAt = Date.parse(user.expires);
     const now = Date.now();
+
     return expiresAt - now; // Returns milliseconds until expiration
   }
 

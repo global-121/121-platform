@@ -143,6 +143,7 @@ export class SeedAccessGroupService {
     }
 
     const leafPaths = this.getLeafPaths({ hierarchy });
+
     return new Map(
       newRegistrationIds.map((registrationId) => [
         registrationId,
@@ -178,6 +179,7 @@ export class SeedAccessGroupService {
         valueByAttributeId.set(attributeId, value);
       }
     }
+
     return valueByAttributeId;
   }
 

@@ -45,6 +45,7 @@ export class GraphService {
 
   private getSendMailUrl(): string {
     const sender = encodeURIComponent(env.AZURE_EMAIL_SENDER_ADDRESS);
+
     return `${env.AZURE_GRAPH_API_URL}/users/${sender}/sendMail`;
   }
 

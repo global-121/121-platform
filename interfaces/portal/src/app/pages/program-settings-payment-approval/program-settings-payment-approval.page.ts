@@ -231,6 +231,7 @@ export class ProgramSettingsPaymentApprovalPageComponent implements ComponentCan
       if (!isEditing) {
         this.hasInitializedEditForm.set(false);
         this.showAdditionalSteps.set(false);
+
         return;
       }
 
@@ -318,16 +319,19 @@ export class ProgramSettingsPaymentApprovalPageComponent implements ComponentCan
 
   isFirstStepInvalid(): boolean {
     const control = this.formGroup.controls.firstStepUserIds;
+
     return control.invalid && control.touched;
   }
 
   isAdditionalStepUsersInvalid(stepIndex: number): boolean {
     const control = this.additionalSteps.at(stepIndex).controls.userIds;
+
     return control.invalid && control.touched;
   }
 
   isAdditionalStepThresholdInvalid(stepIndex: number): boolean {
     const control = this.additionalSteps.at(stepIndex).controls.thresholdAmount;
+
     return control.invalid && control.touched;
   }
 
@@ -355,6 +359,7 @@ export class ProgramSettingsPaymentApprovalPageComponent implements ComponentCan
     }
 
     $event?.preventDefault();
+
     return false;
   }
 

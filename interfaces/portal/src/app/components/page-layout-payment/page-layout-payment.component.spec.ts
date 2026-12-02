@@ -96,6 +96,7 @@ describe('PageLayoutPaymentComponent', () => {
     const fixture = TestBed.createComponent(PageLayoutPaymentComponent);
     fixture.componentRef.setInput('programId', '1');
     fixture.componentRef.setInput('paymentId', '1');
+
     return fixture;
   };
 

@@ -30,9 +30,11 @@ export class RegistrationScopedBaseRepository<T extends ObjectLiteral> {
     if (!requestHasUser(this.request)) {
       return this.repository.find(options);
     }
+
     const scopedResult = await this.createFindQueryBuilder({
       options,
     }).getMany();
+
     return scopedResult as FindReturnType<
       T,
       Options['select'],
@@ -50,9 +52,11 @@ export class RegistrationScopedBaseRepository<T extends ObjectLiteral> {
     if (!requestHasUser(this.request)) {
       return this.repository.findOne(options);
     }
+
     const scopedResult = await this.createFindQueryBuilder({
       options: { ...options, take: 1 },
     }).getOne();
+
     return scopedResult as FindReturnType<
       T,
       Options['select'],
@@ -66,9 +70,11 @@ export class RegistrationScopedBaseRepository<T extends ObjectLiteral> {
     if (!requestHasUser(this.request)) {
       return this.repository.findOneOrFail(options);
     }
+
     const scopedResult = await this.createFindQueryBuilder({
       options: { ...options, take: 1 },
     }).getOneOrFail();
+
     return scopedResult as FindReturnType<
       T,
       Options['select'],
@@ -82,6 +88,7 @@ export class RegistrationScopedBaseRepository<T extends ObjectLiteral> {
     if (!requestHasUser(this.request)) {
       return this.repository.count(options);
     }
+
     return await this.createFindQueryBuilder({ options }).getCount();
   }
 
@@ -103,6 +110,7 @@ export class RegistrationScopedBaseRepository<T extends ObjectLiteral> {
       registrationAlias: alias,
       accessGroups: this.request.user.accessGroups,
     });
+
     return new ScopedQueryBuilder(queryBuilder);
   }
 

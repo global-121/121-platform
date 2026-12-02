@@ -309,6 +309,7 @@ export class PageLayoutRegistrationComponent {
     if (!registration) {
       return;
     }
+
     const actionData = this.paginateQueryService.singleItemToActionData({
       item: registration,
       fieldForFilter: GenericRegistrationAttributes.referenceId,
@@ -321,6 +322,7 @@ export class PageLayoutRegistrationComponent {
     if (!registration) {
       return;
     }
+
     const actionData = this.paginateQueryService.singleItemToActionData({
       item: registration,
       fieldForFilter: GenericRegistrationAttributes.referenceId,

@@ -27,6 +27,7 @@ export default {
               return;
             }
           }
+
           context.report({
             node,
             message:

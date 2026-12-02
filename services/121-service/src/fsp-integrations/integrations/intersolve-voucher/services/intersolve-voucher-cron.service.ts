@@ -86,6 +86,7 @@ export class IntersolveVoucherCronService {
         'No username or password found for intersolveVoucherWhatsapp in this instance while trying to cancel by refpos',
       );
     }
+
     for (const intersolveRequest of failedIntersolveRequests) {
       await this.cancelRequestRefpos(
         intersolveRequest,
@@ -93,6 +94,7 @@ export class IntersolveVoucherCronService {
         usernamePassword.password,
       );
     }
+
     return failedIntersolveRequests.length;
   }
 
@@ -206,6 +208,7 @@ export class IntersolveVoucherCronService {
         `sendWhatsappReminders: ${unsentIntersolveVouchers.length} unsent Intersolve vouchers for program: ${program.id}`,
       );
     }
+
     return totalWhatsappReminders;
   }
 
@@ -219,6 +222,7 @@ export class IntersolveVoucherCronService {
     if (registration && registration.preferredLanguage) {
       return registration.preferredLanguage;
     }
+
     return this.fallbackRegistrationPreferredLanguage;
   }
 }

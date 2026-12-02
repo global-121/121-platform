@@ -50,6 +50,7 @@ export class ProgramMonitoringDataChangesPageComponent {
 
   private readonly eventsPaginateQuery = computed<PaginateQuery>(() => {
     const paginateQuery = this.paginateQuery() ?? {};
+
     return {
       ...paginateQuery,
       filter: {

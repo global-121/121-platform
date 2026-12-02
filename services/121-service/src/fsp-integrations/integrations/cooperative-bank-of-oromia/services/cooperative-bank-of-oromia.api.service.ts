@@ -34,9 +34,11 @@ export class CooperativeBankOfOromiaApiService {
     if (useMock) {
       return new URL(`${mockPathPrefix}${urlPart}`, mockServiceUrl);
     }
+
     if (!envUrl) {
       throw new Error(`Missing required environment variable for ${urlPart}`);
     }
+
     return new URL(urlPart, envUrl);
   }
 
@@ -148,6 +150,7 @@ export class CooperativeBankOfOromiaApiService {
         throw error;
       }
     }
+
     const headers = this.createHeaderWithBearerToken(tokenSet.accessToken);
 
     const payload = { accountNumber };
@@ -160,10 +163,12 @@ export class CooperativeBankOfOromiaApiService {
       >(this.getAccountValidationUrl().href, payload, headers);
     } catch (error) {
       const statusCode = error.response?.status;
+
       return {
         errorMessage: `Account validation error: ${error.message}${this.formatHttpStatusCodeSuffix(statusCode)}`,
       };
     }
+
     return this.cooperativeBankOfOromiaApiHelperService.handleAccountValidationResponse(
       response.data,
     );
@@ -216,6 +221,7 @@ export class CooperativeBankOfOromiaApiService {
         'authentication failed: unclear response from CooperativeBankOfOromia API',
       );
     }
+
     const expiresAtUnixTimestamp = expiresInSeconds * 1000 + Date.now();
 
     this.tokenSet = createTokenSet({
@@ -237,6 +243,7 @@ export class CooperativeBankOfOromiaApiService {
   private createHeaderWithBearerToken(token: string): Headers {
     const headers = this.createDefaultHeaders();
     headers.append('Authorization', `Bearer ${token}`);
+
     return headers;
   }
 

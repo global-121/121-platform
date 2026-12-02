@@ -30,6 +30,7 @@ export class SeedInit implements InterfaceScript {
     if (IS_DEVELOPMENT) {
       await this.queuesService.emptyAllQueues();
     }
+
     if (isApiTests) {
       // Only truncate tables when running the API tests, since API Tests are run asynchronously, it may run into a situation where the migrations are still running and a table does not exist yet
       await this.truncateAll();
@@ -40,6 +41,7 @@ export class SeedInit implements InterfaceScript {
       // Some migration scripts contain data migrations (i.e. add data), so delete all data before seeding as well.
       await this.truncateAll();
     }
+
     await this.permissionMaintenanceService.syncSupportedPermissions();
     await this.permissionMaintenanceService.syncDefaultRoles();
     await this.createAdminUser();
@@ -114,6 +116,7 @@ export class SeedInit implements InterfaceScript {
     for (let attempt = 1; ; attempt++) {
       try {
         await this.dataSource.manager.query(query);
+
         return;
       } catch (error) {
         if (
@@ -122,6 +125,7 @@ export class SeedInit implements InterfaceScript {
         ) {
           throw error;
         }
+
         await waitFor(truncateInitialRetryDelayInMs * 2 ** (attempt - 1));
       }
     }
@@ -131,8 +135,10 @@ export class SeedInit implements InterfaceScript {
     if (!(error instanceof QueryFailedError)) {
       return false;
     }
+
     const postgresDeadlockErrorCode = '40P01';
     const driverError: { code?: string } = error.driverError;
+
     return driverError.code === postgresDeadlockErrorCode;
   }
 

@@ -153,12 +153,15 @@ export class TransactionViewScopedRepository extends ScopedRepository<Transactio
     if (paymentId !== undefined && paymentId !== null) {
       query.andWhere('transaction.paymentId = :paymentId', { paymentId });
     }
+
     if (fromDate) {
       query.andWhere('p.created >= :fromDate', { fromDate });
     }
+
     if (toDate) {
       query.andWhere('p.created <= :toDate', { toDate });
     }
+
     if (enableScope) {
       query.addSelect('r.scope AS "registrationScope"');
     }
@@ -223,6 +226,7 @@ export class TransactionViewScopedRepository extends ScopedRepository<Transactio
       where: { id: Equal(transactionId) },
       select: { paymentId: true },
     });
+
     return transaction.paymentId;
   }
 
@@ -237,6 +241,7 @@ export class TransactionViewScopedRepository extends ScopedRepository<Transactio
       },
       select: { id: true },
     });
+
     return transaction.id;
   }
 
@@ -252,6 +257,7 @@ export class TransactionViewScopedRepository extends ScopedRepository<Transactio
         ),
       },
     });
+
     return count > 0;
   }
 

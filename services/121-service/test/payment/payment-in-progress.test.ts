@@ -80,6 +80,7 @@ const getPaymentProgressStatusForMultipleEndpoints = async ({
   const inProgressFromPaymentsStatus = paymentsStatusResponse.body.inProgress;
 
   const is4xxStatus = (status: number) => status >= 400 && status < 500;
+
   return {
     paymentIsInProgress: inProgressFromPaymentsStatus,
     createPaymentBlocked: is4xxStatus(createPaymentResponse.status),
@@ -196,6 +197,7 @@ describe('Payment in progress', () => {
           }),
         );
       }
+
       const paymentResponses = await Promise.all(paymentPromises);
       const createdPayments = paymentResponses.filter(
         (res) => res.status === HttpStatus.CREATED,
@@ -235,6 +237,7 @@ describe('Payment in progress', () => {
           startPayment({ programId: programIdPV, paymentId, accessToken }),
         );
       }
+
       const startPaymentResponses = await Promise.all(startPaymentPromises);
       const startedPayments = startPaymentResponses.filter(
         (res) => res.status === HttpStatus.ACCEPTED,
@@ -319,6 +322,7 @@ describe('Payment in progress', () => {
           }),
         );
       }
+
       const retryPaymentResponses = await Promise.all(retryPaymentPromises);
       const retriedPayments = retryPaymentResponses.filter(
         (res) => res.status === HttpStatus.ACCEPTED,

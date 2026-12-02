@@ -38,6 +38,7 @@ export class CronjobInitiateService {
     // This function periodically checks if some of the IssueCard calls failed and tries to cancel them
     // Calling via API/HTTP instead of directly the Service so scope-functionality works, which needs a HTTP request to work which a cronjob does not have
     const url = `${baseCronUrl}/fsps/intersolve-voucher/cancel`;
+
     return await this.callEndpoint(url, 'post', headers);
   }
 
@@ -51,6 +52,7 @@ export class CronjobInitiateService {
       await this.prepareCronJobRun(cronJobMethodName);
     // Calling via API/HTTP instead of directly the Service so scope-functionality works, which needs a HTTP request to work which a cronjob does not have
     const url = `${baseCronUrl}/fsps/commercial-bank-ethiopia/accounts`;
+
     return await this.callEndpoint(url, 'put', headers);
   }
 
@@ -64,6 +66,7 @@ export class CronjobInitiateService {
       await this.prepareCronJobRun(cronJobMethodName);
     // Calling via API/HTTP instead of directly the Service so scope-functionality works, which needs a HTTP request to work which a cronjob does not have
     const url = `${baseCronUrl}/fsps/cooperative-bank-of-oromia/accounts`;
+
     return await this.callEndpoint(url, 'put', headers);
   }
 
@@ -77,6 +80,7 @@ export class CronjobInitiateService {
       await this.prepareCronJobRun(cronJobMethodName);
     // Calling via API/HTTP instead of directly the Service so scope-functionality works, which needs a HTTP request to work which a cronjob does not have
     const url = `${baseCronUrl}/fsps/intersolve-voucher/unused-vouchers`;
+
     return await this.callEndpoint(url, 'patch', headers);
   }
 
@@ -89,6 +93,7 @@ export class CronjobInitiateService {
     // Calling via API/HTTP instead of directly the Service so scope-functionality works, which needs a HTTP request to work which a cronjob does not have
 
     const url = `${baseCronUrl}/fsps/intersolve-visa`;
+
     return await this.callEndpoint(url, 'patch', headers);
   }
 
@@ -100,6 +105,7 @@ export class CronjobInitiateService {
       await this.prepareCronJobRun(cronJobMethodName);
     // Calling via API/HTTP instead of directly the Service so scope-functionality works, which needs a HTTP request to work which a cronjob does not have
     const url = `${baseUrl}/fsps/intersolve-voucher/send-reminders`;
+
     return await this.callEndpoint(url, 'post', headers);
   }
 
@@ -112,6 +118,7 @@ export class CronjobInitiateService {
       await this.prepareCronJobRun(cronJobMethodName);
     // Calling via API/HTTP instead of directly the Service so scope-functionality works, which needs a HTTP request to work which a cronjob does not have
     const url = `${baseCronUrl}/fsps/nedbank`;
+
     return await this.callEndpoint(url, 'patch', headers);
   }
 
@@ -123,6 +130,7 @@ export class CronjobInitiateService {
       await this.prepareCronJobRun(cronJobMethodName);
     // Calling via API/HTTP instead of directly the Service so scope-functionality works, which needs a HTTP request to work which a cronjob does not have
     const url = `${baseCronUrl}/fsps/mtn`;
+
     return await this.callEndpoint(url, 'patch', headers);
   }
 
@@ -136,6 +144,7 @@ export class CronjobInitiateService {
       await this.prepareCronJobRun(cronJobMethodName);
     // Calling via API/HTTP instead of directly the Service so scope-functionality works, which needs a HTTP request to work which a cronjob does not have
     const url = `${baseCronUrl}/fsps/al-fouad`;
+
     return await this.callEndpoint(url, 'patch', headers);
   }
 
@@ -146,6 +155,7 @@ export class CronjobInitiateService {
     const { baseCronUrl, headers } =
       await this.prepareCronJobRun(cronJobMethodName);
     const url = `${baseCronUrl}/exchange-rates`;
+
     return await this.callEndpoint(url, 'put', headers);
   }
 
@@ -158,6 +168,7 @@ export class CronjobInitiateService {
     // Removes image codes older than one day as they're no longer needed after Twilio has downloaded them
     // Calling via API/HTTP instead of directly the Service so scope-functionality works, which needs a HTTP request to work which a cronjob does not have
     const url = `${baseCronUrl}/fsps/intersolve-voucher/deprecated-image-codes`;
+
     return await this.callEndpoint(url, 'delete', headers);
   }
 
@@ -170,6 +181,7 @@ export class CronjobInitiateService {
       await this.prepareCronJobRun(cronJobMethodName);
     // Calling via API/HTTP instead of directly the Service so scope-functionality works, which needs a HTTP request to work which a cronjob does not have
     const url = `${baseCronUrl}/fsps/onafriq/reconciliation-report`;
+
     return await this.callEndpoint(url, 'post', headers);
   }
 
@@ -182,6 +194,7 @@ export class CronjobInitiateService {
     const { baseCronUrl, headers } =
       await this.prepareCronJobRun(cronJobMethodName);
     const url = `${baseCronUrl}/instance-reporting`;
+
     return await this.callEndpoint(url, 'post', headers);
   }
 
@@ -191,6 +204,7 @@ export class CronjobInitiateService {
     const methodNames = Object.getOwnPropertyNames(prototype)
       .filter((name) => {
         const descriptor = Object.getOwnPropertyDescriptor(prototype, name);
+
         return (
           descriptor &&
           typeof descriptor.value === 'function' &&
@@ -198,6 +212,7 @@ export class CronjobInitiateService {
         );
       })
       .filter((name) => name.startsWith('cron'));
+
     return methodNames;
   }
 
@@ -216,15 +231,18 @@ export class CronjobInitiateService {
         { cause: error },
       );
     }
+
     // Not a network operation so no try/catch.
     const cronPath = 'cronjobs';
     const baseCronUrl = `${getBaseUrl()}/${cronPath}`;
+
     return { baseCronUrl, headers };
   }
 
   // Separate function: easier to test.
   private async getHeaders(): Promise<Headers> {
     const accessToken = await this.axiosCallsService.getAccessToken();
+
     return this.axiosCallsService.accessTokenToHeaders(accessToken);
   }
 
@@ -266,6 +284,7 @@ export class CronjobInitiateService {
     } finally {
       timeoutAbortController.abort();
     }
+
     // We could move this to a separate function, but that makes each cronjob a
     // bit uglier.
     this.currentlyRunningCronjobName = '';

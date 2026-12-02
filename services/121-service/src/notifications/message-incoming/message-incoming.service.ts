@@ -102,6 +102,7 @@ export class MessageIncomingService {
     const findOneOptions = {
       sid,
     };
+
     return await this.twilioMessageRepository.findOneBy(findOneOptions);
   }
 
@@ -171,6 +172,7 @@ export class MessageIncomingService {
             programId: message.registration.programId,
           });
         }
+
         return;
       }
     }
@@ -317,6 +319,7 @@ export class MessageIncomingService {
         phoneNumberLog,
       );
     }
+
     return registrationsWithPhoneNumber;
   }
 
@@ -348,6 +351,7 @@ export class MessageIncomingService {
         filteredRegistrations.push({ ...registration, images });
       }
     }
+
     return filteredRegistrations;
   }
 
@@ -426,6 +430,7 @@ export class MessageIncomingService {
           extendedMessageProcessType: MessageProcessType.whatsappDefaultReply,
           userId: userId ? userId.id : 1,
         });
+
         return;
       } else {
         // If multiple or 0 programs and phonenumber not found: use generic reply in code. Not via queue as that requires a registration.
@@ -434,6 +439,7 @@ export class MessageIncomingService {
         if (env.TWILIO_MODE === TwilioMode.disabled) {
           return;
         }
+
         await this.whatsappService.sendWhatsapp({
           message: this.genericDefaultReplies[this.fallbackLanguage],
           recipientPhoneNr: fromNumber,
@@ -441,6 +447,7 @@ export class MessageIncomingService {
           messageProcessType: MessageProcessType.whatsappDefaultReply,
           userId: userId ? userId.id : 1,
         });
+
         return;
       }
     }
@@ -525,6 +532,7 @@ export class MessageIncomingService {
         });
       }
     }
+
     if (
       registrationsWithPendingMessage &&
       registrationsWithPendingMessage.length > 0
@@ -549,6 +557,7 @@ export class MessageIncomingService {
     if (messageTemplate) {
       return messageTemplate.message ?? undefined;
     }
+
     const fallbackMessageTemplate = messageTemplates.find(
       (template) => template.language === this.fallbackLanguage,
     );

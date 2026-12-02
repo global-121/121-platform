@@ -53,6 +53,7 @@ export class ProgramSettingsFspsPageComponent {
   async addFspConfiguration(fsp: Fsps): Promise<void> {
     if (fsp === Fsps.excel) {
       await this.excelFspConfigurationDialog().show({});
+
       return;
     }
 
@@ -68,6 +69,7 @@ export class ProgramSettingsFspsPageComponent {
       await this.excelFspConfigurationDialog().show({
         fspConfiguration: configuration,
       });
+
       return;
     }
 

@@ -75,6 +75,7 @@ describe('ProgramRegistrationAttributesService', () => {
     entity.isRequired = false;
     entity.showInPeopleAffectedTable = false;
     Object.assign(entity, overrides);
+
     return entity;
   };
 

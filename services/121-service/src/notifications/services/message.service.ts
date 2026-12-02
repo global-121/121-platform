@@ -59,6 +59,7 @@ export class MessageService {
               `No whatsappPhoneNumber provided for ${processtype}`,
             );
           }
+
           await this.storePendingMessageAndSendWhatsappTemplate({
             message: messageText,
             recipientPhoneNr: messageJobDto.whatsappPhoneNumber,
@@ -107,6 +108,7 @@ export class MessageService {
     if (messageJobDto.message) {
       return messageJobDto.message;
     }
+
     if (messageJobDto.messageTemplateKey) {
       return await this.getTemplateMessageTextOrFallback({
         programId: messageJobDto.programId,
@@ -114,6 +116,7 @@ export class MessageService {
         preferredLanguage: messageJobDto.preferredLanguage,
       });
     }
+
     return '';
   }
 
@@ -126,6 +129,7 @@ export class MessageService {
         messageJobDto.preferredLanguage,
       );
     }
+
     return rawMessageText;
   }
 
@@ -199,6 +203,7 @@ export class MessageService {
       .then(
         (response) => {
           messageSid = response;
+
           return;
         },
         (error) => {
@@ -246,6 +251,7 @@ export class MessageService {
       .then(
         (response) => {
           messageSid = response;
+
           return;
         },
         (error) => {
@@ -354,6 +360,7 @@ export class MessageService {
         `No contentSid found for message template key: ${messageTemplateKey}, programId: ${programId}, language: ${preferredLanguage}`,
       );
     }
+
     return messageTemplate.contentSid;
   }
 
@@ -426,6 +433,7 @@ export class MessageService {
         );
       }
     }
+
     return messageText;
   }
 }

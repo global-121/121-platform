@@ -54,6 +54,7 @@ export const getUserFromLocalStorage = (): LocalStorageUser | null => {
     user = JSON.parse(rawUser) as LocalStorageUser;
   } catch {
     console.warn('AuthService: Invalid token');
+
     return null;
   }
 

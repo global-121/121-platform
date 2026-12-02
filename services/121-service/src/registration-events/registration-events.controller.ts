@@ -86,8 +86,10 @@ export class RegistrationEventsController {
     if (format === ExportFileFormat.xlsx) {
       // TODO: REFACTOR: nothing actually happens with this filename, it is overwritten in the front-end
       const filename = `registration-data-change-events`;
+
       return sendXlsxReponse(result.data, filename, res);
     }
+
     res.send(result);
   }
 

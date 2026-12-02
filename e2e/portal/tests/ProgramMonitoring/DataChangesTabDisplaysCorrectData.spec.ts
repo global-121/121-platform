@@ -104,6 +104,7 @@ test("All elements of Monitoring's `Data Changes` sub-page display correct data 
         expectedNewValue =
           languageCodeToDisplayName[dataUpdate[fieldKey]] ?? expectedNewValue;
       }
+
       // Validate old value (from registrationOCW4)
       await tableComponent.validateDataChangeValue({
         columnType: 'old',

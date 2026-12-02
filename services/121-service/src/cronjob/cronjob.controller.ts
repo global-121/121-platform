@@ -250,6 +250,7 @@ export class CronjobController {
         responseStatus: response.responseStatus,
       });
     }
+
     return responses;
   }
 }

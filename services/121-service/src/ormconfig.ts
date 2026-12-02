@@ -10,6 +10,7 @@ const createSSLConfig = (): boolean | TlsOptions => {
     // In local development, no SSL-connection is needed
     return false;
   }
+
   // To make a secure connection to an "Azure Database for PostgreSQL flexible server" in local development:
   // - See: https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/concepts-networking-ssl-tls#configure-ssl-on-the-client
   // - Download the 2 certificates mentioned (or extract them from an App Service instance) into the local `./cert`-folder,

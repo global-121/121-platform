@@ -13,6 +13,7 @@ export class KoboEntityMapper {
       programId: entity.programId,
       name: entity.name,
     };
+
     return dto;
   }
 

@@ -120,6 +120,7 @@ export class LinkCardDialogComponent {
       default: {
         // exhaustiveness checking
         state satisfies never;
+
         return;
       }
     }
@@ -169,12 +170,15 @@ export class LinkCardDialogComponent {
         this.linkCardDialogState.set(
           LinkCardDialogStates.errorAlreadyLinkedToOtherRegistration,
         );
+
         return;
       }
+
       if (
         isErrorWithStatusCode({ error, statusCode: HttpStatusCode.NotFound })
       ) {
         this.linkCardDialogState.set(LinkCardDialogStates.errorNotFound);
+
         return;
       }
 
@@ -188,6 +192,7 @@ export class LinkCardDialogComponent {
   validateAndLinkCard() {
     if (!this.tokenCodeFullyFilled()) {
       this.showTokenCodeInvalidWarning.set(true);
+
       return;
     }
 
@@ -211,6 +216,7 @@ export class LinkCardDialogComponent {
       this.linkCardDialogState.set(
         LinkCardDialogStates.errorAlreadyLinkedToCurrentRegistration,
       );
+
       return;
     }
 

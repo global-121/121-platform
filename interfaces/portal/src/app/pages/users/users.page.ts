@@ -100,8 +100,10 @@ export class UsersPageComponent {
         const user = this.selectedUser();
         if (!user) {
           this.toastService.showGenericError();
+
           return;
         }
+
         this.openForm('edit');
       },
     },
@@ -119,8 +121,10 @@ export class UsersPageComponent {
         const user = this.selectedUser();
         if (!user) {
           this.toastService.showGenericError();
+
           return;
         }
+
         void navigator.clipboard.writeText(user.username ?? '');
         this.toastService.showToast({
           detail: $localize`Email copied to clipboard`,
@@ -132,6 +136,7 @@ export class UsersPageComponent {
   openForm(formMode: 'add' | 'edit') {
     if (formMode === 'edit') {
       this.userDialog().editUser();
+
       return;
     }
 

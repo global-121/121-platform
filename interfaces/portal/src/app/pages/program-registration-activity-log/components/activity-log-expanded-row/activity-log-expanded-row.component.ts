@@ -59,7 +59,9 @@ export class ActivityLogExpandedRowComponent implements TableCellComponent<
     if (activity.type !== ActivityTypeEnum.Transaction) {
       return false;
     }
+
     const fspName = activity.attributes.fspName;
+
     // Only call includes if fspName is a string and a valid Fsps value
     return (
       typeof fspName === 'string' && fspName === Fsps.intersolveVoucherPaper
@@ -71,7 +73,9 @@ export class ActivityLogExpandedRowComponent implements TableCellComponent<
     if (activity.type !== ActivityTypeEnum.Transaction) {
       return false;
     }
+
     const fspName = activity.attributes.fspName;
+
     // Only call includes if fspName is a string and a valid Fsps value
     return (
       typeof fspName === 'string' && fspName === Fsps.intersolveVoucherWhatsapp
@@ -118,6 +122,7 @@ export class ActivityLogExpandedRowComponent implements TableCellComponent<
 
   readonly paymentId = computed(() => {
     const activity = this.value();
+
     return activity.type === ActivityTypeEnum.Transaction
       ? activity.attributes.paymentId
       : undefined;

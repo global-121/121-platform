@@ -108,6 +108,7 @@ export class UserController {
       loginResponse.cookieSettings.tokenValue,
       this.buildLoginCookieOptions({ loginResponse }),
     );
+
     return res.send(this.buildLoginResponseBody({ loginResponse }));
   }
 
@@ -160,6 +161,7 @@ export class UserController {
       loginResponse.cookieSettings.tokenValue,
       this.buildLoginCookieOptions({ loginResponse }),
     );
+
     return res.send(this.buildLoginResponseBody({ loginResponse }));
   }
 
@@ -209,6 +211,7 @@ export class UserController {
       httpOnly,
       expires: new Date(Date.now() - 1),
     });
+
     return res.send();
   }
 

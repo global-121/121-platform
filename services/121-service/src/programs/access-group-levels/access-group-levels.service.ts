@@ -165,6 +165,7 @@ export class AccessGroupLevelsService {
           HttpStatus.BAD_REQUEST,
         );
       }
+
       if (attachmentLevelIds.has(id)) {
         throw new HttpException(
           `Access group level '${programRegistrationAttribute.name}' cannot be moved or removed because it is used by files in program ${programId}.`,
@@ -399,6 +400,7 @@ export class AccessGroupLevelsService {
     const newOptionValues = new Set(
       update.options.map((option) => option.option),
     );
+
     return [...existingOptionValues].filter(
       (optionValue) => !newOptionValues.has(optionValue),
     );

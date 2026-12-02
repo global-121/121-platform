@@ -75,6 +75,7 @@ export class PaymentEventsService {
         value: note,
       });
     }
+
     await this.createEvent({
       type: PaymentEvent.approved,
       paymentId,

@@ -206,6 +206,7 @@ class PaymentPage extends BasePage {
         .poll(async () => {
           const chipText =
             await this.succesfullyTransferredAmountChip.textContent();
+
           return chipText?.replace(/,/g, '');
         })
         .toContain(expectedAmount.toString());
@@ -402,6 +403,7 @@ class PaymentPage extends BasePage {
 
     if (approved) {
       const icon = row.locator(`.pi-check`);
+
       return await icon.isVisible();
     }
   }
@@ -436,6 +438,7 @@ class PaymentPage extends BasePage {
         actualValues.set(overviewColumn.trim(), doneByColumn.trim());
       }
     }
+
     // Compare the maps
     expect(actualValues.size).toBe(expectedValues.size);
     for (const [key, value] of expectedValues.entries()) {

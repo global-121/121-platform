@@ -32,6 +32,7 @@ export class FileImportService {
         HttpStatus.BAD_REQUEST,
       );
     }
+
     if (Object.keys(importRecords[0]).length === 1) {
       importRecords = await this.csvBufferToArray(csvFile.buffer, ';');
     }
@@ -42,6 +43,7 @@ export class FileImportService {
       ];
       throw new HttpException(errors, HttpStatus.BAD_REQUEST);
     }
+
     return importRecords;
   }
 
@@ -62,11 +64,13 @@ export class FileImportService {
       if (errorName !== 'TypeError') {
         throw error;
       }
+
       const errors = [
         'File is not UTF-8 encoded. Special characters (é, ë, ô) may be corrupted. Save as CSV UTF-8 in Excel (File → Save As → CSV UTF-8 (Comma delimited)) and re-upload.',
       ];
       throw new HttpException(errors, HttpStatus.BAD_REQUEST);
     }
+
     // Accented characters can be encoded as a single precomposed code point or as a
     // base letter plus a combining accent; both look identical but compare unequal.
     // NFC normalizes to the precomposed form so e.g. matching on Full Name for FSP
@@ -82,6 +86,7 @@ export class FileImportService {
     stream.push(this.decodeCsvBuffer(buffer));
     stream.push(null);
     const parsedData: CsvContents = [];
+
     return await new Promise((resolve, reject): void => {
       stream
         .on('error', (error): void => reject(error))
@@ -93,6 +98,7 @@ export class FileImportService {
             // Use a regex to remove non-printable characters and trim whitespace
             const cleanKey = key.replace(/[^\x20-\x7E]+/g, '').trim();
             acc[cleanKey] = rowData[key];
+
             return acc;
           }, {});
           parsedData.push(cleanedRowData);
@@ -107,6 +113,7 @@ export class FileImportService {
     if (Object.keys(row).every((key) => !row[key])) {
       return true;
     }
+
     return false;
   }
 }

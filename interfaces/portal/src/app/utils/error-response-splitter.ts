@@ -71,6 +71,7 @@ export const errorResponseSplitter = (
         id: index,
       }),
     );
+
     return errorResponse;
   }
 

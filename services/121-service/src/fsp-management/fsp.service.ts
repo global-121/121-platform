@@ -17,6 +17,7 @@ export class FspsService {
         HttpStatus.NOT_FOUND,
       );
     }
+
     return FSP_SETTINGS[name];
   }
 

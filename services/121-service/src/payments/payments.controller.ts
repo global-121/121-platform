@@ -220,6 +220,7 @@ export class PaymentsController {
       // I did not find another way to send a different status code than with a HttpException
       throw new HttpException(result, HttpStatus.OK);
     }
+
     return result;
   }
 

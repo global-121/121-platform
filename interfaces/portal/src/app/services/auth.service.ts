@@ -80,6 +80,7 @@ export class AuthService {
   initializeSubscriptions() {
     const strategySubscriptions = this.authStrategy.initializeSubscriptions();
     this.startTokenExpirationMonitor();
+
     return [
       ...strategySubscriptions,
       ...(this.tokenExpirationMonitor ? [this.tokenExpirationMonitor] : []),
@@ -180,6 +181,7 @@ export class AuthService {
     if (this.hasDeprecatedPermissions(user)) {
       // Because the user is still "validly logged in", we have to actively use logout, to force a refresh of the permissions from login.
       void this.logout(user);
+
       return null;
     }
 
@@ -190,11 +192,13 @@ export class AuthService {
     if (returnUrl) {
       setReturnUrlInLocalStorage(returnUrl);
     }
+
     const user = await this.authStrategy.login(credentials);
     if (user) {
       setUserInLocalStorage(user);
       this.markSessionActive();
     }
+
     return this.router.navigate(['/', AppRoutes.authCallback]);
   }
 
@@ -204,6 +208,7 @@ export class AuthService {
     } catch {
       // ignore logout errors
     }
+
     localStorage.removeItem(LOCAL_STORAGE_AUTH_USER_KEY);
   }
 
@@ -243,6 +248,7 @@ export class AuthService {
     user?: LocalStorageUser | null;
   }): boolean {
     user = user ?? this.user;
+
     return (
       !!user?.permissions &&
       Object.keys(user.permissions).includes(String(programId))
@@ -259,6 +265,7 @@ export class AuthService {
     user?: LocalStorageUser | null;
   }): boolean {
     user = user ?? this.user;
+
     return (
       !!user?.permissions &&
       this.isAssignedToProgram({ programId, user }) &&
@@ -277,6 +284,7 @@ export class AuthService {
     if (!user) {
       return false;
     }
+
     return requiredPermissions.every((permissionName) =>
       this.hasPermission({
         programId,
@@ -297,6 +305,7 @@ export class AuthService {
     if (!user) {
       return false;
     }
+
     return optionalPermissions.some((permissionName) =>
       this.hasPermission({
         programId,
@@ -320,6 +329,7 @@ export class AuthService {
         }
       }
     }
+
     return false;
   }
 

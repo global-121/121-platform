@@ -90,6 +90,7 @@ export class UserAssignmentsController {
     @Req() req: ScopedUserRequest,
   ): Promise<AssignmentResponseDTO> {
     throwIfSelfUpdate(req, userIdToUpdate);
+
     return await this.userService.assignAidworkerToProgram(
       programId,
       userIdToUpdate,
@@ -121,6 +122,7 @@ export class UserAssignmentsController {
     @Req() req: ScopedUserRequest,
   ): Promise<AssignmentResponseDTO> {
     throwIfSelfUpdate(req, userIdToUpdate);
+
     return await this.userService.updateAidworkerProgramAssignment(
       programId,
       userIdToUpdate,

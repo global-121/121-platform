@@ -47,6 +47,7 @@ describe('Form Validation Utils', () => {
             if (typeof value !== 'string' || value.length === 0) {
               return null;
             }
+
             return value.trim().length > 0 ? null : { whitespaceOnly: true };
           },
         ],

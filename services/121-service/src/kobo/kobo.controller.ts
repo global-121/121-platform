@@ -205,6 +205,7 @@ export class KoboController {
     programId: number,
   ): Promise<KoboIntegrationResultDto> {
     const result = await this.koboService.refreshKoboForm({ programId });
+
     return {
       message: result.updated
         ? 'Kobo form refreshed successfully'
@@ -248,6 +249,7 @@ export class KoboController {
     @Req() req: ScopedUserRequest,
   ): Promise<ImportExistingSubmissionsResultDto> {
     const userId = RequestHelper.getUserId(req);
+
     return this.koboSubmissionService.importExistingSubmissions({
       programId,
       userId,

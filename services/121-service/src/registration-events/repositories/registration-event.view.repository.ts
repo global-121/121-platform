@@ -47,6 +47,7 @@ export class RegistrationEventViewScopedRepository extends ScopedRepository<Regi
     if (select) {
       queryBuilder.select(select.map((field) => `event.${field}`));
     }
+
     return queryBuilder;
   }
 
@@ -71,6 +72,7 @@ export class RegistrationEventViewScopedRepository extends ScopedRepository<Regi
     if (registrationId) {
       whereStatement.registration.id = registrationId;
     }
+
     if (queryParams) {
       if (queryParams['referenceId']) {
         whereStatement.registration.referenceId = queryParams['referenceId'];
@@ -83,6 +85,7 @@ export class RegistrationEventViewScopedRepository extends ScopedRepository<Regi
         queryParams['toDate'] ? new Date(queryParams['toDate']) : new Date(),
       );
     }
+
     return whereStatement;
   }
 }

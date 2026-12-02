@@ -56,6 +56,7 @@ describe('Reconciliate excel FSP data', () => {
       accessToken,
     });
     const transactions = transactionsResponse.body.data;
+
     return transactions.map((transaction) => transaction.status);
   };
 

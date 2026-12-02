@@ -34,8 +34,10 @@ export class RegistrationUtilsService {
           fullnameConcat.push(singleName);
         }
       }
+
       fullName = fullnameConcat.join(' ');
     }
+
     return fullName;
   }
 }

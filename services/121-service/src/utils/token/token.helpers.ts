@@ -43,6 +43,7 @@ export function isTokenValid(
   }
 
   const timeLeftBeforeExpire = tokenSet.expiresAt - Date.now();
+
   // We set a buffer of 5 minutes to make sure that when doing the subsequent POST call, the token is still valid.
   return timeLeftBeforeExpire > 5 * 60 * 1000;
 }

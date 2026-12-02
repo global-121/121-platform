@@ -159,6 +159,7 @@ export class PageLayoutProgramSettingsComponent {
     const parentFromItem = routerLink
       .slice(1)
       .find((x) => !slicedBaseUrl.has(String(x)));
+
     return parentFromUrl === parentFromItem;
   }
 }

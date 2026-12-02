@@ -96,6 +96,7 @@ export class ExcelService {
         `Number of transactions (${transactions.length}) and registrations (${registrations.length}) do not match`,
       );
     }
+
     // This method joins the registrations and transactions arrays based on the referenceId.
     // We sort both arrays by referenceId. This allows us to use a two-pointer
     // technique to join the arrays, which is more efficient than using a nested loop or the find method.
@@ -155,6 +156,7 @@ export class ExcelService {
         HttpStatus.BAD_REQUEST,
       );
     }
+
     return excelConfiguration.uniqueIdentifierField;
   }
 }

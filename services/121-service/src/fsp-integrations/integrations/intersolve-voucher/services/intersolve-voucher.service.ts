@@ -95,6 +95,7 @@ export class IntersolveVoucherService {
       paResult.status = TransactionStatusEnum.error;
       paResult.message =
         'Creating intersolve voucher failed. Error retrieving Intersolve credentials';
+
       return paResult;
     }
 
@@ -117,6 +118,7 @@ export class IntersolveVoucherService {
         console.log(
           `Cannot submit payment ${paymentId} for PA ${referenceId} as there is already a claimed voucher for this PA and this payment.`,
         );
+
         return;
       } else {
         // .. if existing voucher found, then continue with that one, and don't create new one
@@ -156,6 +158,7 @@ export class IntersolveVoucherService {
           voucherInfo.transactionId,
           voucherInfo.refPos,
         );
+
         return paResult;
       }
     }
@@ -163,6 +166,7 @@ export class IntersolveVoucherService {
     // If no WhatsApp: return early
     if (!useWhatsapp) {
       paResult.status = TransactionStatusEnum.success;
+
       return paResult;
     }
 
@@ -210,10 +214,12 @@ export class IntersolveVoucherService {
     if (!rawVoucher) {
       return;
     }
+
     const voucher: IntersolveVoucherEntity =
       this.intersolveVoucherScopedRepository.create(
         rawVoucher as IntersolveVoucherEntity,
       );
+
     return await this.intersolveVoucherScopedRepository.save(voucher);
   }
 
@@ -229,6 +235,7 @@ export class IntersolveVoucherService {
     password: string;
   }): Promise<IntersolveIssueCardResponse> {
     const transferValueInCents = amount * 100;
+
     return await this.intersolveVoucherApiService.issueCard(
       transferValueInCents,
       intersolveRefPos,
@@ -353,6 +360,7 @@ export class IntersolveVoucherService {
       userId,
     });
     result.status = TransactionStatusEnum.waiting;
+
     return result;
   }
 
@@ -410,6 +418,7 @@ export class IntersolveVoucherService {
     voucherData.paymentId = paymentId;
     voucherData.transferValue = amount;
     voucherData.userId = userId;
+
     return this.intersolveVoucherScopedRepository.save(voucherData);
   }
 
@@ -494,6 +503,7 @@ export class IntersolveVoucherService {
       code: voucher.barcode,
       pin: voucher.pin,
     });
+
     return image;
   }
 
@@ -525,6 +535,7 @@ export class IntersolveVoucherService {
         HttpStatus.NOT_FOUND,
       );
     }
+
     return imageCodeExportVouchersEntity.voucher;
   }
 
@@ -590,6 +601,7 @@ export class IntersolveVoucherService {
       await this.programFspConfigurationRepository.getUsernamePasswordPropertiesByVoucherId(
         voucher.id,
       );
+
     return await this.getAndUpdateBalance(voucher, programId, credentials);
   }
 
@@ -618,7 +630,9 @@ export class IntersolveVoucherService {
       intersolveVoucher.balanceUsed = true;
       intersolveVoucher.send = true;
     }
+
     await this.intersolveVoucherScopedRepository.save(intersolveVoucher);
+
     return realBalance;
   }
 
@@ -663,6 +677,7 @@ export class IntersolveVoucherService {
         unusedVouchersDtos.push(unusedVoucher);
       }
     }
+
     return unusedVouchersDtos;
   }
 
@@ -711,6 +726,7 @@ export class IntersolveVoucherService {
         await this.createVoucherWithBalanceDto(voucher);
       vouchersWithBalance.push(voucherWithBalance);
     }
+
     return vouchersWithBalance;
   }
 
@@ -741,6 +757,7 @@ export class IntersolveVoucherService {
     voucherWithBalance.updatedRemainingBalanceUTC =
       voucher.updatedLastRequestedBalance ?? undefined;
     voucherWithBalance.voucherSend = voucher.send ?? undefined;
+
     return voucherWithBalance;
   }
 
@@ -767,7 +784,9 @@ export class IntersolveVoucherService {
     } else {
       dateFilter = new Date();
     }
+
     dateFilter.setDate(dateFilter.getDate() - 1);
+
     return await this.imageCodeService.removeImageCodesCreatedBefore({
       date: dateFilter,
     });

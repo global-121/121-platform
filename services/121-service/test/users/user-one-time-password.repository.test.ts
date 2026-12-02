@@ -79,6 +79,7 @@ describe('UserOneTimePasswordRepository', () => {
     if (!userOneTimePassword) {
       throw new Error('Expected the user to have a stored one-time password');
     }
+
     return userOneTimePassword;
   };
 

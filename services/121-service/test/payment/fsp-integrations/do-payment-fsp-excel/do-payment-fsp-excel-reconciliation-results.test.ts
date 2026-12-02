@@ -114,6 +114,7 @@ describe('Do payment with Excel FSP', () => {
           expect(importResultRecord.importStatus).toBe(ImportStatus.notFound);
         }
       }
+
       // Check for updated transaction if the status matches the imported status
       const transactions = transactionsResponse.body.data;
       const transactionSuccess = transactions.find(

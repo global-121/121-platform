@@ -107,6 +107,7 @@ export class ProgramPaymentTransactionListPageComponent {
 
   private readonly transactionsPaginateQuery = computed<PaginateQuery>(() => {
     const paginateQuery = this.paginateQuery() ?? {};
+
     return {
       ...paginateQuery,
       ...(paginateQuery.filter ?? {}),
@@ -136,6 +137,7 @@ export class ProgramPaymentTransactionListPageComponent {
     if (!this.program.isSuccess()) {
       return [];
     }
+
     const programPaymentColumns: QueryTableColumn<Transaction>[] = [
       {
         field: 'registrationProgramId',
@@ -143,6 +145,7 @@ export class ProgramPaymentTransactionListPageComponent {
         type: QueryTableColumnType.NUMERIC,
         getCellText: (transaction) => {
           const registrationId = transaction.registrationProgramId ?? '';
+
           return $localize`Reg. #${registrationId}`;
         },
         getCellRouterLink: (transaction) =>

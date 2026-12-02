@@ -65,6 +65,7 @@ test('Add Kobo integration successfully', async ({
         shouldBeAvailable: true,
       });
     }
+
     // Set Registrations table to display Kobo integration details
     await registrationsPage.configureTableColumns({
       columns: ['Name', ...koboIntegrationFormColumns],

@@ -62,6 +62,7 @@ export class ActivitiesMapper {
             this.mapFinancialServiceProviderChangesToActivity(fspChanges);
           break;
       }
+
       count[type] = activities.length;
       activityLogItems.push(...activities);
     });
@@ -98,6 +99,7 @@ export class ActivitiesMapper {
           break;
       }
     });
+
     return {
       dataChanges,
       statusUpdates,

@@ -51,6 +51,7 @@ describe('Load Visa debit cards and details', () => {
       registrations.push(copyRegistration);
       phoneCounter++;
     }
+
     const referenceIds = registrations.map(
       (registration) => registration.referenceId,
     );
@@ -110,6 +111,7 @@ describe('Load Visa debit cards and details', () => {
           // eslint-disable-next-line jest/no-conditional-expect -- Only the first card has no actions (TODO: Could be rewritten unconditionally probably)
           expect(card.actions.length).toBeGreaterThan(0);
         }
+
         expect(card.tokenCode).toBeDefined();
         expect(Object.values(VisaCard121Status)).toContain(card.status);
         expect(card.status).not.toBe(VisaCard121Status.Unknown);

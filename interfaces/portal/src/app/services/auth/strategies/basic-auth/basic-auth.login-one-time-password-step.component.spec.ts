@@ -63,6 +63,7 @@ describe('Logging in with a one-time code', () => {
     fixture.componentRef.setInput('oneTimePasswordRequestedAt', now);
     // Runs the effects through which the mutations report their state
     fixture.detectChanges();
+
     return fixture.componentInstance;
   };
 

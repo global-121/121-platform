@@ -53,6 +53,7 @@ export class MigrateDataChangesToEvent1708330965061 implements MigrationInterfac
           event.attributes.push(attributeEntity);
         }
       });
+
       return event;
     });
     await eventRepo.save(mappedEvents, { chunk: 300 });

@@ -64,6 +64,7 @@ export class ColoredChipComponent {
         return `${classString} bg-grey-50 text-grey-900`;
       default:
         variant satisfies never;
+
         return;
     }
   });

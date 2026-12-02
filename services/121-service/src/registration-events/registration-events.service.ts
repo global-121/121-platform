@@ -77,6 +77,7 @@ export class RegistrationEventsService {
       limit: paginationLimitForMethodsNotUsingPagination,
       sortBy,
     };
+
     return this.getPaginatedRegistrationEvents({
       paginateQuery,
       queryBuilder,
@@ -115,6 +116,7 @@ export class RegistrationEventsService {
       path: '',
       limit: paginationLimitForMethodsNotUsingPagination,
     };
+
     return this.getPaginatedRegistrationEvents({
       paginateQuery,
       queryBuilder,
@@ -257,6 +259,7 @@ export class RegistrationEventsService {
     const attribute = new RegistrationEventAttributeEntity();
     attribute.key = RegistrationEventAttributeKeyEnum.reason;
     attribute.value = reason;
+
     return attribute;
   }
 
@@ -346,6 +349,7 @@ export class RegistrationEventsService {
       );
       allEventsForChange.push(...eventsPerRegistration);
     }
+
     return allEventsForChange;
   }
 
@@ -408,6 +412,7 @@ export class RegistrationEventsService {
     };
     attributesData[RegistrationEventAttributeKeyEnum.fieldName] = fieldName;
     event.attributes = this.getAttributesForChange(attributesData);
+
     return event;
   }
 
@@ -436,6 +441,7 @@ export class RegistrationEventsService {
     const eventAttribute = new RegistrationEventAttributeEntity();
     eventAttribute.key = key;
     eventAttribute.value = value;
+
     return eventAttribute;
   }
 
@@ -476,10 +482,12 @@ export class RegistrationEventsService {
     if (key === fspKey) {
       return RegistrationEventEnum.fspChange;
     }
+
     const statusKey: keyof RegistrationViewEntity = 'status';
     if (key === statusKey) {
       return RegistrationEventEnum.registrationStatusChange;
     }
+
     return RegistrationEventEnum.registrationDataChange;
   }
 
@@ -516,6 +524,7 @@ export class RegistrationEventsService {
       reason,
     });
     event.userId = this.request.user?.id ?? null;
+
     return event;
   }
 

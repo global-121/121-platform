@@ -86,6 +86,7 @@ test.describe('Edit all the fields in registration Personal Information', () => 
         textInputValue: data.textInputValue,
       });
     }
+
     await registrationPersonalInformationPage.saveChanges();
     // Validate all text fields
     // If count is included and is greater than 1, it means that the field is repeated
@@ -106,6 +107,7 @@ test.describe('Edit all the fields in registration Personal Information', () => 
         });
       }
     }
+
     await registrationPersonalInformationPage.validateRegistrationTitle(
       textInputs.name.textInputValue,
     );
@@ -146,6 +148,7 @@ test.describe('Edit all the fields in registration Personal Information', () => 
         numberInputValue: data.numberInputValue,
       });
     }
+
     await registrationPersonalInformationPage.saveChanges();
     // Validate all number fields
     for (const [_numberInputIdName, data] of Object.entries(numberInputs)) {

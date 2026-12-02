@@ -158,7 +158,9 @@ export class AirtelApiService {
     if (!this.tokenSet) {
       throw new Error('No access token available for Airtel API requests');
     }
+
     headers.append('Authorization', `Bearer ${this.tokenSet.accessToken}`);
+
     return headers;
   }
 
@@ -262,6 +264,7 @@ export class AirtelApiService {
         this.airtelApiHelperService.getDisbursementResultForResponseCode(
           potentialResponseCode,
         );
+
       return {
         result,
         message: `${response.data.status.message} (${potentialResponseCode})`,
@@ -274,6 +277,7 @@ export class AirtelApiService {
       this.airtelApiHelperService.getDisbursementResultForResponseCode(
         potentialResponseCode,
       );
+
     return {
       result,
       message: JSON.stringify(response.data),

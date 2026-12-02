@@ -111,6 +111,7 @@ export class InstanceReportingService {
         'ENV_NAME must be set to push instance reporting data. Each instance needs a unique name to avoid overwriting data.',
       );
     }
+
     return env.ENV_NAME;
   }
 }

@@ -11,6 +11,7 @@ export const isKoboIntegrated = (
   if (!integration.isSuccess()) {
     return false;
   }
+
   const data = integration.data();
 
   return data.versionId && data.versionId !== '' ? true : false;

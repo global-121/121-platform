@@ -271,6 +271,7 @@ export class ProgramRegistrationAttributeRefactor1729605362361 implements Migrat
       "programId" = ${programId}
     AND
       "name" = 'displayName'`);
+
     return oldFspConfig[0]?.value;
 
     // get the display name from the old fsp config

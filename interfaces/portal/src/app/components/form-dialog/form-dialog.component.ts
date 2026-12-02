@@ -111,6 +111,7 @@ export class FormDialogComponent<TMutationData = unknown> {
 
       this.trackingEvent = undefined;
     }
+
     const formGroup = this.formGroup();
     if (formGroup) {
       formGroup.markAllAsTouched();
@@ -118,6 +119,7 @@ export class FormDialogComponent<TMutationData = unknown> {
         return;
       }
     }
+
     this.mutation().mutate(this.mutationData(), {
       onSuccess: () => {
         this.confirmDialog().onAccept();

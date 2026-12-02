@@ -125,7 +125,9 @@ export class ProgramMonitoringFilesPageComponent {
     if (!filename) {
       return undefined;
     }
+
     const lastDotIndex = filename.lastIndexOf('.');
+
     // If there's no dot in the filename, return the whole filename, otherwise return the filename without the extension
     return lastDotIndex >= 0 ? filename.substring(0, lastDotIndex) : filename;
   });
@@ -172,6 +174,7 @@ export class ProgramMonitoringFilesPageComponent {
       if (control.errors?.required) {
         return $localize`Please enter file name.`;
       }
+
       return undefined;
     },
   });
@@ -265,6 +268,7 @@ export class ProgramMonitoringFilesPageComponent {
           // Should never happen, but keeps TS happy
           return;
         }
+
         this.editFileDialog().show({
           resetMutation: true,
         });

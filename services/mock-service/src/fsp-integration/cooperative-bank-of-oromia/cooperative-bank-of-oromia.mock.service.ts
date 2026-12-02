@@ -36,6 +36,7 @@ export class CooperativeBankOfOromiaMockService {
         },
       };
     }
+
     if (
       body.creditAccount ===
       CooperativeBankOfOromiaTransferMockFailureEnum.duplicateError
@@ -114,12 +115,14 @@ export class CooperativeBankOfOromiaMockService {
         },
       };
     }
+
     if (
       bankAccountNumber ===
       CooperativeBankOfOromiaAccountValidationMockFailureEnum.unexpectedError
     ) {
       throw new Error('Unexpected server error occurred');
     }
+
     return {
       success: true,
       data: {

@@ -13,6 +13,7 @@ export const IsOptionalIf: IsOptionalIf =
       const isDefined = !(isNull || isUndefined);
 
       const isRequired = isOptional && !isDefined ? false : true;
+
       return isRequired;
     }, validationOptions)(target, propertyKey);
   };

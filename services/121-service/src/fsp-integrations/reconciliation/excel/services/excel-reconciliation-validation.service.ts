@@ -38,10 +38,12 @@ export class ExcelReconciliationValidationService {
           HttpStatus.BAD_REQUEST,
         );
       }
+
       matchColumnsFromProgramFsps.push(
         excelConfiguration.uniqueIdentifierField,
       );
     }
+
     const uniqueMatchColumns = new Set(matchColumnsFromProgramFsps);
 
     // validate that only one match column is used in the import file
@@ -54,6 +56,7 @@ export class ExcelReconciliationValidationService {
       ].join(', ')}.`;
       throw new HttpException({ errors }, HttpStatus.BAD_REQUEST);
     }
+
     // Throw if no match column is found in the import file
     if (matchColumnsInImportFile.length === 0) {
       const errors = `No match column found in the import file. Please use one of the following match columns: ${[
@@ -92,6 +95,7 @@ export class ExcelReconciliationValidationService {
         HttpStatus.NOT_FOUND,
       );
     }
+
     return fspConfigsExcel;
   }
 
@@ -128,12 +132,14 @@ export class ExcelReconciliationValidationService {
         HttpStatus.BAD_REQUEST,
       );
     }
+
     if (uniqueFspConfigIds.length === 0) {
       throw new HttpException(
         `No matches found in relation to imported reconciliation`,
         HttpStatus.BAD_REQUEST,
       );
     }
+
     return uniqueFspConfigIds[0]; // There is exactly one, so take the first
   }
 

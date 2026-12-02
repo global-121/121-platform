@@ -29,6 +29,7 @@ export class ImageDialogTriggerComponent {
 
   readonly isOpen = computed(() => {
     const imageUrl = this.imageUrl();
+
     return !!imageUrl && this.imageViewerService.isOpen({ imageUrl });
   });
 

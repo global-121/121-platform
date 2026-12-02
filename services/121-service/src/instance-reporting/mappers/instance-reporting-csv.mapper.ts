@@ -61,6 +61,7 @@ export class InstanceReportingCsvMapper {
     item: T;
   }): string {
     const values = headers.map((header) => this.escapeCsvValue(item[header]));
+
     return this.toCsvRow({ values });
   }
 
@@ -79,6 +80,7 @@ export class InstanceReportingCsvMapper {
     if (value == null) {
       return '';
     }
+
     const str = String(value);
     if (
       str.includes(',') ||
@@ -88,6 +90,7 @@ export class InstanceReportingCsvMapper {
     ) {
       return `"${str.replace(/"/g, '""')}"`;
     }
+
     return str;
   }
 }

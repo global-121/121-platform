@@ -44,6 +44,7 @@ export class CustomHttpService {
         .pipe(
           map((response) => {
             this.logMessageRequest({ headers, url, payload: null }, response);
+
             return response;
           }),
           catchError((err) => {
@@ -52,6 +53,7 @@ export class CustomHttpService {
               { headers, url, payload: null },
               errorResponse,
             );
+
             return of(errorResponse);
           }),
         ),
@@ -75,6 +77,7 @@ export class CustomHttpService {
                 data: '[stream]',
               },
             );
+
             return response;
           }),
           catchError((err) => {
@@ -83,6 +86,7 @@ export class CustomHttpService {
               { headers, url, payload: null },
               errorResponse,
             );
+
             return of(errorResponse);
           }),
         ),
@@ -106,11 +110,13 @@ export class CustomHttpService {
         .pipe(
           map((response) => {
             this.logMessageRequest({ headers, url, payload }, response);
+
             return response;
           }),
           catchError((err) => {
             const errorResponse = err.response || this.setNoResponseError(err);
             this.logErrorRequest({ headers, url, payload }, errorResponse);
+
             return of(errorResponse);
           }),
         ),
@@ -126,6 +132,7 @@ export class CustomHttpService {
       if (value instanceof SensitivePiiValue) {
         return value.value;
       }
+
       return undefined;
     });
   }
@@ -145,11 +152,13 @@ export class CustomHttpService {
         .pipe(
           map((response) => {
             this.logMessageRequest({ headers, url, payload }, response);
+
             return response;
           }),
           catchError((err) => {
             const errorResponse = err.response || this.setNoResponseError(err);
             this.logErrorRequest({ headers, url, payload }, errorResponse);
+
             return of(errorResponse);
           }),
         ),
@@ -171,11 +180,13 @@ export class CustomHttpService {
         .pipe(
           map((response) => {
             this.logMessageRequest({ headers, url, payload }, response);
+
             return response;
           }),
           catchError((err) => {
             const errorResponse = err.response || this.setNoResponseError(err);
             this.logErrorRequest({ headers, url, payload }, errorResponse);
+
             return of(errorResponse);
           }),
         ),
@@ -191,6 +202,7 @@ export class CustomHttpService {
         .pipe(
           map((response) => {
             this.logMessageRequest({ headers, url, payload: null }, response);
+
             return response;
           }),
           catchError((err) => {
@@ -199,6 +211,7 @@ export class CustomHttpService {
               { headers, url, payload: null },
               errorResponse,
             );
+
             return of(errorResponse);
           }),
         ),
@@ -226,20 +239,24 @@ export class CustomHttpService {
     if (payload) {
       params.data = this.unwrapSensitivePiiValues(payload); // If payload is null on a GET, axios will throw an error
     }
+
     if (httpsAgent) {
       params.httpsAgent = httpsAgent;
     }
+
     return await lastValueFrom(
       this.httpService
         .request<T>(params) //
         .pipe(
           map((response) => {
             this.logMessageRequest({ headers, url, payload }, response);
+
             return response;
           }),
           catchError((err) => {
             const errorResponse = err.response || this.setNoResponseError(err);
             this.logErrorRequest({ headers, url, payload }, errorResponse);
+
             return of(errorResponse);
           }),
         ),
@@ -253,6 +270,7 @@ export class CustomHttpService {
     if (headers) {
       Object.assign(returnHeaders, Object.fromEntries(headers));
     }
+
     return returnHeaders;
   }
 
@@ -406,12 +424,15 @@ export class CustomHttpService {
           // Circular reference found, discard key
           return;
         }
+
         // Store value in our collection
         cache.push(value);
       }
+
       return value;
     });
     cache = null; // reset the cache
+
     return str;
   }
 
@@ -447,15 +468,19 @@ export class CustomHttpService {
         if (isSensitiveProperty(key)) {
           return '**REDACTED**';
         }
+
         if (value instanceof SensitivePiiValue) {
           return maskValueKeepEnd(String(value.value), 3);
         }
+
         if (isUsernameProperty(key) && typeof value === 'string') {
           return maskValueKeepStart(value, 3);
         }
+
         if (typeof value === 'string') {
           return this.redactCodeElementsInLoggedContent(value);
         }
+
         return undefined;
       },
     );

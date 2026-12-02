@@ -49,6 +49,7 @@ export class TwilioMessageScopedRepository extends ScopedRepository<TwilioMessag
 
     const result = messageHistoryArray.map((row) => {
       const { userId, username, ...rest } = row;
+
       return {
         ...rest,
         user: {

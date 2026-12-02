@@ -34,6 +34,7 @@ export class CooperativeBankOfOromiaAccountManagementService {
         await this.retrieveAndUpsertAccountInformationForProgram({ programId });
       totalAccounts += totalAccountsPerProgram;
     }
+
     return totalAccounts;
   }
 
@@ -103,6 +104,7 @@ export class CooperativeBankOfOromiaAccountManagementService {
     } else {
       entityToSave = new CooperativeBankOfOromiaAccountValidationEntity();
     }
+
     entityToSave.registrationId = registration.id;
     entityToSave.bankAccountNumberUsedForCall =
       registration[FspAttributes.bankAccountNumber]!;
@@ -125,6 +127,7 @@ export class CooperativeBankOfOromiaAccountManagementService {
       await this.cooperativeBankOfOromiaAccountValidationScopedRepository.getAccountValidationReportRecords(
         programId,
       );
+
     return {
       data,
       fileName: `cooperative-bank-of-oromia-account-validations-report`,

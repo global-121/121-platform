@@ -95,14 +95,17 @@ export class QueryTableSelectionService<TData extends { id: PropertyKey }> {
       if (triggeredFromContextMenu) {
         if (!contextMenuItem) {
           this.toastService.showGenericError();
+
           return;
         }
+
         selection = [contextMenuItem];
       } else {
         this.toastService.showToast({
           severity: 'error',
           detail: noSelectionToastMessage,
         });
+
         return;
       }
     }

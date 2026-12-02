@@ -29,6 +29,7 @@ const main = async () => {
     const locale = localeInitialization.localStorageLocale;
     console.log(`Redirecting user to their preferred locale: ${locale}`);
     changeLocale(locale);
+
     return;
   }
 

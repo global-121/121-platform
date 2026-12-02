@@ -72,6 +72,7 @@ describe('Bulk update 32k registrations', () => {
     for (const registration of registrations) {
       registration.preferredLanguage = 'ar';
     }
+
     const csvFile = jsonToCsv(registrations);
     const tempFilePath = path.join(__dirname, 'registrations.csv');
     fs.writeFileSync(tempFilePath, csvFile);

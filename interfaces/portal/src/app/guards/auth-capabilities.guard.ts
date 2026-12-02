@@ -13,5 +13,6 @@ export const authCapabilitiesGuard =
     }
 
     const router = inject(Router);
+
     return router.navigate(['/']);
   };

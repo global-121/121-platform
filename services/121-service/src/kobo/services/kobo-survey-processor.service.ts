@@ -33,6 +33,7 @@ export class KoboSurveyProcessorService {
         registrationAttributes.push(attribute);
       }
     }
+
     return registrationAttributes;
   }
 

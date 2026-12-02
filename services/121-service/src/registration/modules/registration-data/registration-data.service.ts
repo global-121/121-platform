@@ -63,6 +63,7 @@ export class RegistrationDataService {
       'registrationData.id as id',
     ]);
     const result = queryWithSelect.getRawOne();
+
     return result;
   }
 
@@ -71,6 +72,7 @@ export class RegistrationDataService {
     name: string,
   ): Promise<RegistrationAttributeDataEntity | null> {
     const query = this.getRegistrationDataQuery(registration, name);
+
     return query.getOne();
   }
 
@@ -96,6 +98,7 @@ export class RegistrationDataService {
     if (resultProgramRegistrationAttribute) {
       result.programRegistrationAttributeId =
         resultProgramRegistrationAttribute.id;
+
       return result;
     }
 
@@ -114,9 +117,11 @@ export class RegistrationDataService {
       const errors = `Cannot save registration data, need either a dataRelation or a name`;
       throw new Error(errors);
     }
+
     if (!relation) {
       relation = await this.getRelationForName(registration, options.name!);
     }
+
     if (Array.isArray(value)) {
       await this.saveMultipleData(registration, value, relation);
     } else {
@@ -217,9 +222,11 @@ export class RegistrationDataService {
       const errors = `Cannot delete registration data, need either a dataRelation or a name`;
       throw new Error(errors);
     }
+
     if (!relation) {
       relation = await this.getRelationForName(registration, options.name!);
     }
+
     if (relation.programRegistrationAttributeId) {
       await this.registrationDataScopedRepository.deleteUnscoped({
         registrationId: Equal(registration.id),

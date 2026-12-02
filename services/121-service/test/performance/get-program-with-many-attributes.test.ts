@@ -65,6 +65,7 @@ describe('Get program with many attributes within time threshold of 30 seconds',
         HttpStatus.CREATED,
       );
     }
+
     // Upload registration
     const importRegistrationResponse = await importRegistrations(
       programIdOCW,

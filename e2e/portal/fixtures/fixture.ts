@@ -158,6 +158,7 @@ const seedRegistrations = async ({
   if (skipSeedRegistrations) {
     return;
   }
+
   // The access token does not need to be the same as in tests.
   const accessToken = await getAccessToken();
 

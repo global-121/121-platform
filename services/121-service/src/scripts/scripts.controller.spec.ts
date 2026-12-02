@@ -53,6 +53,7 @@ describe('ScriptsController - resetDb approverMode logic', () => {
   }) {
     const res = { status: jest.fn().mockReturnThis(), send: jest.fn() };
     const baseBody = { secret: env.RESET_SECRET };
+
     return controller.resetDb(
       baseBody,
       script,
@@ -105,6 +106,7 @@ describe('ScriptsController - resetDb approverMode logic', () => {
       } catch (err) {
         thrownError = err;
       }
+
       expect(thrownError).toBeDefined();
       expect(thrownError.message).toMatchInlineSnapshot(
         `"NLRC multiple mock can only be seeded with admin approver mode"`,
@@ -150,6 +152,7 @@ describe('ScriptsController - resetDb approverMode logic', () => {
       } catch (err) {
         thrownError = err;
       }
+
       expect(thrownError).toBeDefined();
       expect(thrownError.message).toMatchInlineSnapshot(
         `"Unknown approverMode: invalid-mode"`,

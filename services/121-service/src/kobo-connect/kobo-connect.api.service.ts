@@ -33,6 +33,7 @@ export class KoboConnectApiService {
     const headers = new Headers();
     headers.append('kobotoken', koboToken);
     headers.append('koboasset', koboAssetId);
+
     return await this.httpService
       .get<
         KoboApiResponse<CreateProgramDto>

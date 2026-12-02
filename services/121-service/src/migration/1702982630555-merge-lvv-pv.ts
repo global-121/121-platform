@@ -116,6 +116,7 @@ export class MergeLvvPv1702982630555 implements MigrationInterface {
         where
           "programId" = 1;`);
     }
+
     await queryRunner.query(`
       delete from
         "121-service".program
@@ -149,6 +150,7 @@ export class MergeLvvPv1702982630555 implements MigrationInterface {
         where
           "programQuestionId" = ${programQuestionNameIdsLVV[0].id};`);
     }
+
     const programCustomAttributeNameIdsPV = await queryRunner.query(`
       select
         id, name

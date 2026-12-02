@@ -41,6 +41,7 @@ export async function getTransactionsIntersolveVoucher({
 
     await waitFor(2_000);
   }
+
   return getTransactionsBody;
 }
 

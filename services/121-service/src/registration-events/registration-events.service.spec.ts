@@ -286,6 +286,7 @@ describe('RegistrationEventsService', () => {
         { chunk: 2000 },
       );
     }
+
     // Assert that for the intersolveVoucherWhatsapp change no event is created
     expect(registrationEventRepository.save).not.toHaveBeenCalledWith(
       expect.arrayContaining([

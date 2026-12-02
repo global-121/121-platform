@@ -78,14 +78,17 @@ export class TransactionJobsCooperativeBankOfOromiaService
       if (!(error instanceof CooperativeBankOfOromiaError)) {
         throw error;
       }
+
       // We know that duplicates only occur in case the first attemp was successful in the jobs retry scenario
       // It is still good to store the transacion as success as because the job could have been stopped before marking it as success
       if (error.type === CooperativeBankOfOromiaTransferResultEnum.duplicate) {
         await handleTransferResult(TransactionStatusEnum.success);
+
         return; // Don't continue processing the job.
       }
 
       await handleTransferResult(TransactionStatusEnum.error, error.message);
+
       return; // Don't continue processing the job.
     }
 

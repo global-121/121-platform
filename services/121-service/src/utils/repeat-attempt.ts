@@ -37,6 +37,7 @@ export const repeatAttempt = async <WithArgsT, ResponseT, MaybeErrorT, ErrorT>({
       statusCode: originalResponse['status'] as HttpStatus,
     };
   }
+
   const definitelyError = maybeError as unknown as ErrorT;
 
   // We either don't want to retry or have no attempts left
@@ -47,6 +48,7 @@ export const repeatAttempt = async <WithArgsT, ResponseT, MaybeErrorT, ErrorT>({
       statusCode: originalResponse['status'] as HttpStatus,
     };
   }
+
   // Recursion!
   return repeatAttempt({
     attemptTo,

@@ -157,6 +157,7 @@ export class KoboMockController {
   private getRequestOrigin(request: Request): string {
     const protocol = request.protocol;
     const host = request.get('host') ?? 'localhost';
+
     return `${protocol}://${host}`;
   }
 }

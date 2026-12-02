@@ -13,6 +13,7 @@ export class MtnApiHelperService {
     if (env.MTN_MODE === FspMode.mock) {
       return new URL('api/fsp/mtn/', env.MOCK_SERVICE_URL);
     }
+
     return new URL(env.MTN_API_URL!);
   }
 
@@ -101,6 +102,7 @@ export class MtnApiHelperService {
     if (!data) {
       return undefined;
     }
+
     try {
       return JSON.stringify(data);
     } catch {

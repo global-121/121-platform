@@ -96,6 +96,7 @@ export class CooperativeBankOfOromiaApiHelperService {
     if (!errorObject || !errorObject.message) {
       return 'Cooperative Bank of Oromia did not provide error details for account validation. The service may be temporarily unavailable or returned an unexpected response format.';
     }
+
     return `Message: ${errorObject.message}`;
   }
 }

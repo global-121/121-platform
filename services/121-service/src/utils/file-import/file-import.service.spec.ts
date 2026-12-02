@@ -5,6 +5,7 @@ import { FileImportService } from '@121-service/src/utils/file-import/file-impor
 
 const createCsvFile = (csvContents: string, filename = 'test.csv') => {
   const buffer = Buffer.from(csvContents);
+
   return {
     buffer,
     originalname: filename,
@@ -19,6 +20,7 @@ const createWindowsAnsiCsvFile = (
   filename = 'test.csv',
 ) => {
   const buffer = Buffer.from(csvContents, 'latin1');
+
   return {
     buffer,
     originalname: filename,

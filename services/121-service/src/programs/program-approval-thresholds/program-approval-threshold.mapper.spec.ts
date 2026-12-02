@@ -10,6 +10,7 @@ const createAssignment = (
   assignment.id = 1;
   assignment.userId = 10;
   assignment.user = { id: 10, username: 'test@example.org' } as UserEntity;
+
   return Object.assign(assignment, overrides);
 };
 
@@ -20,6 +21,7 @@ const createThresholdEntity = (
   entity.id = 1;
   entity.thresholdAmount = 500;
   entity.approverAssignments = [];
+
   return Object.assign(entity, overrides);
 };
 

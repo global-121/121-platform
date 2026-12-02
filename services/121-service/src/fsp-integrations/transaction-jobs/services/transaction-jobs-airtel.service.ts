@@ -114,6 +114,7 @@ export class TransactionJobsAirtelService implements TransactionJobService<Airte
           error?.message,
         );
       }
+
       return; // Don't continue processing the job.
     }
 

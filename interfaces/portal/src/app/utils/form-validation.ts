@@ -11,21 +11,25 @@ const genericValidationMessage = (control: AbstractControl) => {
 
   if (control.errors?.min) {
     const min = get(control.errors.min, 'min') ?? 0;
+
     return $localize`This field needs to be at least ${min}.`;
   }
 
   if (control.errors?.max) {
     const max = get(control.errors.max, 'max') ?? 0;
+
     return $localize`This field cannot be more than ${max}.`;
   }
 
   if (control.errors?.minlength) {
     const minlength = get(control.errors.minlength, 'requiredLength') ?? 0;
+
     return $localize`This field cannot be shorter than ${minlength} characters.`;
   }
 
   if (control.errors?.maxlength) {
     const maxlength = get(control.errors.maxlength, 'requiredLength') ?? 0;
+
     return $localize`This field cannot be longer than ${maxlength} characters.`;
   }
 
@@ -38,6 +42,7 @@ const genericValidationMessage = (control: AbstractControl) => {
   }
 
   console.error('Validation errors: ', JSON.stringify(control.errors));
+
   return $localize`An unknown validation error has been found. Check the console for more details.`;
 };
 
@@ -98,6 +103,7 @@ export const trackFieldErrors = ({
       if (error === lastErrors.get(field)) {
         return;
       }
+
       lastErrors.set(field, error);
 
       if (error !== undefined) {

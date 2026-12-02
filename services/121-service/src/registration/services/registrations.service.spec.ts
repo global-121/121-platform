@@ -54,6 +54,7 @@ describe('RegistrationsService', () => {
             findOne: jest.fn(),
             findOneOrFail: jest.fn().mockImplementation(({ where }) => {
               const id = where.id;
+
               return Promise.resolve({ id, registrationProgramId: 9999 });
             }),
             getWithRelationsByReferenceIdAndProgramId: jest.fn(),

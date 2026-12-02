@@ -297,10 +297,13 @@ export class CreatePaymentComponent {
             detail: $localize`One or more of your selected registrations are duplicate. Resolve or remove them to continue.`,
           });
           this.createPaymentMutation.reset();
+
           return;
         }
+
         this.dryRunResult.set(result);
         this.currentStep.set(3);
+
         return;
       }
 
@@ -313,8 +316,10 @@ export class CreatePaymentComponent {
           severity: 'error',
           detail: $localize`Payment creation did not return a payment reference. Please stay on this screen and refresh the payments list before trying again.`,
         });
+
         return;
       }
+
       await this.router.navigate([
         '/',
         AppRoutes.program,
@@ -343,6 +348,7 @@ export class CreatePaymentComponent {
         severity: 'warn',
         detail: $localize`A payment is currently in progress. Please wait until it has finished.`,
       });
+
       return;
     }
 
@@ -380,6 +386,7 @@ export class CreatePaymentComponent {
       }
 
       this.currentStep.set(2);
+
       return;
     }
 
@@ -397,6 +404,7 @@ export class CreatePaymentComponent {
 
   private getDefaultPaymentName(): string {
     const prefix = $localize`Payment`;
+
     return `${prefix} ${format(new Date(), 'dd/MM/yy, HH:mm')}`;
   }
 

@@ -57,6 +57,7 @@ export class QueryTableFilterService<TData> {
       )
         ? filterMetadata
         : [filterMetadata];
+
       return filterMetadataArray.some(
         (filter) => filter.value !== undefined && filter.value !== null,
       );
@@ -68,6 +69,7 @@ export class QueryTableFilterService<TData> {
       // filtering is disabled for computed fields
       return undefined;
     }
+
     return column.fieldForFilter ?? column.field;
   }
 
@@ -76,6 +78,7 @@ export class QueryTableFilterService<TData> {
     if (!field) {
       return false;
     }
+
     const tableFilter = this.tableFilters()[field];
     const tableFilterMetadata = Array.isArray(tableFilter)
       ? tableFilter[0]
@@ -174,6 +177,7 @@ export class QueryTableFilterService<TData> {
     if (options.localStorageKey) {
       localStorage.removeItem(options.localStorageKey);
     }
+
     this.globalFilterVisible.set(false);
     this.tableFilters.set({});
     options.resetSelection();

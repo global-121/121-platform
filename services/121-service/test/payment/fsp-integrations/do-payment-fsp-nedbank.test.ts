@@ -490,6 +490,7 @@ describe('Do payment', () => {
           registrations.push(registration);
           phoneCounter++;
         }
+
         await seedPaidRegistrations({
           registrations,
           programId,

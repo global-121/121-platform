@@ -73,8 +73,10 @@ export class TransactionJobsIntersolveVisaService implements TransactionJobServi
           errorMessage: `Error calculating transfer value: ${error?.message}`,
           newTransactionStatus: TransactionStatusEnum.error,
         });
+
         return;
       }
+
       throw error;
     }
 
@@ -133,6 +135,7 @@ export class TransactionJobsIntersolveVisaService implements TransactionJobServi
           errorMessage: error?.message,
           newTransactionStatus: TransactionStatusEnum.error,
         });
+
         return;
       } else {
         throw error;
@@ -182,6 +185,7 @@ export class TransactionJobsIntersolveVisaService implements TransactionJobServi
           FspConfigurationProperties.maxBalanceInCents,
         ],
       });
+
     return {
       brandCode: intersolveVisaConfig.find(
         (c) => c.name === FspConfigurationProperties.brandCode,

@@ -61,6 +61,7 @@ export class Approvers1766058193913 implements MigrationInterface {
         if (!programApproverCount[programId]) {
           programApproverCount[programId] = 0;
         }
+
         programApproverCount[programId]++;
         approverInserts.push(
           `(${programAidworkerAssignmentId}, ${programApproverCount[programId]})`,

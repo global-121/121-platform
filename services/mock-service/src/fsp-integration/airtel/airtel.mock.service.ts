@@ -18,6 +18,7 @@ export const AirtelAuthToken = 'FjE953LG40P0hdehYEiSkUd0hGWshyFf';
 const getDecimalPlaces = (number: number): number => {
   const asString = number.toString();
   if (!asString.includes('.')) return 0;
+
   return asString.split('.')[1].length;
 };
 
@@ -40,11 +41,17 @@ export class AirtelMockService {
     if (!requestFromSwagger) {
       if (headers['content-type'] !== 'application/json') error = true;
     }
+
     if (body?.client_id === undefined) error = true;
+
     if (body.client_id === '') error = true;
+
     if (body?.client_secret === undefined) error = true;
+
     if (body.client_secret === '') error = true;
+
     if (body?.grant_type === undefined) error = true;
+
     if (body.grant_type !== 'client_credentials') error = true;
 
     let response;
@@ -62,6 +69,7 @@ export class AirtelMockService {
         expires_in: '180',
       };
     }
+
     return response;
   }
 
@@ -90,6 +98,7 @@ export class AirtelMockService {
         'Both "Authorization" and "Authorization_" headers are present.',
       );
     }
+
     if ('authorization_' in headers) {
       headers['authorization'] = headers['authorization_'];
       delete headers['authorization_'];
@@ -103,6 +112,7 @@ export class AirtelMockService {
       },
     ];
     if (!headers['authorization']) return authError;
+
     if (headers['authorization'] !== `Bearer ${AirtelAuthToken}`)
       return authError;
 
@@ -115,6 +125,7 @@ export class AirtelMockService {
       },
     ];
     if (!headers['x-country']) return noXCountryHeader;
+
     if (headers['x-country'] === '') return noXCountryHeader;
 
     const invalidCountryError: [HttpStatus, object] = [
@@ -173,6 +184,7 @@ export class AirtelMockService {
     ];
     if (transferDto?.payee?.msisdn.length !== 9) {
       console.error('Got invalid phone number');
+
       return invalidPhoneNumber;
     }
 
@@ -192,8 +204,10 @@ export class AirtelMockService {
     ];
     const amount = transferDto?.transaction?.amount;
     if (amount === undefined) return invalidAmount;
+
     // No need to check for "", we're going to do that correct on our end anyway.
     if (amount < 0) return invalidAmount;
+
     // Superfluous zeroes at end of number are not saved by JavaScript.
     // let a = 1.2000; // a = 1.2
     // So 1.2000 as amount will not trigger this error.
@@ -303,6 +317,7 @@ export class AirtelMockService {
     amount?: number;
   }): [HttpStatus, object] {
     const amountString = amount.toFixed(2);
+
     return [
       200,
       {

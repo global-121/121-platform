@@ -94,6 +94,7 @@ export class OnafriqReconciliationController {
       const errors = 'toDate must be greater than fromDate';
       throw new HttpException({ errors }, HttpStatus.BAD_REQUEST);
     }
+
     return await this.onafriqReconciliationService.generateAndSendReconciliationReportYesterday(
       {
         programId,

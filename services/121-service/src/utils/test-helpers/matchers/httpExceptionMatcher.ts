@@ -9,6 +9,7 @@ expect.extend({
     if (!isHttpException) {
       matchingErrors.push(`expected an instance of HttpException`);
     }
+
     if (isHttpException && !isExpectedStatus) {
       matchingErrors.push(
         `expected status ${expectedStatus}, but got ${error.getStatus()}`,

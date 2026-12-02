@@ -28,6 +28,7 @@ export function arrayToXlsx(array: Record<string, unknown>[]): Buffer {
       HttpStatus.BAD_REQUEST,
     );
   }
+
   const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(array, {
     dense: true,
   });
@@ -47,6 +48,7 @@ export function arrayToXlsx(array: Record<string, unknown>[]): Buffer {
         HttpStatus.BAD_REQUEST,
       );
     }
+
     throw error;
   }
 }
@@ -62,11 +64,13 @@ function truncateCellsWithInvalidLength(
       }
     }
   }
+
   return data;
 }
 
 function toExportFileName(excelFileName: string): string {
   const date = new Date();
+
   return `${excelFileName}-${date.getFullYear()}-${
     date.getMonth() + 1
   }-${date.getDate()}.xlsx`;

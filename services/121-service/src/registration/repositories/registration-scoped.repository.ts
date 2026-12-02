@@ -369,6 +369,7 @@ export class RegistrationScopedRepository extends RegistrationScopedBaseReposito
           attributeNames: [],
         };
       }
+
       duplicatesMap[registrationId].attributeNames.push(attributeName);
     }
 
@@ -411,6 +412,7 @@ export class RegistrationScopedRepository extends RegistrationScopedBaseReposito
         '"intersolveVisaChildWallets"."created"': 'DESC',
       })
       .getRawMany();
+
     return wallets;
   }
 
@@ -444,6 +446,7 @@ export class RegistrationScopedRepository extends RegistrationScopedBaseReposito
     if (!registrationToComplete) {
       return false;
     }
+
     return true;
   }
 }

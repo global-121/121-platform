@@ -135,6 +135,7 @@ export class RegistrationsBulkService {
         this.azureLogService.logError(error, true);
       });
     }
+
     // Get the referenceIds for the update separately as running a query with no limit is slower
     // so you show the result of the applicable registrations earlier
     return resultDto;
@@ -178,6 +179,7 @@ export class RegistrationsBulkService {
         this.azureLogService.logError(error, true);
       });
     }
+
     return resultDto;
   }
 
@@ -192,6 +194,7 @@ export class RegistrationsBulkService {
     if (messageTemplateKey) {
       await this.validateTemplateKey(programId, messageTemplateKey);
     }
+
     const usedPlaceholders =
       await this.queueMessageService.getPlaceholdersInMessageText(
         programId,
@@ -224,6 +227,7 @@ export class RegistrationsBulkService {
         this.azureLogService.logError(error, true);
       });
     }
+
     return resultDto;
   }
 
@@ -325,6 +329,7 @@ export class RegistrationsBulkService {
         hasPersonalReadPermission: true,
         queryBuilder,
       });
+
     return duplicateResult.meta.totalItems ?? 0;
   }
 
@@ -386,6 +391,7 @@ export class RegistrationsBulkService {
       query.select.push('fspName');
       query.select.push('duplicateStatus');
     }
+
     if (includeSendMessageProperties) {
       query.select.push('id');
       query.select.push(GenericRegistrationAttributes.preferredLanguage);
@@ -394,16 +400,20 @@ export class RegistrationsBulkService {
       );
       query.select.push(DefaultRegistrationDataAttributeNames.phoneNumber);
     }
+
     if (usedPlaceholders && usedPlaceholders?.length > 0) {
       query.select = [...query.select, ...usedPlaceholders];
     }
+
     if (includeStatusChangeProperties) {
       query.select.push('id');
       query.select.push(GenericRegistrationAttributes.status);
     }
+
     // Remove duplicates from select
     query.select = [...new Set(query.select)];
     query.page = undefined;
+
     return query;
   }
 
@@ -420,6 +430,7 @@ export class RegistrationsBulkService {
         '(registration."paymentCountRemaining" > 0 OR registration."paymentCountRemaining" IS NULL)',
       );
     }
+
     return query;
   }
 
@@ -791,6 +802,7 @@ export class RegistrationsBulkService {
       for (const placeholder of usedPlaceholders) {
         placeholderData[placeholder] = registration[placeholder];
       }
+
       await this.queueMessageService.addMessageJob({
         registrationId: registration.id,
         referenceId: registration.referenceId,
@@ -818,6 +830,7 @@ export class RegistrationsBulkService {
     newStatus: RegistrationStatusEnum,
   ): RegistrationStatusEnum[] {
     const allStatuses = Object.values(RegistrationStatusEnum);
+
     return allStatuses.filter((currentStatus) =>
       StatusChangeHelper.isValidStatusChange(currentStatus, newStatus),
     );

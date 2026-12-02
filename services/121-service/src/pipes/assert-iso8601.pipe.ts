@@ -41,6 +41,7 @@ export class AssertIso8601Pipe implements PipeTransform<string> {
         'Validation failed (ISO 8601 date string is expected)',
       );
     }
+
     return value;
   }
 }

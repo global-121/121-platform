@@ -12,6 +12,7 @@ export class AxiosCallsService {
 
   public async loginAsAdmin(): Promise<any> {
     const url = `${getBaseUrl()}/users/login`;
+
     return this.httpService.post(url, {
       username: env.USERCONFIG_121_SERVICE_EMAIL_ADMIN,
       password: env.USERCONFIG_121_SERVICE_PASSWORD_ADMIN,
@@ -21,6 +22,7 @@ export class AxiosCallsService {
   public accessTokenToHeaders(accessToken: string): Headers {
     const headers = new Headers();
     headers.append('Cookie', accessToken);
+
     return headers;
   }
 
@@ -31,6 +33,7 @@ export class AxiosCallsService {
       const accessToken = cookies
         .find((cookie: string) => cookie.startsWith(CookieNames.general))
         .split(';')[0];
+
       return accessToken;
     } catch (error) {
       throw new Error(`Error while extracting access token from cookies.`, {

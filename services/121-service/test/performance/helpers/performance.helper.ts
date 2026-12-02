@@ -143,6 +143,7 @@ export async function updateRegistrationStatusAndLog({
   // Helper function to safely convert to number
   const toNumber = (value: unknown): number => {
     const num = Number(value);
+
     return isNaN(num) ? 0 : num;
   };
 
@@ -175,6 +176,7 @@ export async function updateRegistrationStatusAndLog({
           `Registration count matched: ${normalizedRegistrationCount} registrations with status '${status}'`,
         );
       }
+
       break;
     }
 
@@ -259,7 +261,9 @@ async function processPaymentSummaryResponse(
           `Payment summary request failed with status: ${paymentSummaryResponse.status}`,
         );
       }
+
       await waitFor(delayBetweenAttemptsMs);
+
       return {
         response: paymentSummaryResponse,
         successCount: 0,
@@ -271,6 +275,7 @@ async function processPaymentSummaryResponse(
       paymentSummaryResponse.body?.aggregationsPerStatus?.success?.count || '0',
       10,
     );
+
     return {
       response: paymentSummaryResponse,
       successCount,
@@ -280,7 +285,9 @@ async function processPaymentSummaryResponse(
     if (verbose) {
       console.error(`Payment summary request failed:`, error);
     }
+
     await waitFor(delayBetweenAttemptsMs);
+
     return { response: null, successCount: 0, shouldContinue: true };
   }
 }
@@ -318,5 +325,6 @@ async function getRegistrationCountForStatus(
   const statusOverviewBody: StatusOverviewItem[] = statusOverview.body;
 
   const item = statusOverviewBody.find((item) => item.status === status);
+
   return item?.statusCount ?? 0;
 }

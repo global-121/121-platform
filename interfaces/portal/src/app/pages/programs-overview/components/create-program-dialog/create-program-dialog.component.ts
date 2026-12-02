@@ -271,6 +271,7 @@ export class CreateProgramDialogComponent {
         events: this.createProgramTracker?.stop() ?? [],
       });
       this.createProgramTracker = undefined;
+
       return;
     }
 
@@ -306,6 +307,7 @@ export class CreateProgramDialogComponent {
         severity: 'error',
         detail: $localize`Please correct the errors in the form.`,
       });
+
       return;
     }
 
@@ -319,6 +321,7 @@ export class CreateProgramDialogComponent {
       // simply open the dialog
       this.currentStep.set(1);
       this.createProgramTracker?.enterStep({ step: 1 });
+
       return;
     }
 
@@ -332,6 +335,7 @@ export class CreateProgramDialogComponent {
       // we're on the last step, so submit
       this.createProgramTracker?.leaveStep();
       this.createProgramMutation.mutate(formGroup.getRawValue());
+
       return;
     }
 

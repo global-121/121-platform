@@ -47,6 +47,7 @@ export class AssertPositiveNumberPipe implements PipeTransform<number> {
         `Validation failed (value ${value} is not a positive number)`,
       );
     }
+
     return value;
   }
 }

@@ -81,6 +81,7 @@ export class UserApiService extends DomainApiService {
     if (!username) {
       return Promise.reject(new Error('Username is required'));
     }
+
     return this.httpWrapperService.perform121ServiceRequest({
       method: 'PATCH',
       endpoint: `${BASE_ENDPOINT}/password`,
@@ -135,6 +136,7 @@ export class UserApiService extends DomainApiService {
     if (!id) {
       return Promise.reject(new Error('User ID is required'));
     }
+
     return this.httpWrapperService.perform121ServiceRequest<User>({
       method: 'PATCH',
       endpoint: `${BASE_ENDPOINT}/${id.toString()}`,

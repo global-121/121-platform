@@ -243,12 +243,14 @@ export async function waitForDeleteRegistrations({
         totalRegistrationSuccessfullyDeleted++;
       }
     }
+
     if (totalRegistrationSuccessfullyDeleted === referenceIds.length) {
       return;
     }
 
     await waitFor(200);
   }
+
   throw new Error('Registrations were not deleted in time');
 }
 
@@ -323,17 +325,21 @@ export function getRegistrations({
   if (attributes) {
     queryParams['select'] = attributes.join(',');
   }
+
   if (page) {
     queryParams['page'] = String(page);
   }
+
   if (limit) {
     queryParams['limit'] = String(limit);
   }
+
   if (filter) {
     for (const [key, value] of Object.entries(filter)) {
       queryParams[key] = value;
     }
   }
+
   if (sort) {
     queryParams['sortBy'] = `${sort.field}:${sort.direction}`;
   }
@@ -464,6 +470,7 @@ export async function waitForStatusChangeToComplete({
       await waitFor(200);
       continue;
     }
+
     const filteredEvents = eventsResult.body.data.filter(
       (event) =>
         event.type === RegistrationEventEnum.registrationStatusChange &&
@@ -473,6 +480,7 @@ export async function waitForStatusChangeToComplete({
     if (filteredEvents.length >= amountOfRegistrations) {
       return;
     }
+
     await waitFor(200);
   }
 }
@@ -789,6 +797,7 @@ export async function waitForVisaCardOrdersToComplete({
     ) {
       return;
     }
+
     if (Date.now() - startTime > maxWaitTimeMs) {
       const pendingOrders = orders.filter(
         (order) => order.status !== VisaCardOrderStatus.Completed,
@@ -797,6 +806,7 @@ export async function waitForVisaCardOrdersToComplete({
         `Timeout: Visa card orders still not completed after ${maxWaitTimeMs}ms (pending: ${pendingOrders.length ? JSON.stringify(pendingOrders) : 'no orders found'})`,
       );
     }
+
     await waitFor(pollIntervalMs);
   }
 }
@@ -949,6 +959,7 @@ export async function doPaymentAndWaitForCompletion({
     completeStatuses,
     paymentId,
   });
+
   return paymentId;
 }
 
@@ -1065,6 +1076,7 @@ export async function getTransactionEventDescriptions({
     transactionId,
     accessToken,
   });
+
   return response.body.data.map((event) => event.description);
 }
 
@@ -1154,16 +1166,19 @@ export async function getActivities({
 
 export function jsonToCsv(data: Readonly<Record<string, unknown>>[]): string {
   if (!data || data.length === 0) return '';
+
   const headers = Object.keys(data[0]);
   const csvRows = [headers.join(',')];
 
   for (const item of data) {
     const row = headers.map((header) => {
       const value = item[header];
+
       return `"${String(value).replace(/"/g, '""')}"`;
     });
     csvRows.push(row.join(','));
   }
+
   return csvRows.join('\n');
 }
 

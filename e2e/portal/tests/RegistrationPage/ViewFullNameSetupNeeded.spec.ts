@@ -42,6 +42,7 @@ test('Registrations show "Set up needed" until the full name is set up', async (
       });
       const token = await getAccessToken();
       await patchProgram(programId, { fullnameNamingConvention: [] }, token);
+
       return token;
     });
 
@@ -56,6 +57,7 @@ test('Registrations show "Set up needed" until the full name is set up', async (
       );
       const { id: registrationId, registrationProgramId } =
         searchRegistrationResponse.body.data[0];
+
       return {
         registrationPageUrl: `${registrationsPageUrl}/${registrationId}`,
         registrationProgramId,
@@ -67,6 +69,7 @@ test('Registrations show "Set up needed" until the full name is set up', async (
     await registrationsPage.waitForLoaded(1);
     const nameColumnIndex =
       await registrationsPage.table.getColumnIndexByHeaderText('Name');
+
     return await registrationsPage.table.getCell(0, nameColumnIndex);
   };
 

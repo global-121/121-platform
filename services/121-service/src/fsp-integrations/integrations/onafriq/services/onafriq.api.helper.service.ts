@@ -64,6 +64,7 @@ export class OnafriqApiHelperService {
         },
       ],
     };
+
     return callServicePayload;
   }
 
@@ -73,6 +74,7 @@ export class OnafriqApiHelperService {
     uniqueKey: string | undefined,
   ): string {
     const dataToHash = `${password}${batchId}${uniqueKey}`;
+
     return crypto.createHash('sha256').update(dataToHash).digest('hex');
   }
 
@@ -115,6 +117,7 @@ export class OnafriqApiHelperService {
   ): responseObj is OnafriqApiCallServiceResponseBody {
     const status = (responseObj as any)?.data?.details?.transResponse?.[0]
       ?.status;
+
     return typeof status !== 'undefined';
   }
 
@@ -125,6 +128,7 @@ export class OnafriqApiHelperService {
     } catch {
       jsonString = '[Unserializable data]';
     }
+
     return jsonString;
   }
 }

@@ -29,6 +29,7 @@ export class RegistrationDataScopedRepository extends ScopedRepository<Registrat
         value, "registrationData".id`,
     );
     const result = await queryWithSelect.getRawMany();
+
     return result;
   }
 

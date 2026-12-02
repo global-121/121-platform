@@ -90,8 +90,10 @@ test('Refresh Kobo integration - unsuccessful', async ({
     await page.route(`**/api/programs/*/kobo`, async (route) => {
       if (route.request().method() === 'PATCH') {
         await route.fulfill({ status: 500 });
+
         return;
       }
+
       await route.continue();
     });
   });
@@ -129,8 +131,10 @@ test('Refresh Kobo integration - unsuccessful with error payload', async ({
           contentType: 'application/json',
           body: JSON.stringify(koboRefreshErrorPayload),
         });
+
         return;
       }
+
       await route.continue();
     });
   });

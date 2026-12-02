@@ -65,6 +65,7 @@ describe('RegistrationBulkService', () => {
             programId: 2,
           });
         }
+
         return Promise.resolve(null);
       });
 

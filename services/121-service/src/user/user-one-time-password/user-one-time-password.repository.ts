@@ -80,6 +80,7 @@ export class UserOneTimePasswordRepository extends Repository<UserOneTimePasswor
       .execute();
 
     const isInsertedOrReplaced = result.raw.length > 0;
+
     return isInsertedOrReplaced;
   }
 
@@ -116,6 +117,7 @@ export class UserOneTimePasswordRepository extends Repository<UserOneTimePasswor
     );
 
     const isConsumed = result.affected === 1;
+
     return isConsumed;
   }
 
@@ -153,6 +155,7 @@ export class UserOneTimePasswordRepository extends Repository<UserOneTimePasswor
 
     const updatedRows: { lockedUntil: Date | null }[] = result.raw;
     const isLocked = updatedRows.some((row) => row.lockedUntil !== null);
+
     return { isLocked };
   }
 }

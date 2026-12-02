@@ -78,6 +78,7 @@ export class PaymentsProgressService {
       where: { id: Equal(programId) },
       select: { paymentsAreLocked: true },
     });
+
     return program.paymentsAreLocked;
   }
 
@@ -87,6 +88,7 @@ export class PaymentsProgressService {
     // If there is more that one program with the same FSP we can use the delayed count of a program which is faster else we need to do use the redis set
     const nrPending = await this.redisClient.scard(getRedisSetName(programId));
     const paymentIsInProgress = nrPending > 0;
+
     return paymentIsInProgress;
   }
 }

@@ -18,6 +18,7 @@ abstract class RegistrationBasePage extends BasePage {
 
   async getRegistrationTitle(): Promise<string> {
     await this.registrationTitle.waitFor();
+
     return (await this.registrationTitle.textContent())?.trim() ?? '';
   }
 
@@ -35,6 +36,7 @@ abstract class RegistrationBasePage extends BasePage {
     if (!fullText) {
       throw new Error('Registration date not found');
     }
+
     return fullText.replace('Registered:', '').trim();
   }
 
@@ -74,6 +76,7 @@ abstract class RegistrationBasePage extends BasePage {
 
     if (!visible) {
       await expect(actionItem).toBeHidden();
+
       return;
     }
 

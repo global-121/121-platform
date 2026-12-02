@@ -341,6 +341,7 @@ export class IntersolveVisaAccountManagementService {
         MessageProcessTypeExtension.smsOrWhatsappTemplateGeneric,
       userId,
     });
+
     return updatedWallet;
   }
 
@@ -379,6 +380,7 @@ export class IntersolveVisaAccountManagementService {
         HttpStatus.BAD_REQUEST,
       );
     }
+
     if (wallet.cardStatus === IntersolveVisaCardStatus.CardClosed) {
       throw new HttpException('Card is already closed', HttpStatus.BAD_REQUEST);
     }
@@ -406,6 +408,7 @@ export class IntersolveVisaAccountManagementService {
           HttpStatus.BAD_REQUEST,
         );
       }
+
       throw error;
     }
   }
