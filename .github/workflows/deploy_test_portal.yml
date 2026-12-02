@@ -146,6 +146,7 @@ jobs:
     runs-on: ubuntu-slim
     permissions:
       pull-requests: write
+    name: Add Portal Preview-URL
     steps:
       - name: Add Preview-URL to PR Description
         uses: nefrob/pr-description@30859d560129561327a48ec569ec3b6aa62dd2c9
