@@ -371,40 +371,25 @@ export class IntersolveVoucherService {
       return;
     }
 
-    const isInitialMessage =
-      processType === MessageProcessType.whatsappTemplateVoucher;
-
     // Do not update transaction (or create event) on success callback on initial message
     if (
       newTransactionStatus === TransactionStatusEnum.success &&
-      isInitialMessage
+      processType === MessageProcessType.whatsappTemplateVoucher
     ) {
-      return;
-    }
-
-    const description =
-      TransactionEventDescription.intersolveVoucherMessageCallback;
-    const errorMessage =
-      newTransactionStatus === TransactionStatusEnum.error
-        ? (statusCallbackData.ErrorMessage || '') +
-          ' (ErrorCode: ' +
-          statusCallbackData.ErrorCode +
-          ')'
-        : undefined;
-
-    // The voucher can already be delivered via a reply to another message, a failing initial message does not undo that
-    if (isInitialMessage) {
-      await this.transactionsService.saveErrorFromExternalSourceUnlessTransactionSucceeded(
-        { transactionId, description, errorMessage },
-      );
       return;
     }
 
     await this.transactionsService.saveProgressFromExternalSource({
       transactionId,
-      description,
-      newTransactionStatus,
-      errorMessage,
+      description: TransactionEventDescription.intersolveVoucherMessageCallback,
+      newTransactionStatus: newTransactionStatus as TransactionStatusEnum,
+      errorMessage:
+        newTransactionStatus === TransactionStatusEnum.error
+          ? (statusCallbackData.ErrorMessage || '') +
+            ' (ErrorCode: ' +
+            statusCallbackData.ErrorCode +
+            ')'
+          : undefined,
     });
   }
 
@@ -418,8 +403,7 @@ export class IntersolveVoucherService {
   }: {
     transactionId: number;
     newTransactionStatus:
-      | TransactionStatusEnum.waiting
-      | TransactionStatusEnum.error;
+      TransactionStatusEnum.waiting | TransactionStatusEnum.error;
     errorMessage?: string;
     userId: number;
     programFspConfigurationId: number;
@@ -432,12 +416,13 @@ export class IntersolveVoucherService {
 
     await this.transactionsService.saveProgressUnlessTransactionSucceededOrFailed(
       {
-      context,
-      description:
-        TransactionEventDescription.intersolveVoucherInitialMessageSent,
-      newTransactionStatus,
-      errorMessage,
-    });
+        context,
+        description:
+          TransactionEventDescription.intersolveVoucherInitialMessageSent,
+        newTransactionStatus,
+        errorMessage,
+      },
+    );
   }
 
   public async getVoucherImage(
