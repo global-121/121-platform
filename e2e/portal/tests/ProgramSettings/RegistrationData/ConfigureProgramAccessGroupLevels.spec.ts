@@ -1,13 +1,24 @@
 import { expect } from '@playwright/test';
 
+import { CurrencyCode } from '@121-service/src/exchange-rates/enums/currency-code.enum';
+import { CreateProgramDto } from '@121-service/src/programs/dto/create-program.dto';
 import { CreateProgramRegistrationAttributeDto } from '@121-service/src/programs/dto/program-registration-attribute.dto';
 import { RegistrationAttributeTypes } from '@121-service/src/registration/enum/registration-attribute.enum';
 import { SeedScript } from '@121-service/src/scripts/enum/seed-script.enum';
-import { postProgramRegistrationAttribute } from '@121-service/test/helpers/program.helper';
+import { RegistrationPreferredLanguage } from '@121-service/src/shared/enum/registration-preferred-language.enum';
+import {
+  postProgram,
+  postProgramRegistrationAttribute,
+} from '@121-service/test/helpers/program.helper';
 import { getAccessToken } from '@121-service/test/helpers/utility.helper';
-import { programIdPV } from '@121-service/test/registrations/pagination/pagination-data';
 
 import { customSharedFixture as test } from '@121-e2e/portal/fixtures/fixture';
+
+const program: CreateProgramDto = {
+  titlePortal: { en: 'Access group levels test program' },
+  currency: CurrencyCode.EUR,
+  languages: [RegistrationPreferredLanguage.en],
+};
 
 const accessGroupLevelsFromBroadestToNarrowest = [
   { name: 'county', label: 'County', option: 'kisumu' },
@@ -30,28 +41,31 @@ const accessGroupLevelLabels = accessGroupLevelsFromBroadestToNarrowest.map(
 test('Configure access group levels and remove a middle level', async ({
   page,
   programSettingsRegistrationDataPage,
-  resetDBAndSeedRegistrations,
+  onlyResetAndSeedRegistrations,
+  login,
 }) => {
-  await test.step('Seed a program with location registration fields', async () => {
+  let programId: number;
+
+  await test.step('Create a program with location registration fields', async () => {
     // Arrange
-    await resetDBAndSeedRegistrations({
-      seedScript: SeedScript.nlrcMultiple,
+    await onlyResetAndSeedRegistrations({
+      seedScript: SeedScript.productionInitialState,
       skipSeedRegistrations: true,
     });
     const accessToken = await getAccessToken();
+    const createProgramResponse = await postProgram(program, accessToken);
+    programId = createProgramResponse.body.id;
     for (const attribute of accessGroupAttributes) {
-      await postProgramRegistrationAttribute(
-        attribute,
-        programIdPV,
-        accessToken,
-      );
+      await postProgramRegistrationAttribute(attribute, programId, accessToken);
     }
+    // Log in after creating the program, so the stored permissions include it
+    await login();
   });
 
   await test.step('Go to the registration data settings page', async () => {
     // Arrange
     await programSettingsRegistrationDataPage.goto(
-      `/program/${programIdPV}/settings/registration-data`,
+      `/program/${programId}/settings/registration-data`,
     );
   });
 
