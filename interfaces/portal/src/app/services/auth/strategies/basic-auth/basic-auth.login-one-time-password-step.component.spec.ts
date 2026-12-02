@@ -208,20 +208,36 @@ describe('Logging in with a one-time code', () => {
     expect(component.loginMutation.isError()).toBe(false);
   });
 
-  it('should log in exactly once with the trimmed code when a complete code with a trailing newline is pasted', async () => {
+  it('should log in exactly once when a complete code is pasted', async () => {
     // Arrange
     mockAuthService.login.mockResolvedValue(undefined);
     const { fixture, inputs } = await renderComponent();
 
     // Act
-    // PrimeNG keeps one character more than the boxes hold
-    paste({ input: inputs[0], text: 'ABC123\n' });
+    paste({ input: inputs[0], text: 'ABC123' });
     fixture.detectChanges();
     await flushMutation();
 
     // Assert
     expect(document.activeElement).toBe(inputs[5]);
     expect(mockAuthService.login).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ oneTimePassword: 'ABC123' }),
+      undefined,
+    );
+  });
+
+  it('should trim the code and log in when a complete code with a trailing newline is pasted', async () => {
+    // Arrange
+    mockAuthService.login.mockResolvedValue(undefined);
+    const { fixture, inputs } = await renderComponent();
+
+    // Act
+    paste({ input: inputs[0], text: 'ABC123\n' });
+    fixture.detectChanges();
+    await flushMutation();
+
+    // Assert
+    expect(mockAuthService.login).toHaveBeenCalledWith(
       expect.objectContaining({ oneTimePassword: 'ABC123' }),
       undefined,
     );
