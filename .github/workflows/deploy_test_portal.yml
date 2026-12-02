@@ -117,7 +117,7 @@ jobs:
           skip_app_build: true
           skip_api_build: true
 
-      - name: Deployment failed guidance
+      - name: Deployment failure guidance
         if: ${{ failure() && steps.deploy_to_aswa.outcome == 'failure' }}
         run: |
           MESSAGE='Try to delete some preview-deployments. See: <${{ vars.AZURE_STATIC_WEB_APPS_PREVIEW_BUILDS_URL }}>'
@@ -134,6 +134,7 @@ jobs:
         working-directory: ${{ env.workingDirectory }}
         run: |
           npm run verify:deployment-configuration -- --url=${{ steps.deploy_to_aswa.outputs.static_web_app_url }}
+
       - name: Finish
         run: |
           echo "Build version: ${{ steps.build.outputs.build_version }}" >> $GITHUB_STEP_SUMMARY
@@ -146,7 +147,7 @@ jobs:
     permissions:
       pull-requests: write
     steps:
-      - name: Add Deployment URL to PR Description
+      - name: Add Preview-URL to PR Description
         uses: nefrob/pr-description@30859d560129561327a48ec569ec3b6aa62dd2c9
         with:
           content: |-
@@ -183,7 +184,7 @@ jobs:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_PORTAL }}
           action: 'close'
 
-      - name: Remove Deployment URL from PR Description
+      - name: Remove Preview-URL from PR Description
         uses: nefrob/pr-description@30859d560129561327a48ec569ec3b6aa62dd2c9
         with:
           content: |-
