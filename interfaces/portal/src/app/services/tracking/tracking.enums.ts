@@ -63,6 +63,7 @@ export enum TrackingAction {
 
   formValidationError = 'errors: Form Validation',
   hoverInformationIcon = 'hover: Information Icon',
+  programSettingsAccessGroupsSaveButtonClick = 'click: Program Settings Access Groups Save Button',
   programSettingsBasicInfoSaveButtonClick = 'click: Program Settings info Save Button',
   programSettingsBudgetSaveButtonClick = 'click: Program Settings Budget Save Button',
   selectContextMenuOption = 'select: Context-menu Option',
@@ -78,7 +79,6 @@ export enum TrackingAction {
   submitRequestCode = 'submit: Request Code',
   submitRequestNewCode = 'submit: Request New Code',
 
-  toggleProgramScope = 'toggle: Use Program Scope',
   toggleProgramValidation = 'toggle: Use Program Validation',
 }
 
