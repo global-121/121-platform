@@ -69,24 +69,18 @@ export class IntersolveVoucherService {
 
   public async sendIndividualPayment({
     referenceId,
-    useWhatsapp,
     whatsappPhoneNumber,
     userId,
     calculatedTransferValue,
     transactionId,
-    bulkSize,
     credentials,
-    programFspConfigurationId,
   }: {
     referenceId: string;
-    useWhatsapp: boolean;
     whatsappPhoneNumber: string | null;
     userId: number;
     calculatedTransferValue: number;
     transactionId: number;
-    bulkSize: number;
     credentials: UsernamePasswordInterface;
-    programFspConfigurationId: number;
   }) {
     const paResult = new PaTransactionResultDto();
     paResult.referenceId = referenceId;
@@ -160,27 +154,7 @@ export class IntersolveVoucherService {
       }
     }
 
-    // If no WhatsApp: return early
-    if (!useWhatsapp) {
-      paResult.status = TransactionStatusEnum.success;
-      return paResult;
-    }
-
-    if (!whatsappPhoneNumber) {
-      // This should never happen because the API layer should prevent this, it's to make TS happy
-      throw Error('WhatsApp phone number is required when useWhatsapp is true');
-    }
-
-    // Continue with WhatsApp:
-    return await this.sendWhatsapp({
-      programFspConfigurationId,
-      referenceId,
-      paResult,
-      transactionId,
-      bulkSize,
-      whatsappPhoneNumber,
-      userId,
-    });
+    return paResult;
   }
 
   private getIntersolveRefPos(): number {
@@ -267,38 +241,6 @@ export class IntersolveVoucherService {
     });
 
     return voucherData;
-  }
-
-  private async sendWhatsapp({
-    programFspConfigurationId,
-    referenceId,
-    paResult,
-    transactionId,
-    bulkSize,
-    userId,
-    whatsappPhoneNumber,
-  }: {
-    programFspConfigurationId: number;
-    referenceId: string;
-    paResult: PaTransactionResultDto;
-    transactionId: number;
-    bulkSize: number;
-    userId: number;
-    whatsappPhoneNumber: string;
-  }): Promise<PaTransactionResultDto> {
-    const transferResult = await this.sendVoucherWhatsapp({
-      referenceId,
-      transactionId,
-      bulkSize,
-      userId,
-      programFspConfigurationId,
-      whatsappPhoneNumber,
-    });
-
-    paResult.status = transferResult.status;
-    paResult.customData = transferResult.customData;
-
-    return paResult;
   }
 
   public async sendVoucherWhatsapp({
@@ -429,25 +371,40 @@ export class IntersolveVoucherService {
       return;
     }
 
+    const isInitialMessage =
+      processType === MessageProcessType.whatsappTemplateVoucher;
+
     // Do not update transaction (or create event) on success callback on initial message
     if (
       newTransactionStatus === TransactionStatusEnum.success &&
-      processType === MessageProcessType.whatsappTemplateVoucher
+      isInitialMessage
     ) {
+      return;
+    }
+
+    const description =
+      TransactionEventDescription.intersolveVoucherMessageCallback;
+    const errorMessage =
+      newTransactionStatus === TransactionStatusEnum.error
+        ? (statusCallbackData.ErrorMessage || '') +
+          ' (ErrorCode: ' +
+          statusCallbackData.ErrorCode +
+          ')'
+        : undefined;
+
+    // The voucher can already be delivered via a reply to another message, a failing initial message does not undo that
+    if (isInitialMessage) {
+      await this.transactionsService.saveErrorFromExternalSourceUnlessTransactionSucceeded(
+        { transactionId, description, errorMessage },
+      );
       return;
     }
 
     await this.transactionsService.saveProgressFromExternalSource({
       transactionId,
-      description: TransactionEventDescription.intersolveVoucherMessageCallback,
-      newTransactionStatus: newTransactionStatus as TransactionStatusEnum,
-      errorMessage:
-        newTransactionStatus === TransactionStatusEnum.error
-          ? (statusCallbackData.ErrorMessage || '') +
-            ' (ErrorCode: ' +
-            statusCallbackData.ErrorCode +
-            ')'
-          : undefined,
+      description,
+      newTransactionStatus,
+      errorMessage,
     });
   }
 
@@ -473,7 +430,8 @@ export class IntersolveVoucherService {
       programFspConfigurationId,
     };
 
-    await this.transactionsService.saveProgressUnlessTransactionFailed({
+    await this.transactionsService.saveProgressUnlessTransactionSucceededOrFailed(
+      {
       context,
       description:
         TransactionEventDescription.intersolveVoucherInitialMessageSent,

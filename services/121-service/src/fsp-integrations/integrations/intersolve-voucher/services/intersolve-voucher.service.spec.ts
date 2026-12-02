@@ -1,6 +1,11 @@
 import { TestBed } from '@automock/jest';
 
 import { IntersolveVoucherService } from '@121-service/src/fsp-integrations/integrations/intersolve-voucher/services/intersolve-voucher.service';
+import { MessageProcessType } from '@121-service/src/notifications/dto/message-job.dto';
+import {
+  TwilioStatus,
+  TwilioStatusCallbackDto,
+} from '@121-service/src/notifications/dto/twilio.dto';
 import { TransactionStatusEnum } from '@121-service/src/payments/transactions/enums/transaction-status.enum';
 import { TransactionEventDescription } from '@121-service/src/payments/transactions/transaction-events/enum/transaction-event-description.enum';
 import { TransactionsService } from '@121-service/src/payments/transactions/transactions.service';
@@ -37,7 +42,7 @@ describe('IntersolveVoucherService', () => {
 
       // Assert
       expect(
-        transactionsService.saveProgressUnlessTransactionFailed,
+        transactionsService.saveProgressUnlessTransactionSucceededOrFailed,
       ).toHaveBeenCalledWith({
         context: {
           transactionId: mockTransactionId,
@@ -63,7 +68,7 @@ describe('IntersolveVoucherService', () => {
 
       // Assert
       expect(
-        transactionsService.saveProgressUnlessTransactionFailed,
+        transactionsService.saveProgressUnlessTransactionSucceededOrFailed,
       ).toHaveBeenCalledWith({
         context: {
           transactionId: mockTransactionId,
@@ -74,6 +79,57 @@ describe('IntersolveVoucherService', () => {
           TransactionEventDescription.intersolveVoucherInitialMessageSent,
         newTransactionStatus: TransactionStatusEnum.error,
         errorMessage: 'send failed',
+      });
+    });
+  });
+
+  describe('processing a failed message status callback', () => {
+    const failedStatusCallback = {
+      MessageSid: 'SM123',
+      MessageStatus: TwilioStatus.failed,
+      ErrorCode: '63016',
+      ErrorMessage: 'Failed to send',
+    } as TwilioStatusCallbackDto;
+
+    it('should not let a failed initial message turn a succeeded transaction into an error', async () => {
+      // Act
+      await service.processMessageStatusCallback(
+        failedStatusCallback,
+        mockTransactionId,
+        MessageProcessType.whatsappTemplateVoucher,
+      );
+
+      // Assert
+      expect(
+        transactionsService.saveErrorFromExternalSourceUnlessTransactionSucceeded,
+      ).toHaveBeenCalledWith({
+        transactionId: mockTransactionId,
+        description:
+          TransactionEventDescription.intersolveVoucherMessageCallback,
+        errorMessage: 'Failed to send (ErrorCode: 63016)',
+      });
+      expect(
+        transactionsService.saveProgressFromExternalSource,
+      ).not.toHaveBeenCalled();
+    });
+
+    it('should set the transaction to error when the voucher message itself failed', async () => {
+      // Act
+      await service.processMessageStatusCallback(
+        failedStatusCallback,
+        mockTransactionId,
+        MessageProcessType.whatsappPendingVoucher,
+      );
+
+      // Assert
+      expect(
+        transactionsService.saveProgressFromExternalSource,
+      ).toHaveBeenCalledWith({
+        transactionId: mockTransactionId,
+        description:
+          TransactionEventDescription.intersolveVoucherMessageCallback,
+        newTransactionStatus: TransactionStatusEnum.error,
+        errorMessage: 'Failed to send (ErrorCode: 63016)',
       });
     });
   });
