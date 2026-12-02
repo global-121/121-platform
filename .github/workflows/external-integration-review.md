@@ -4,7 +4,7 @@ description: Warn on potentially breaking changes to documented external consume
 on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
-    branches: [main]
+    branches: [agents/ai-reviewer-external-integrations]
     paths: ['services/121-service/**']
     forks: []
   roles: [admin, maintainer, write]
