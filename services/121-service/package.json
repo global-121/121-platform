@@ -115,8 +115,8 @@
     "@automock/jest": "^2.1.2",
     "@eslint/compat": "^2.1.1",
     "@nestjs/cli": "^12.0.11",
-    "@swc/cli": "^0.8.1",
-    "@swc/core": "^1.16.20",
+    "@swc/cli": "^0.8.2",
+    "@swc/core": "^1.16.22",
     "@swc/jest": "^0.2.39",
     "@types/cookie-parser": "^1.4.10",
     "@types/jest": "^30.0.0",
@@ -128,9 +128,9 @@
     "@types/sanitize-html": "^2.16.2",
     "@types/ssh2-sftp-client": "^9.0.6",
     "@types/supertest": "^7.2.1",
-    "eslint": "^10.13.0",
+    "eslint": "^10.15.0",
     "eslint-config-121-platform": "file:../../packages/eslint-config-121-platform/",
-    "eslint-plugin-jest": "^29.17.0",
+    "eslint-plugin-jest": "^29.17.1",
     "eslint-plugin-no-relative-import-paths": "^1.7.3",
     "istanbul-merge": "^2.0.0",
     "jest": "^30.5.2",
@@ -139,9 +139,9 @@
     "knip": "^6.43.0",
     "nodemon": "^3.1.14",
     "nyc": "^18.0.0",
-    "prettier": "^3.9.10",
+    "prettier": "^3.10.1",
     "supertest": "^7.3.1",
-    "typescript-eslint": "^8.71.2"
+    "typescript-eslint": "^8.73.0"
   },
   "overrides": {
     "@swc/cli": {
