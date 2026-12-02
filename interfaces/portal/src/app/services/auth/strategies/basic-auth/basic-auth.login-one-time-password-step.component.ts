@@ -178,36 +178,35 @@ export class BasicAuthLoginOneTimePasswordStepComponent {
       this.loginMutation.reset();
     }
 
+    const trimmedValue = this.formGroup.controls.oneTimePassword
+      .getRawValue()
+      .trim();
+
     const isMultiCharacterEntry =
       originalEvent.type === 'paste' ||
       (originalEvent.target instanceof HTMLInputElement &&
         originalEvent.target.value.length > 1);
 
     if (isMultiCharacterEntry) {
-      this.focusNextEmptyInput();
+      this.focusNextEmptyInput({ filledLength: trimmedValue.length });
     }
 
     if (
-      this.formGroup.controls.oneTimePassword.getRawValue().trim().length ===
-      ONE_TIME_PASSWORD_LENGTH
+      trimmedValue.length === ONE_TIME_PASSWORD_LENGTH &&
+      !this.loginMutation.isPending()
     ) {
-      this.submitOneTimePassword();
+      this.loginMutation.mutate({ oneTimePassword: trimmedValue });
     }
   }
 
   // PrimeNG fills the boxes on paste or autofill, but doesn't move the focus
   // along like it does when typing
-  private focusNextEmptyInput(): void {
+  private focusNextEmptyInput({
+    filledLength,
+  }: {
+    filledLength: number;
+  }): void {
     const inputs = this.inputOtp().nativeElement.querySelectorAll('input');
-    const filledLength =
-      this.formGroup.controls.oneTimePassword.getRawValue().length;
     inputs[Math.min(filledLength, inputs.length - 1)].focus();
-  }
-
-  private submitOneTimePassword(): void {
-    if (this.loginMutation.isPending()) {
-      return;
-    }
-    this.loginMutation.mutate(this.formGroup.getRawValue());
   }
 }
