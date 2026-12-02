@@ -104,7 +104,6 @@ class LoginPage extends BasePage {
   }): Promise<void> {
     await this.oneTimePasswordInput.click();
     await this.page.keyboard.type(oneTimePassword);
-    await this.loginButton.click();
     await this.page.waitForURL((url) =>
       url.pathname.startsWith('/en-GB/programs'),
     );

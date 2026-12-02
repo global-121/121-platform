@@ -157,6 +157,7 @@ export class BasicAuthLoginOneTimePasswordStepComponent {
       });
     },
   }));
+
   requestNewOneTimePasswordMutation = injectMutation(() => ({
     mutationFn: () =>
       this.userApiService.createLoginOneTimePassword({
@@ -173,33 +174,39 @@ export class BasicAuthLoginOneTimePasswordStepComponent {
   }));
 
   onOneTimePasswordChange({ originalEvent }: InputOtpChangeEvent): void {
-    // A failed login's error no longer applies once the code is edited
     if (this.loginMutation.isError()) {
       this.loginMutation.reset();
     }
 
-    // PrimeNG fills the boxes on paste or autofill, but doesn't move the focus
-    // along like it does when typing
+    const trimmedValue = this.formGroup.controls.oneTimePassword
+      .getRawValue()
+      .trim();
+
     const isMultiCharacterEntry =
       originalEvent.type === 'paste' ||
       (originalEvent.target instanceof HTMLInputElement &&
         originalEvent.target.value.length > 1);
 
-    if (!isMultiCharacterEntry) {
-      return;
+    if (isMultiCharacterEntry) {
+      this.focusNextEmptyInput({ filledLength: trimmedValue.length });
     }
 
-    const inputs = this.inputOtp().nativeElement.querySelectorAll('input');
-    const filledLength =
-      this.formGroup.controls.oneTimePassword.getRawValue().length;
-    inputs[Math.min(filledLength, inputs.length - 1)].focus();
+    if (
+      trimmedValue.length === ONE_TIME_PASSWORD_LENGTH &&
+      !this.loginMutation.isPending()
+    ) {
+      this.loginMutation.mutate({ oneTimePassword: trimmedValue });
+    }
   }
 
-  onOneTimePasswordEnter(event: Event): void {
-    // PrimeNG blocks every key once all boxes are filled, Enter included,
-    // which cancels the browser's own form submission
-    if (event.defaultPrevented && event.target instanceof HTMLElement) {
-      event.target.closest('form')?.requestSubmit();
-    }
+  // PrimeNG fills the boxes on paste or autofill, but doesn't move the focus
+  // along like it does when typing
+  private focusNextEmptyInput({
+    filledLength,
+  }: {
+    filledLength: number;
+  }): void {
+    const inputs = this.inputOtp().nativeElement.querySelectorAll('input');
+    inputs[Math.min(filledLength, inputs.length - 1)].focus();
   }
 }
