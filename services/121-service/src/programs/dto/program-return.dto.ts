@@ -138,7 +138,7 @@ export class ProgramReturnDto {
     message: 'Currency should be a 3 letter abbreviation',
   })
   @IsOptional()
-  public readonly currency?: string;
+  public readonly paymentCurrency?: string;
 
   @ApiProperty({ example: 'week', enum: ['week', 'month'] })
   @IsString()

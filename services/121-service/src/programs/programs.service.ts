@@ -470,7 +470,7 @@ export class ProgramService {
       description: program.description ?? undefined,
       startDate: program.startDate ?? undefined,
       endDate: program.endDate ?? undefined,
-      currency: program.currency ?? undefined,
+      paymentCurrency: program.currency ?? undefined,
       distributionFrequency: program.distributionFrequency ?? undefined,
       distributionDuration: program.distributionDuration ?? undefined,
       fixedTransferValue: program.fixedTransferValue ?? undefined,
