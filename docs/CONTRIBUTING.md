@@ -34,13 +34,13 @@ While this naming convention is not strictly enforced, we strongly encourage con
 
 Please submit changes through [pull requests](http://help.github.com/pull-requests/). When sending a PR, follow the pre-populated description template.
 
-### External integration review pilot
+### External integration review
 
 The [external integration reviewer](../.github/workflows/external-integration-review.md) checks the API contracts used by [documented consumers](https://github.com/global-121/121-platform/wiki/Integrations-with-external-systems#api-endpoints-used-by-external-systems). It is advisory and does not replace the human checklist.
 
-1. Confirm with an organization admin that GitHub Actions can use Copilot CLI with organization billing. The workflow uses `GITHUB_TOKEN` with `copilot-requests: write`; it does not need a personal token.
-2. Once the workflow is on `main`, create the `review-external-integrations` label if needed and apply it to a non-draft, same-repository PR targeting `main` and touching the 121 Service. Use a PR with a known breaking change to a listed endpoint (including an indirect DTO or service change), then one with compatible or unrelated changes. Verify that only the former gets a comment and that reruns update that comment. Check that unavailable inventory or source evidence is reported as incomplete in Actions, not as a clean review. Compare findings with the general Copilot review on the same PRs.
-3. Keep the workflow opt-in until the pilot passes. To run it automatically on qualifying PR events, set the Actions repository variable `EXTERNAL_INTEGRATION_REVIEW_AUTOMATIC` to `true`. Remove the variable to return to opt-in. The comment identifies the reviewed commit; if a later commit has no new findings, use that commit's Actions run to confirm the outcome.
+It runs automatically on every non-draft, same-repository PR targeting `main` that changes the 121 Service. It only comments when it finds a potential impact on a documented consumer; reruns replace its earlier comment. The comment identifies the reviewed commit; if a later commit has no new findings, use that commit's Actions run to confirm the outcome. Reviews that cannot gather the inventory or source evidence fail as incomplete in Actions instead of passing silently.
+
+The workflow uses `GITHUB_TOKEN` with `copilot-requests: write` and requires GitHub Actions to be allowed to use Copilot CLI with organization billing. To stop it temporarily, disable the workflow in the Actions tab.
 
 Edit the workflow Markdown or the [reviewer profile](../.github/agents/external-integrations-reviewer.agent.md). When the workflow changes, regenerate its lock file with `gh aw compile external-integration-review` using gh-aw v1.2.2, then commit the workflow source and generated files together.
 

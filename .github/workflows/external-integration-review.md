@@ -3,17 +3,13 @@ name: External integration compatibility review
 description: Warn on potentially breaking changes to documented external consumers of the 121 REST API.
 on:
   pull_request_target:
-    types: [opened, reopened, synchronize, ready_for_review, labeled]
+    types: [opened, reopened, synchronize, ready_for_review]
     branches: [main]
     paths: ['services/121-service/**']
     forks: []
     acknowledge-risk: true
   roles: [admin, maintainer, write]
-if: >-
-  !github.event.pull_request.draft &&
-  ((github.event.action == 'labeled' && github.event.label.name == 'review-external-integrations') ||
-   (github.event.action != 'labeled' && (vars.EXTERNAL_INTEGRATION_REVIEW_AUTOMATIC == 'true' ||
-    contains(github.event.pull_request.labels.*.name, 'review-external-integrations'))))
+if: ${{ !github.event.pull_request.draft }}
 permissions:
   contents: read
   pull-requests: read
