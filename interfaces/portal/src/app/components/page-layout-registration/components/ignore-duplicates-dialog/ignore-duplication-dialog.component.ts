@@ -96,6 +96,7 @@ export class IgnoreDuplicationDialogComponent {
   readonly confirmationDialog = viewChild.required<FormDialogComponent>(
     'ignoreDuplicationDialog',
   );
+
   show() {
     this.confirmationDialog().show();
   }

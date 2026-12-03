@@ -14,6 +14,7 @@ import { ProgramEntity } from '@121-service/src/programs/entities/program.entity
 export class PaymentsProgressService {
   @InjectRepository(ProgramEntity)
   private programRepository: Repository<ProgramEntity>;
+
   public constructor(
     @Inject(REDIS_CLIENT)
     private readonly redisClient: Redis,

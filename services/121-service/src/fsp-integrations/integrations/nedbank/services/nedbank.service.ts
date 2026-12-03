@@ -55,6 +55,7 @@ export class NedbankService {
       throw error;
     }
   }
+
   // TODO: REFACTOR: This method should not return an errorCode and errorMessage, but instead throw this error. However, this is not so straight-forward in handling business logic and probably requires introducing a NedbankOrderEntity besides NedbankVoucherEntity to keep track of orderCreateReference for orders that failed to create a voucher.
   public async retrieveVoucherInfo(orderCreateReference: string): Promise<{
     status?: NedbankVoucherStatus;

@@ -27,6 +27,7 @@ export class TransactionEventsScopedRepository extends ScopedRepository<Transact
       },
     });
   }
+
   public async findLatestEventByTransactionId(
     transactionId: number,
   ): Promise<TransactionEventEntity> {

@@ -22,6 +22,7 @@ export class ActivitiesService {
     private readonly noteScopedRepository: NoteScopedRepository,
     private readonly userService: UserService,
   ) {}
+
   async getByRegistrationIdAndProgramId({
     registrationId,
     programId,

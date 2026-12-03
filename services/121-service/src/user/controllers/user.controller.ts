@@ -51,6 +51,7 @@ import { UserService } from '@121-service/src/user/user.service';
 @Controller()
 export class UserController {
   private readonly userService: UserService;
+
   public constructor(userService: UserService) {
     this.userService = userService;
   }

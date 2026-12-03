@@ -131,6 +131,7 @@ export class ActivitiesMapper {
       },
     }));
   }
+
   private static mapMessagesToActivity(
     messages: MessageByRegistrationId[],
   ): MessageActivity[] {
@@ -154,6 +155,7 @@ export class ActivitiesMapper {
       },
     }));
   }
+
   private static mapNotesToActivity(notes: NoteEntity[]): NoteActivity[] {
     return notes.map((note, index) => ({
       id: `${ActivityTypeEnum.Note}${index}`,
@@ -168,6 +170,7 @@ export class ActivitiesMapper {
       },
     }));
   }
+
   private static mapDataChangesToActivity(
     registrationEvents: PaginatedRegistrationEventDto[],
   ): DataChangeActivity[] {
@@ -187,6 +190,7 @@ export class ActivitiesMapper {
       },
     }));
   }
+
   private static mapStatusUpdatesToActivity(
     registrationEvents: PaginatedRegistrationEventDto[],
   ): StatusChangeActivity[] {
@@ -205,6 +209,7 @@ export class ActivitiesMapper {
       },
     }));
   }
+
   private static mapFinancialServiceProviderChangesToActivity(
     registrationEvents: PaginatedRegistrationEventDto[],
   ): FspChangeActivity[] {
@@ -223,6 +228,7 @@ export class ActivitiesMapper {
       },
     }));
   }
+
   private static mapIgnoredDuplicatesToActivity(
     registrationEvents: PaginatedRegistrationEventDto[],
   ): IgnoredDuplicateActivity[] {

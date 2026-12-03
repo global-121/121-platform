@@ -8,6 +8,7 @@ export class QueryTableRowExpansionService<TData extends { id: PropertyKey }> {
       items.length > 0 &&
       items.every((item) => this.expandedRowKeys()[item.id]),
   );
+
   expandAll(items: TData[]) {
     this.expandedRowKeys.set(
       items.reduce((acc, p) => ({ ...acc, [p.id]: true }), {}),

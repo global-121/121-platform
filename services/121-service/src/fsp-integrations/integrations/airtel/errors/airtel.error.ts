@@ -8,6 +8,7 @@ type AmbiguousOrFailState =
 // Duplicate and success states are not considered errors
 export class AirtelError extends Error {
   type: AmbiguousOrFailState;
+
   constructor(message: string, type: AmbiguousOrFailState) {
     super(message);
     this.message = `Airtel Error: ${message}`;

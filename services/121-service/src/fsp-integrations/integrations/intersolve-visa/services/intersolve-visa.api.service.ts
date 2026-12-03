@@ -61,6 +61,7 @@ const estimatedAnnualPaymentVolumeMajorUnit =
 @Injectable()
 export class IntersolveVisaApiService {
   public tokenSet: TokenSet | undefined;
+
   public constructor(private readonly httpService: CustomHttpService) {}
 
   public async getAuthenticationToken() {
