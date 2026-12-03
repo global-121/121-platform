@@ -7,9 +7,10 @@ import { test } from 'node:test';
 import { parseArgs } from 'node:util';
 
 import { hasExactToken } from './lib/csp.utils.mjs';
-import { shouldBeEnabled } from './lib/env.utils.mjs';
+import { getOriginsFromUrlList, shouldBeEnabled } from './lib/env.utils.mjs';
 import { parseMatomoConnectionString } from './lib/matomo.utils.mjs';
 
+// Verifies the HTTP-headers of a live deployment match the features enabled via ENV-variables.
 const config = parseArgs({
   options: {
     url: {
@@ -29,6 +30,7 @@ if (!url || !url.startsWith('https')) {
 }
 
 console.info('Verifying deployment configuration for URL:', url);
+// All tests below assert against the headers of this single response.
 const response = await fetch(url);
 
 const csp = response.headers.get('Content-Security-Policy') ?? '';
@@ -91,12 +93,18 @@ test('Content-Security-Policy set for loading as iframe in Twilio Flex', () => {
 
 test('Content-Security-Policy set for loading as iframe in AWS Connect', () => {
   if (process.env.AWS_CONNECT_IFRAME_URL) {
-    const awsConnectUrl = new URL(process.env.AWS_CONNECT_IFRAME_URL);
-    ok(
-      hasExactToken(csp, 'frame-ancestors', awsConnectUrl.origin),
-      `Expected frame-ancestors to include exact token: ${awsConnectUrl.origin}`,
+    // AWS_CONNECT_IFRAME_URL can contain multiple comma-separated URLs; each origin must be allowed.
+    const awsConnectOrigins = getOriginsFromUrlList(
+      process.env.AWS_CONNECT_IFRAME_URL,
     );
+    for (const awsConnectOrigin of awsConnectOrigins) {
+      ok(
+        hasExactToken(csp, 'frame-ancestors', awsConnectOrigin),
+        `Expected frame-ancestors to include exact token: ${awsConnectOrigin}`,
+      );
+    }
   } else {
+    // Without configuration, no AWS Connect domain should be able to embed the Portal.
     doesNotMatch(csp, /frame-ancestors[^;]* https:\/\/[^;]*\.connect\.aws/);
   }
 });

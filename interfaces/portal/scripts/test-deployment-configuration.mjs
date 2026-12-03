@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 
 import { hasExactToken } from './lib/csp.utils.mjs';
-import { shouldBeEnabled } from './lib/env.utils.mjs';
+import { getOriginsFromUrlList, shouldBeEnabled } from './lib/env.utils.mjs';
 import { parseMatomoConnectionString } from './lib/matomo.utils.mjs';
 
 const swaConfig = JSON.parse(
@@ -81,11 +81,15 @@ test('Content-Security-Policy configuration for loading as iframe in Twilio Flex
 
 test('Content-Security-Policy configuration for loading as iframe in AWS Connect', () => {
   if (process.env.AWS_CONNECT_IFRAME_URL) {
-    const awsConnectUrl = new URL(process.env.AWS_CONNECT_IFRAME_URL);
-    ok(
-      hasExactToken(csp, 'frame-ancestors', awsConnectUrl.origin),
-      `Expected frame-ancestors to include exact token: ${awsConnectUrl.origin}`,
+    const awsConnectOrigins = getOriginsFromUrlList(
+      process.env.AWS_CONNECT_IFRAME_URL,
     );
+    for (const awsConnectOrigin of awsConnectOrigins) {
+      ok(
+        hasExactToken(csp, 'frame-ancestors', awsConnectOrigin),
+        `Expected frame-ancestors to include exact token: ${awsConnectOrigin}`,
+      );
+    }
   } else {
     doesNotMatch(csp, /frame-ancestors[^;]* https:\/\/[^;]*\.connect\.aws/);
   }

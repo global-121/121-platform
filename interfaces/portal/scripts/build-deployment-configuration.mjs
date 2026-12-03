@@ -5,7 +5,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { shouldBeEnabled } from './lib/env.utils.mjs';
+import { getOriginsFromUrlList, shouldBeEnabled } from './lib/env.utils.mjs';
 import { parseMatomoConnectionString } from './lib/matomo.utils.mjs';
 
 // Set up specifics
@@ -93,12 +93,14 @@ if (shouldBeEnabled(process.env.USE_IN_TWILIO_FLEX_IFRAME)) {
 if (process.env.AWS_CONNECT_IFRAME_URL) {
   console.info('✅ Allow loading the Portal in an iframe on AWS Connect');
 
-  const awsConnectUrl = new URL(process.env.AWS_CONNECT_IFRAME_URL);
+  const awsConnectOrigins = getOriginsFromUrlList(
+    process.env.AWS_CONNECT_IFRAME_URL,
+  );
 
   let frameAncestors = contentSecurityPolicy.get('frame-ancestors') ?? [];
   contentSecurityPolicy.set('frame-ancestors', [
     ...frameAncestors,
-    awsConnectUrl.origin,
+    ...awsConnectOrigins,
   ]);
 }
 
