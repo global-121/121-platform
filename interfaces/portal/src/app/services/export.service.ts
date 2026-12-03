@@ -27,6 +27,7 @@ import { ToastService } from '~/services/toast.service';
 import { dateToIsoString } from '~/utils/date';
 import { Dto } from '~/utils/dto-type';
 import { isErrorWithStatusCode } from '~/utils/is-error-with-status-code.helper';
+import { sanitizeFilename } from '~/utils/sanitize-filename/sanitize-filename';
 
 @Injectable({
   providedIn: 'root',
@@ -222,10 +223,15 @@ export class ExportService {
     };
   }
 
-  getExportFspInstructionsMutation(
-    programId: Signal<number | string>,
-    toastService: ToastService,
-  ): CreateMutationOptions<
+  getExportFspInstructionsMutation({
+    programId,
+    toastService,
+    paymentTitle,
+  }: {
+    programId: Signal<number | string>;
+    toastService: ToastService;
+    paymentTitle: Signal<string>;
+  }): CreateMutationOptions<
     { data: Record<string, unknown>[]; fileName: string }[],
     Error,
     { paymentId: string }
@@ -241,8 +247,12 @@ export class ExportService {
           })(),
         );
 
+        const sanitizedPaymentTitle = sanitizeFilename({
+          name: paymentTitle(),
+        });
+
         return exportResult.map((fspInstructionPerProgramFspConfig) => {
-          const exportFileName = `payment#${paymentId}-${fspInstructionPerProgramFspConfig.fileNamePrefix}-fsp-instructions`;
+          const exportFileName = `payment#${paymentId}-${sanitizedPaymentTitle}-${fspInstructionPerProgramFspConfig.fileNamePrefix}-fsp-instructions`;
 
           return {
             data: fspInstructionPerProgramFspConfig.data,

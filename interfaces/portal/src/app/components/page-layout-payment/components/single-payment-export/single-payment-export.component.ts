@@ -23,18 +23,19 @@ import {
   TrackingCategory,
 } from '~/services/tracking/tracking.enums';
 import { TrackingService } from '~/services/tracking/tracking.service';
+import { sanitizeFilename } from '~/utils/sanitize-filename/sanitize-filename';
 
 @Component({
   selector: 'app-single-payment-export',
   imports: [FormDialogComponent, ButtonMenuComponent],
   templateUrl: './single-payment-export.component.html',
-  styles: ``,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SinglePaymentExportComponent {
   readonly programId = input.required<string>();
   readonly paymentId = input.required<string>();
   readonly hasExportFileIntegration = input(false);
+  readonly paymentTitle = input.required<string>();
 
   private authService = inject(AuthService);
   private exportService = inject(ExportService);
@@ -59,11 +60,18 @@ export class SinglePaymentExportComponent {
   }));
 
   exportFspPaymentListMutation = injectMutation(() =>
-    this.exportService.getExportFspInstructionsMutation(
-      this.programId,
-      this.toastService,
-    ),
+    this.exportService.getExportFspInstructionsMutation({
+      programId: this.programId,
+      toastService: this.toastService,
+      paymentTitle: this.paymentTitle,
+    }),
   );
+
+  readonly paymentReportMutationData = computed(() => ({
+    type: 'payments' as const,
+    paymentId: this.paymentId(),
+    filename: `payments-${sanitizeFilename({ name: this.paymentTitle() })}`,
+  }));
 
   readonly paymentReportLabel = computed(
     () => $localize`:@@payment-report:Payment report`,

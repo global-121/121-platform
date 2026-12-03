@@ -22,10 +22,7 @@
   [header]="paymentReportLabel()"
   headerIcon="pi pi-upload"
   [mutation]="exportByTypeMutation"
-  [mutationData]="{
-    type: 'payments',
-    paymentId: paymentId(),
-  }"
+  [mutationData]="paymentReportMutationData()"
 >
   <p i18n>
     You're about to download an Excel file with all of the registrations
