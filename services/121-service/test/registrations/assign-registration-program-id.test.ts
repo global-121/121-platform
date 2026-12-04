@@ -7,6 +7,7 @@ import { CreateProgramFspConfigurationDto } from '@121-service/src/program-fsp-c
 import { CreateProgramDto } from '@121-service/src/programs/dto/create-program.dto';
 import { DebugScope } from '@121-service/src/scripts/enum/debug-scope.enum';
 import { SeedScript } from '@121-service/src/scripts/enum/seed-script.enum';
+import { PermissionEnum } from '@121-service/src/user/enum/permission.enum';
 import { registrationScopedKisumuEastPv } from '@121-service/test/fixtures/scoped-registrations';
 import { postProgram } from '@121-service/test/helpers/program.helper';
 import { postProgramFspConfiguration } from '@121-service/test/helpers/program-fsp-configuration.helper';
@@ -16,6 +17,7 @@ import {
   waitForRegistrationCount,
 } from '@121-service/test/helpers/registration.helper';
 import {
+  createAccessTokenWithPermissions,
   getAccessToken,
   getAccessTokenScoped,
   resetDB,
@@ -68,7 +70,7 @@ const createProgram = async ({
   accessToken,
 }: {
   accessToken: string;
-}): Promise<number> => {
+}): Promise<{ programId: number; programAccessToken: string }> => {
   const createProgramResponse = await postProgram(minimalProgram, accessToken);
   expect(createProgramResponse.statusCode).toBe(HttpStatus.CREATED);
   const programId = createProgramResponse.body.id;
@@ -79,7 +81,14 @@ const createProgram = async ({
     accessToken,
   });
 
-  return programId;
+  // The creator only gets Program Admin on a new program, which cannot import registrations
+  const programAccessToken = await createAccessTokenWithPermissions({
+    permissions: Object.values(PermissionEnum),
+    adminAccessToken: accessToken,
+    programId,
+  });
+
+  return { programId, programAccessToken };
 };
 
 describe('Assign registrationProgramId', () => {
@@ -95,7 +104,9 @@ describe('Assign registrationProgramId', () => {
 
   it('should assign a unique sequential registrationProgramId to concurrently imported registrations', async () => {
     // Arrange
-    const programId = await createProgram({ accessToken });
+    const { programId, programAccessToken } = await createProgram({
+      accessToken,
+    });
     const registrationBatches = Array.from(
       { length: numberOfConcurrentBatches },
       (_, batchIndex) =>
@@ -109,7 +120,7 @@ describe('Assign registrationProgramId', () => {
     // Act
     const responses = await Promise.all(
       registrationBatches.map((registrations) =>
-        importRegistrations(programId, registrations, accessToken),
+        importRegistrations(programId, registrations, programAccessToken),
       ),
     );
 
@@ -121,7 +132,7 @@ describe('Assign registrationProgramId', () => {
     const registrations = await waitForRegistrationCount({
       programId,
       expectedCount: numberOfConcurrentRegistrations,
-      accessToken,
+      accessToken: programAccessToken,
       sort: { field: 'registrationProgramId', direction: 'ASC' },
     });
 

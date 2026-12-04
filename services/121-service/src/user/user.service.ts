@@ -721,35 +721,24 @@ export class UserService {
   public async assignUsersToNewProgram({
     programId,
     creatingUserId,
-    creatingUserIsAdmin,
   }: {
     programId: number;
     creatingUserId: number;
-    creatingUserIsAdmin: boolean;
   }): Promise<void> {
     const adminUsers = await this.userRepository.find({
       where: { admin: Equal(true) },
     });
+    const userIdsToAssign = new Set([
+      ...adminUsers.map((adminUser) => adminUser.id),
+      creatingUserId,
+    ]);
 
-    for (const adminUser of adminUsers) {
-      if (adminUser.id === creatingUserId) {
-        continue;
-      }
-
-      await this.assignAidworkerToProgram(programId, adminUser.id, {
-        roles: [DefaultUserRole.Admin],
+    for (const userId of userIdsToAssign) {
+      await this.assignAidworkerToProgram(programId, userId, {
+        roles: [DefaultUserRole.ProgramAdmin],
         scope: undefined,
       });
     }
-
-    const creatingUserRole = creatingUserIsAdmin
-      ? DefaultUserRole.Admin
-      : DefaultUserRole.ProgramAdmin;
-
-    await this.assignAidworkerToProgram(programId, creatingUserId, {
-      roles: [creatingUserRole],
-      scope: undefined,
-    });
   }
 
   // Approvers approve payments of the whole program, so they cannot be restricted to a scope or to access groups
