@@ -26,8 +26,10 @@ import { PageLayoutProgramSettingsComponent } from '~/components/page-layout-pro
 import { QueryTableComponent } from '~/components/query-table/query-table.component';
 import { QueryTableColumn } from '~/components/query-table/query-table.types';
 import { ProgramApiService } from '~/domains/program/program.api.service';
+import { programHasAccessGroups } from '~/domains/program/program.helper';
 import { ProgramUserWithRolesLabel } from '~/domains/program/program.model';
 import { AddProgramTeamUserDialogComponent } from '~/pages/program-settings-team/components/add-program-team-user-dialog/add-program-team-user-dialog.component';
+import { AccessGroupLabelService } from '~/services/access-group-label.service';
 import { AuthService } from '~/services/auth.service';
 import { RtlHelperService } from '~/services/rtl-helper.service';
 import { ToastService } from '~/services/toast.service';
@@ -44,8 +46,6 @@ export interface AccessGroupAttribute {
 type ProgramUserWithAccessGroupsLabel = {
   accessGroupsLabel: string;
 } & ProgramUserWithRolesLabel;
-
-const ACCESS_GROUPS_LABEL_SEPARATOR = ' / ';
 
 const ADMIN_ROLE_NAME: string = DefaultUserRole.Admin;
 
@@ -78,6 +78,7 @@ export class ProgramSettingsTeamPageComponent {
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
   private translatableStringService = inject(TranslatableStringService);
+  private accessGroupLabelService = inject(AccessGroupLabelService);
 
   readonly addUserDialog =
     viewChild.required<AddProgramTeamUserDialogComponent>('addUserDialog');
@@ -93,20 +94,17 @@ export class ProgramSettingsTeamPageComponent {
     this.programApiService.getProgramUsers(this.programId),
   );
   accessGroupLevels = injectQuery(
-    this.programApiService.getProgramAccessGroupLevels({
+    this.programApiService.getAccessGroupLevels({
       programId: this.programId,
     }),
   );
 
-  readonly enableAccessGroups = computed(() => {
-    if (!this.accessGroupLevels.isSuccess()) {
-      return false;
-    }
-
-    const data = this.accessGroupLevels.data();
-
-    return data.accessGroupRegistrationAttributeNames.length > 0;
-  });
+  readonly enableAccessGroups = computed(() =>
+    programHasAccessGroups({
+      accessGroupRegistrationAttributeNames:
+        this.accessGroupLevels.data()?.accessGroupRegistrationAttributeNames,
+    }),
+  );
 
   readonly accessGroupAttributes = computed<AccessGroupAttribute[]>(() => {
     const accessGroupAttributes: AccessGroupAttribute[] = [];
@@ -166,14 +164,16 @@ export class ProgramSettingsTeamPageComponent {
       return [];
     }
 
-    const accessGroupAttributes = this.accessGroupAttributes();
+    const programRegistrationAttributes =
+      this.program.data()?.programRegistrationAttributes ?? [];
 
     return this.programUsers.data().map((programUser) => ({
       ...programUser,
-      accessGroupsLabel: this.getAccessGroupsLabel({
-        accessGroups: programUser.accessGroups,
-        accessGroupAttributes,
-      }),
+      accessGroupsLabel:
+        this.accessGroupLabelService.getAccessGroupLabel({
+          programRegistrationAttributes,
+          accessGroups: programUser.accessGroups,
+        }) ?? $localize`All`,
     }));
   });
 
@@ -270,50 +270,6 @@ export class ProgramSettingsTeamPageComponent {
       },
     },
   ]);
-  private getAccessGroupsLabel({
-    accessGroups,
-    accessGroupAttributes,
-  }: {
-    accessGroups: ProgramUserWithRolesLabel['accessGroups'];
-    accessGroupAttributes: AccessGroupAttribute[];
-  }): string {
-    if (accessGroups.length === 0) {
-      return $localize`All`;
-    }
-
-    return accessGroups
-      .map((accessGroup) =>
-        this.getAccessGroupLabel({ accessGroup, accessGroupAttributes }),
-      )
-      .join(ACCESS_GROUPS_LABEL_SEPARATOR);
-  }
-
-  private getAccessGroupLabel({
-    accessGroup,
-    accessGroupAttributes,
-  }: {
-    accessGroup: ProgramUserWithRolesLabel['accessGroups'][number];
-    accessGroupAttributes: AccessGroupAttribute[];
-  }): string {
-    const attribute = accessGroupAttributes.find(
-      ({ name }) => name === accessGroup.programRegistrationAttributeName,
-    );
-
-    if (!attribute) {
-      return accessGroup.value;
-    }
-
-    const option = attribute.options?.find(
-      (attributeOption) => attributeOption.option === accessGroup.value,
-    );
-
-    if (!option) {
-      return accessGroup.value;
-    }
-
-    return option.label ?? option.option;
-  }
-
   private getAccessGroupsCellTooltip({
     programUser,
   }: {
