@@ -605,14 +605,4 @@ export class ProgramApiService extends DomainApiService {
       body: attributesToUpdate,
     });
   }
-
-  getProgramAccessGroupLevels({
-    programId,
-  }: {
-    programId: Signal<number | string>;
-  }) {
-    return this.generateQueryOptions<AccessGroupLevels>({
-      path: [BASE_ENDPOINT, programId, 'access-group-levels'],
-    });
-  }
 }
