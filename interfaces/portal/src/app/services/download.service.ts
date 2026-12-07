@@ -2,6 +2,10 @@ import { Injectable } from '@angular/core';
 
 import { ExportService } from '~/services/export.service';
 import { csvContentToBlob } from '~/utils/csv-helpers';
+import {
+  sanitizeFilename,
+  sanitizeFilenameKeepingExtension,
+} from '~/utils/sanitize-filename/sanitize-filename';
 
 @Injectable({
   providedIn: 'root',
@@ -11,7 +15,7 @@ export class DownloadService {
     const downloadURL = window.URL.createObjectURL(file);
     const link = document.createElement('a');
     link.href = downloadURL;
-    link.download = filename;
+    link.download = sanitizeFilenameKeepingExtension({ filename });
     link.click();
   }
 
@@ -64,6 +68,12 @@ export class DownloadService {
       Sheets: { data: worksheet },
       SheetNames: ['data'],
     };
-    writeXLSX(workbook, ExportService.toExportFileName(fileName, 'xlsx'));
+    writeXLSX(
+      workbook,
+      ExportService.toExportFileName(
+        sanitizeFilename({ name: fileName }),
+        'xlsx',
+      ),
+    );
   }
 }

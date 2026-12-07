@@ -27,7 +27,6 @@ import { ToastService } from '~/services/toast.service';
 import { dateToIsoString } from '~/utils/date';
 import { Dto } from '~/utils/dto-type';
 import { isErrorWithStatusCode } from '~/utils/is-error-with-status-code.helper';
-import { sanitizeFilename } from '~/utils/sanitize-filename/sanitize-filename';
 
 @Injectable({
   providedIn: 'root',
@@ -109,7 +108,9 @@ export class ExportService {
           this.programApiService.getCbeAccountsReport(programId)(),
         );
       },
-      onSuccess: this.downloadService.downloadArrayToXlsx.bind(this),
+      onSuccess: this.downloadService.downloadArrayToXlsx.bind(
+        this.downloadService,
+      ),
     };
   }
 
@@ -128,7 +129,9 @@ export class ExportService {
           )(),
         );
       },
-      onSuccess: this.downloadService.downloadArrayToXlsx.bind(this),
+      onSuccess: this.downloadService.downloadArrayToXlsx.bind(
+        this.downloadService,
+      ),
     };
   }
 
@@ -219,7 +222,7 @@ export class ExportService {
           throw error;
         }
       },
-      onSuccess: this.downloadService.downloadFile.bind(this),
+      onSuccess: this.downloadService.downloadFile.bind(this.downloadService),
     };
   }
 
@@ -247,12 +250,8 @@ export class ExportService {
           })(),
         );
 
-        const sanitizedPaymentTitle = sanitizeFilename({
-          name: paymentTitle(),
-        });
-
         return exportResult.map((fspInstructionPerProgramFspConfig) => {
-          const exportFileName = `payment#${paymentId}-${sanitizedPaymentTitle}-${fspInstructionPerProgramFspConfig.fileNamePrefix}-fsp-instructions`;
+          const exportFileName = `payment#${paymentId}-${paymentTitle()}-${fspInstructionPerProgramFspConfig.fileNamePrefix}-fsp-instructions`;
 
           return {
             data: fspInstructionPerProgramFspConfig.data,

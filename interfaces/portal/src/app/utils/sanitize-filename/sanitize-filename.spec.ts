@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { sanitizeFilename } from '~/utils/sanitize-filename/sanitize-filename';
+import {
+  sanitizeFilename,
+  sanitizeFilenameKeepingExtension,
+} from '~/utils/sanitize-filename/sanitize-filename';
 
 describe('Sanitizing a name for use in a download filename', () => {
   it('should keep readable names unchanged', () => {
@@ -45,5 +48,40 @@ describe('Sanitizing a name for use in a download filename', () => {
 
     // Assert
     expect(result).not.toBe('con');
+  });
+});
+
+describe('Sanitizing a complete download filename', () => {
+  it('should sanitize the base name and keep the extension', () => {
+    // Arrange
+    const filename = 'Payment 12/1/26, 9:58 AM-2026-12-07.xlsx';
+
+    // Act
+    const result = sanitizeFilenameKeepingExtension({ filename });
+
+    // Assert
+    expect(result).toBe('Payment 12-1-26 9-58 AM-2026-12-07.xlsx');
+  });
+
+  it('should keep the extension when the base name is very long', () => {
+    // Arrange
+    const filename = `${'a'.repeat(200)}.csv`;
+
+    // Act
+    const result = sanitizeFilenameKeepingExtension({ filename });
+
+    // Assert
+    expect(result.endsWith('.csv')).toBe(true);
+  });
+
+  it('should sanitize filenames without an extension', () => {
+    // Arrange
+    const filename = 'a/b';
+
+    // Act
+    const result = sanitizeFilenameKeepingExtension({ filename });
+
+    // Assert
+    expect(result).toBe('a-b');
   });
 });
