@@ -1,12 +1,12 @@
 import { LOCALE_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
+import { MessageService } from '@openng/optimus-ui/api';
 import {
   provideTanStackQuery,
   QueryClient,
   queryOptions,
 } from '@tanstack/angular-query-experimental';
-import { MessageService } from 'primeng/api';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PermissionEnum } from '@121-service/src/user/enum/permission.enum';
