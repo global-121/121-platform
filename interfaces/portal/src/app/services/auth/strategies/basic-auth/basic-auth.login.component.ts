@@ -28,9 +28,6 @@ enum LoginStep {
   password = 'password',
 }
 
-type LoginFormGroup =
-  (typeof BasicAuthLoginComponent)['prototype']['formGroup'];
-
 @Component({
   selector: 'app-basic-auth-login',
   imports: [
