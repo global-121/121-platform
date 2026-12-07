@@ -56,13 +56,13 @@ export class SinglePaymentExportComponent {
 
   readonly exportFspPaymentListMutationData = computed(() => ({
     paymentId: this.paymentId(),
+    paymentTitle: this.paymentTitle(),
   }));
 
   exportFspPaymentListMutation = injectMutation(() =>
     this.exportService.getExportFspInstructionsMutation({
       programId: this.programId,
       toastService: this.toastService,
-      paymentTitle: this.paymentTitle,
     }),
   );
 

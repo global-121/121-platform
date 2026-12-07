@@ -85,3 +85,25 @@ describe('Sanitizing a complete download filename', () => {
     expect(result).toBe('a-b');
   });
 });
+
+describe('Keeping filenames distinct for long payment titles', () => {
+  it('should keep the configuration suffix that tells files apart', () => {
+    // Arrange
+    const paymentTitle = 'P'.repeat(60);
+    const configurationNames = [
+      'RegionalDistributionPartnerZone-A',
+      'RegionalDistributionPartnerZone-B',
+    ];
+
+    // Act
+    const filenames = configurationNames.map((configurationName) =>
+      sanitizeFilenameKeepingExtension({
+        filename: `payment#1-${paymentTitle}-${configurationName}-fsp-instructions-2026-12-07.xlsx`,
+      }),
+    );
+
+    // Assert
+    expect(new Set(filenames).size).toBe(2);
+    expect(filenames[0]).toContain('Zone-A-fsp-instructions');
+  });
+});

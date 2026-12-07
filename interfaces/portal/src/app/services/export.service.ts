@@ -229,18 +229,16 @@ export class ExportService {
   getExportFspInstructionsMutation({
     programId,
     toastService,
-    paymentTitle,
   }: {
     programId: Signal<number | string>;
     toastService: ToastService;
-    paymentTitle: Signal<string>;
   }): CreateMutationOptions<
     { data: Record<string, unknown>[]; fileName: string }[],
     Error,
-    { paymentId: string }
+    { paymentId: string; paymentTitle: string }
   > {
     return {
-      mutationFn: async ({ paymentId }) => {
+      mutationFn: async ({ paymentId, paymentTitle }) => {
         this.showStartExportToast(toastService);
 
         const exportResult = await this.queryClient.query(
@@ -251,7 +249,7 @@ export class ExportService {
         );
 
         return exportResult.map((fspInstructionPerProgramFspConfig) => {
-          const exportFileName = `payment#${paymentId}-${paymentTitle()}-${fspInstructionPerProgramFspConfig.fileNamePrefix}-fsp-instructions`;
+          const exportFileName = `payment#${paymentId}-${paymentTitle}-${fspInstructionPerProgramFspConfig.fileNamePrefix}-fsp-instructions`;
 
           return {
             data: fspInstructionPerProgramFspConfig.data,
