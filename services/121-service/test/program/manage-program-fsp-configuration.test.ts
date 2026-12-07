@@ -572,10 +572,16 @@ describe('Manage FSP-configurations', () => {
   it('should not delete existing program FSP-configuration because of active registrations with that config', async () => {
     // Arrange: the config cannot be deleted as long as non-deleted registrations use it, so an included registration is enough (no payment needed)
     programId = await createProgramWithFspConfigurations({ accessToken });
+    // The creator only gets Program Admin on a new program, which cannot import registrations
+    const registrationsAccessToken = await createAccessTokenWithPermissions({
+      permissions: Object.values(PermissionEnum),
+      adminAccessToken: accessToken,
+      programId,
+    });
     await seedIncludedRegistrations(
       [{ ...baseRegistrationCbe, referenceId: 'cbe-active-registrations' }],
       programId,
-      accessToken,
+      registrationsAccessToken,
     );
 
     // Act
