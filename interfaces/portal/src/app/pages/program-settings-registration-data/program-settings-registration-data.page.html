@@ -2,7 +2,7 @@
   <p-card class="mbe-4">
     <div class="mbe-1 flex items-center gap-x-2 min-block-9">
       <h2 i18n="@@page-title-program-settings-registration-integration">
-        Registration integration
+        Data source
       </h2>
     </div>
     <div class="mbe-6">
@@ -67,9 +67,9 @@
     </app-kobo-integration-card>
   </p-card>
 
-  @if (isKoboIntegrated()) {
-    <app-registration-questions-card [programId]="programId()" />
-  }
+  <!-- @if (isKoboIntegrated()) { -->
+  <app-registration-questions-card [programId]="programId()" />
+  <!-- } -->
 
   <app-access-groups-card [programId]="programId()" />
 </app-page-layout-program-settings>
