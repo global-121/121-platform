@@ -7,13 +7,13 @@
       >
         Program settings
       </h1>
-      <ul class="space-y-3">
+      <ul class="">
         @for (item of menuItems(); track $index) {
           @if (item.visible) {
             <li>
               <a
                 [routerLink]="item.routerLink"
-                class="txt-body-m hover:text-purple focus:text-purple flex cursor-pointer items-center gap-2 border-s border-s-transparent ps-1 font-semibold text-black"
+                class="txt-body-m hover:text-purple focus:text-purple flex cursor-pointer items-center gap-2 border-s border-s-transparent py-1.5 ps-1 font-semibold text-black"
                 [class.text-purple]="isParentActive(item.routerLink)"
                 [class.border-s-purple!]="isParentActive(item.routerLink)"
               >
@@ -24,15 +24,15 @@
                   <i class="pi pi-exclamation-circle text-orange-500"></i>
                 }
               </a>
-              <ul class="mbs-2 space-y-2 ps-8">
+              <ul class="mbs-2 mbe-2 ps-7.5">
                 @for (subItem of item.items; track $index) {
-                  @if (subItem.visible ?? true) {
+                  @if (isParentActive(item.routerLink)) {
                     <li>
                       <a
                         [routerLink]="subItem.routerLink"
                         routerLinkActive="font-semibold"
                         [routerLinkActiveOptions]="{ exact: true }"
-                        class="txt-body-m hover:text-purple focus:text-purple text-black"
+                        class="txt-body-m hover:text-purple focus:text-purple block cursor-pointer py-1 text-black"
                       >
                         {{ subItem.label }}
                       </a>

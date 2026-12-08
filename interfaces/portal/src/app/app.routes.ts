@@ -3,7 +3,11 @@ import { Routes } from '@angular/router';
 
 import { PermissionEnum } from '@121-service/src/user/enum/permission.enum';
 
-import { AppRoutes, ProgramMonitoringPaths } from '~/app-routes.const';
+import {
+  AppRoutes,
+  ProgramMonitoringPaths,
+  ProgramSettingsPaths,
+} from '~/app-routes.const';
 import { authGuard } from '~/guards/auth.guard';
 import { authCapabilitiesGuard } from '~/guards/auth-capabilities.guard';
 import { foundResourceGuard } from '~/guards/found-resource.guard';
@@ -170,7 +174,7 @@ export const routes: Routes = [
         title: $localize`:@@page-title-program-settings:Settings`,
         children: [
           {
-            path: AppRoutes.programSettingsInformation,
+            path: ProgramSettingsPaths.ProgramInformation,
             title:
               $localize`Program information` +
               ' | ' +
@@ -184,14 +188,13 @@ export const routes: Routes = [
                 permission: PermissionEnum.ProgramUPDATE,
                 fallbackRoute: [
                   AppRoutes.programSettings,
-                  AppRoutes.users,
-                  AppRoutes.programSettingsTeam,
+                  ProgramSettingsPaths.ProgramTeam,
                 ],
               }),
             ],
           },
           {
-            path: AppRoutes.programSettingsFsps,
+            path: ProgramSettingsPaths.Fsp,
             title:
               $localize`:@@page-title-program-settings-fsps:FSPs` +
               ' | ' +
@@ -214,7 +217,7 @@ export const routes: Routes = [
             ],
           },
           {
-            path: AppRoutes.programSettingsRegistrationData,
+            path: ProgramSettingsPaths.RegistrationData,
             title:
               $localize`:@@page-title-program-settings-registration-data:Registration data` +
               ' | ' +
@@ -233,7 +236,26 @@ export const routes: Routes = [
             ],
           },
           {
-            path: AppRoutes.users,
+            path: ProgramSettingsPaths.DataMapping,
+            title:
+              $localize`:@@page-title-program-settings-data-mapping:Data mapping` +
+              ' | ' +
+              $localize`:@@page-title-program-settings:Settings`,
+            loadComponent: () =>
+              import('~/pages/program-settings-data-mapping/program-settings-data-mapping.page').then(
+                (x) => x.ProgramSettingsDataMappingPageComponent,
+              ),
+            canActivate: [
+              programPermissionsGuard({
+                optionalPermissions: [
+                  PermissionEnum.ProgramKoboREAD,
+                  PermissionEnum.RegistrationREAD,
+                ],
+              }),
+            ],
+          },
+          {
+            path: ProgramSettingsPaths.ProgramTeam,
             canActivate: [
               programPermissionsGuard({
                 permission: PermissionEnum.AidWorkerProgramREAD,
@@ -243,10 +265,10 @@ export const routes: Routes = [
               {
                 path: ``,
                 pathMatch: 'full',
-                redirectTo: AppRoutes.programSettingsTeam,
+                redirectTo: ProgramSettingsPaths.ProgramTeam,
               },
               {
-                path: AppRoutes.programSettingsTeam,
+                path: ProgramSettingsPaths.ProgramTeam,
                 title:
                   $localize`:@@page-title-program-settings-team:Program team` +
                   ' | ' +
@@ -261,29 +283,29 @@ export const routes: Routes = [
                   }),
                 ],
               },
-              {
-                path: AppRoutes.programSettingsPaymentApproval,
-                title:
-                  $localize`:@@page-title-program-settings-payment-approval:Payment approval` +
-                  ' | ' +
-                  $localize`:@@page-title-program-settings:Settings`,
-                loadComponent: () =>
-                  import('~/pages/program-settings-payment-approval/program-settings-payment-approval.page').then(
-                    (x) => x.ProgramSettingsPaymentApprovalPageComponent,
-                  ),
-                canActivate: [
-                  programPermissionsGuard({
-                    permission: PermissionEnum.ProgramApprovalThresholdsREAD,
-                  }),
-                ],
-                canDeactivate: [pendingChangesGuard],
-              },
             ],
+          },
+          {
+            path: ProgramSettingsPaths.PaymentApproval,
+            title:
+              $localize`:@@page-title-program-settings-payment-approval:Payment approval` +
+              ' | ' +
+              $localize`:@@page-title-program-settings:Settings`,
+            loadComponent: () =>
+              import('~/pages/program-settings-payment-approval/program-settings-payment-approval.page').then(
+                (x) => x.ProgramSettingsPaymentApprovalPageComponent,
+              ),
+            canActivate: [
+              programPermissionsGuard({
+                permission: PermissionEnum.ProgramApprovalThresholdsREAD,
+              }),
+            ],
+            canDeactivate: [pendingChangesGuard],
           },
           {
             path: ``,
             pathMatch: 'full',
-            redirectTo: AppRoutes.programSettingsInformation,
+            redirectTo: ProgramSettingsPaths.ProgramInformation,
           },
         ],
       },

@@ -14,16 +14,21 @@ export enum AppRoutes {
   programRegistrations = 'registrations',
   programs = 'programs',
   programSettings = 'settings',
-  programSettingsFsps = 'fsps',
-  programSettingsInformation = 'information',
-  programSettingsPaymentApproval = 'payment-approval',
-  programSettingsRegistrationData = 'registration-data',
-  programSettingsTeam = 'team',
   registrationByReferenceId = 'registration-by-reference-id',
   registrationLookup = 'registration-lookup',
   snake = 'snake',
   userRoles = 'user-roles',
   users = 'users',
+}
+
+export enum ProgramSettingsPaths {
+  DataMapping = 'data-mapping',
+  Fsp = 'fsp',
+  MessageTemplates = 'message-templates',
+  PaymentApproval = 'payment-approval',
+  ProgramInformation = 'program-information',
+  ProgramTeam = 'program-team',
+  RegistrationData = 'registration-data',
 }
 
 // @TODO

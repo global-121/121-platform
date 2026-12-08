@@ -11,7 +11,7 @@ import { MenuItem } from 'primeng/api';
 
 import { PermissionEnum } from '@121-service/src/user/enum/permission.enum';
 
-import { AppRoutes } from '~/app-routes.const';
+import { AppRoutes, ProgramSettingsPaths } from '~/app-routes.const';
 import { PageLayoutComponent } from '~/components/page-layout/page-layout.component';
 import { injectFspConfigurations } from '~/domains/fsp-configuration/fsp-configuration.helper';
 import { AuthService } from '~/services/auth.service';
@@ -27,7 +27,6 @@ const BASE_URL = (programId: number | string) => [
   selector: 'app-page-layout-program-settings',
   imports: [PageLayoutComponent, RouterLink, RouterLinkActive],
   templateUrl: './page-layout-program-settings.component.html',
-  styles: ``,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PageLayoutProgramSettingsComponent {
@@ -52,22 +51,82 @@ export class PageLayoutProgramSettingsComponent {
           AppRoutes.program,
           this.programId(),
           AppRoutes.programSettings,
-          AppRoutes.programSettingsInformation,
+          ProgramSettingsPaths.ProgramInformation,
         ],
         visible: this.authService.hasPermission({
           programId: this.programId(),
           requiredPermission: PermissionEnum.ProgramUPDATE,
         }),
+        items: [
+          {
+            label: $localize`:@@page-title-program-settings-program-information-general:General`,
+          },
+          {
+            label: $localize`:@@page-title-program-settings-program-information-finance:Finance`,
+          },
+        ],
       },
       {
-        label: $localize`FSP integration`,
+        label: $localize`Registration data`,
+        icon: 'pi pi-file-edit',
+        routerLink: [
+          '/',
+          AppRoutes.program,
+          this.programId(),
+          AppRoutes.programSettings,
+          ProgramSettingsPaths.RegistrationData,
+        ],
+        visible: this.authService.hasSomePermission({
+          programId: this.programId(),
+          optionalPermissions: [
+            PermissionEnum.ProgramKoboREAD,
+            PermissionEnum.RegistrationREAD,
+          ],
+        }),
+        items: [
+          {
+            label: $localize`:@@page-title-program-settings-registration-data-data-source:Data source`,
+          },
+          {
+            label: $localize`:@@page-title-program-settings-registration-data-question-labels:Question labels`,
+          },
+        ],
+      },
+      {
+        label: $localize`Data mapping`,
+        icon: 'pi pi-sitemap',
+        routerLink: [
+          '/',
+          AppRoutes.program,
+          this.programId(),
+          AppRoutes.programSettings,
+          ProgramSettingsPaths.DataMapping,
+        ],
+        visible: this.authService.hasSomePermission({
+          programId: this.programId(),
+          optionalPermissions: [
+            PermissionEnum.ProgramKoboREAD,
+            PermissionEnum.RegistrationREAD,
+          ],
+        }),
+        items: [
+          {
+            label: $localize`:@@page-title-program-settings-data-mapping-full-name:Full name`,
+          },
+          {
+            label: $localize`:@@page-title-program-settings-data-mapping-deduplication:Deduplication`,
+          },
+        ],
+      },
+      {
+        label: $localize`FSP`,
         icon: 'pi pi-money-bill',
         routerLink: [
           '/',
           AppRoutes.program,
           this.programId(),
           AppRoutes.programSettings,
-          AppRoutes.programSettingsFsps,
+          ProgramSettingsPaths.Fsp,
         ],
         visible: this.authService.hasSomePermission({
           programId: this.programId(),
@@ -79,73 +138,34 @@ export class PageLayoutProgramSettingsComponent {
         showWarningIcon: this.notAllFspsIntegrated(),
       },
       {
-        label: $localize`Registration data`,
-        icon: 'pi pi-file-edit',
-        routerLink: [
-          '/',
-          AppRoutes.program,
-          this.programId(),
-          AppRoutes.programSettings,
-          AppRoutes.programSettingsRegistrationData,
-        ],
-        visible: this.authService.hasSomePermission({
-          programId: this.programId(),
-          optionalPermissions: [
-            PermissionEnum.ProgramKoboREAD,
-            PermissionEnum.RegistrationREAD,
-          ],
-        }),
-      },
-      {
-        label: $localize`:@@page-title-users:Users`,
+        label: $localize`:@@page-title-program-settings-program-team:Program team`,
         icon: 'pi pi-users',
         routerLink: [
           '/',
           AppRoutes.program,
           this.programId(),
           AppRoutes.programSettings,
-          AppRoutes.users,
-          AppRoutes.programSettingsTeam,
+          ProgramSettingsPaths.ProgramTeam,
         ],
         visible: this.authService.hasSomePermission({
           programId: this.programId(),
-          optionalPermissions: [
-            PermissionEnum.AidWorkerProgramREAD,
-            PermissionEnum.ProgramApprovalThresholdsREAD,
-          ],
+          optionalPermissions: [PermissionEnum.AidWorkerProgramREAD],
         }),
-        items: [
-          {
-            label: $localize`:@@page-title-program-settings-team:Program team`,
-            routerLink: [
-              '/',
-              AppRoutes.program,
-              this.programId(),
-              AppRoutes.programSettings,
-              AppRoutes.users,
-              AppRoutes.programSettingsTeam,
-            ],
-            visible: this.authService.hasPermission({
-              programId: this.programId(),
-              requiredPermission: PermissionEnum.AidWorkerProgramREAD,
-            }),
-          },
-          {
-            label: $localize`:@@page-title-program-settings-payment-approval:Payment approval`,
-            routerLink: [
-              '/',
-              AppRoutes.program,
-              this.programId(),
-              AppRoutes.programSettings,
-              AppRoutes.users,
-              AppRoutes.programSettingsPaymentApproval,
-            ],
-            visible: this.authService.hasPermission({
-              programId: this.programId(),
-              requiredPermission: PermissionEnum.ProgramApprovalThresholdsREAD,
-            }),
-          },
+      },
+      {
+        label: $localize`:@@page-title-program-settings-payment-approval:Payment approval`,
+        icon: 'pi pi-check-circle',
+        routerLink: [
+          '/',
+          AppRoutes.program,
+          this.programId(),
+          AppRoutes.programSettings,
+          ProgramSettingsPaths.PaymentApproval,
         ],
+        visible: this.authService.hasPermission({
+          programId: this.programId(),
+          requiredPermission: PermissionEnum.ProgramApprovalThresholdsREAD,
+        }),
       },
     ],
   );
