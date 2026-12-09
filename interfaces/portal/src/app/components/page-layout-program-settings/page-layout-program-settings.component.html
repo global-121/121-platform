@@ -1,49 +1,10 @@
 <app-page-layout [programId]="programId()">
   <div class="grid gap-4 inline-full md:grid-cols-10">
     <aside class="md:col-span-2">
-      <h1
-        i18n="@@page-heading-program-settings"
-        class="pbe-6"
-      >
-        Program settings
-      </h1>
-      <ul>
-        @for (item of menuItems(); track $index) {
-          @if (item.visible) {
-            <li>
-              <a
-                [routerLink]="item.routerLink"
-                class="txt-body-m hover:text-purple focus:text-purple flex cursor-pointer items-center gap-2 border-s border-s-transparent py-1.5 ps-1 ps-2 font-semibold text-black"
-                [class.text-purple]="isParentActive(item.routerLink)"
-                [class.border-s-purple!]="isParentActive(item.routerLink)"
-              >
-                <i [class]="item.icon"></i>
-                {{ item.label }}
-
-                @if (item.showWarningIcon) {
-                  <i class="pi pi-exclamation-circle text-orange-500"></i>
-                }
-              </a>
-              <ul class="mbs-2 mbe-2 ps-7.5">
-                @for (subItem of item.items; track $index) {
-                  @if (isParentActive(item.routerLink)) {
-                    <li>
-                      <a
-                        [routerLink]="subItem.routerLink"
-                        routerLinkActive="font-semibold"
-                        [routerLinkActiveOptions]="{ exact: true }"
-                        class="txt-body-m hover:text-purple focus:text-purple block cursor-pointer py-1 text-black"
-                      >
-                        {{ subItem.label }}
-                      </a>
-                    </li>
-                  }
-                }
-              </ul>
-            </li>
-          }
-        }
-      </ul>
+      <app-program-settings-menu
+        class="block md:sticky md:inset-bs-4"
+        [programId]="programId()"
+      ></app-program-settings-menu>
     </aside>
     <main class="md:col-span-6">
       <ng-content></ng-content>

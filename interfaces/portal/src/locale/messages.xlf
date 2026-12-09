@@ -2884,7 +2884,7 @@
         <source>Question labels</source>
       </trans-unit>
       <trans-unit id="page-title-program-settings-registration-integration" datatype="html">
-        <source>Registration integration</source>
+        <source>Data source</source>
       </trans-unit>
       <trans-unit id="page-title-program-settings-team" datatype="html">
         <source>Program team</source>
