@@ -24,7 +24,6 @@ export enum AppRoutes {
 export enum ProgramSettingsPaths {
   DataMapping = 'data-mapping',
   Fsp = 'fsp',
-  MessageTemplates = 'message-templates',
   PaymentApproval = 'payment-approval',
   ProgramInformation = 'program-information',
   ProgramTeam = 'program-team',
