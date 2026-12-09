@@ -19,6 +19,8 @@ import { observeActiveSection } from '~/components/page-layout-program-settings/
 import { injectFspConfigurations } from '~/domains/fsp-configuration/fsp-configuration.helper';
 import { AuthService } from '~/services/auth.service';
 
+const SCROLL_OBSERVER_PAUSE_FALLBACK_MS = 1500;
+
 const BASE_URL = (programId: number | string) => [
   '/',
   AppRoutes.program,
@@ -46,6 +48,8 @@ export class ProgramSettingsMenuComponent {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly activeSectionId = signal<string | undefined>(undefined);
+  private isScrollingToClickedSection = false;
+  private stopIgnoringScrollObserver?: () => void;
 
   // NOTE: Make sure to align the permissions used here with those used in the routing config in: `app.routes.ts`
   readonly menuItems = computed<{ showWarningIcon?: boolean } & MenuItem[]>(
@@ -187,11 +191,41 @@ export class ProgramSettingsMenuComponent {
       const stopObserving = observeActiveSection({
         sectionIds: this.activeParentSectionIds(),
         onActiveSectionChange: (sectionId) => {
+          if (this.isScrollingToClickedSection) {
+            return;
+          }
           this.activeSectionId.set(sectionId);
         },
       });
-      this.destroyRef.onDestroy(stopObserving);
+      this.destroyRef.onDestroy(() => {
+        stopObserving();
+        this.stopIgnoringScrollObserver?.();
+      });
     });
+  }
+
+  selectSection(sectionId: string | undefined) {
+    this.activeSectionId.set(sectionId);
+    this.ignoreScrollObserverUntilScrollEnds();
+  }
+
+  private ignoreScrollObserverUntilScrollEnds() {
+    this.stopIgnoringScrollObserver?.();
+    this.isScrollingToClickedSection = true;
+
+    const stop = () => {
+      window.clearTimeout(fallbackTimeoutId);
+      window.removeEventListener('scrollend', stop);
+      this.isScrollingToClickedSection = false;
+      this.stopIgnoringScrollObserver = undefined;
+    };
+    // `scrollend` never fires when the target is already in place
+    const fallbackTimeoutId = window.setTimeout(
+      stop,
+      SCROLL_OBSERVER_PAUSE_FALLBACK_MS,
+    );
+    window.addEventListener('scrollend', stop, { once: true });
+    this.stopIgnoringScrollObserver = stop;
   }
 
   private activeParentSectionIds(): string[] {

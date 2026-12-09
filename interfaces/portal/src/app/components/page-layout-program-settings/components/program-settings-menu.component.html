@@ -28,7 +28,7 @@
                 <a
                   [routerLink]="[]"
                   [fragment]="subItem.id"
-                  (click)="activeSectionId.set(subItem.id)"
+                  (click)="selectSection(subItem.id)"
                   [class.font-semibold]="activeSectionId() === subItem.id"
                   class="txt-body-m hover:text-purple focus:text-purple block cursor-pointer py-1 text-black"
                 >
