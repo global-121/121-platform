@@ -168,6 +168,16 @@ export class ProgramSettingsMenuComponent {
           programId: this.programId(),
           optionalPermissions: [PermissionEnum.AidWorkerProgramREAD],
         }),
+        items: [
+          {
+            id: 'access-groups',
+            label: $localize`Access groups`,
+          },
+          {
+            id: 'program-team',
+            label: $localize`:@@page-title-program-settings-team:Program team`,
+          },
+        ],
       },
       {
         label: $localize`:@@page-title-program-settings-payment-approval:Payment approval`,

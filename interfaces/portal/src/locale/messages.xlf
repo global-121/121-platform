@@ -321,6 +321,9 @@
       <trans-unit id="2233560223291461480" datatype="html">
         <source>Manual</source>
       </trans-unit>
+      <trans-unit id="2236111117370390926" datatype="html">
+        <source>DISCUSS: IF WE DON&apos;T SHOW IT, THE USER WILL NOT KNOW IT&apos;S HERE</source>
+      </trans-unit>
       <trans-unit id="2237091885146155993" datatype="html">
         <source>View transaction history</source>
       </trans-unit>
@@ -922,6 +925,9 @@
       </trans-unit>
       <trans-unit id="4251717932939684100" datatype="html">
         <source>Sender phone number</source>
+      </trans-unit>
+      <trans-unit id="4266876095969348826" datatype="html">
+        <source>Access groups are defined in the Access groups section above. You can limit the registrations your team member has access to by assigning the appropriate group.</source>
       </trans-unit>
       <trans-unit id="4273825032754891897" datatype="html">
         <source>* To use a subscope type a dot between the scope and subscope (e.g. <x ctype="x-code" equiv-text="&lt;code&gt;" id="START_TAG_CODE"/>amsterdam.west<x ctype="x-code" equiv-text="&lt;/code&gt;" id="CLOSE_TAG_CODE"/>)</source>
@@ -1976,9 +1982,6 @@
       </trans-unit>
       <trans-unit id="8121141462865337916" datatype="html">
         <source>Phone number</source>
-      </trans-unit>
-      <trans-unit id="8129562959836176355" datatype="html">
-        <source>Access groups are defined in the Registration data section of settings. You can limit the registrations your team member has access to by assigning the appropriate group.</source>
       </trans-unit>
       <trans-unit id="8135595255350159325" datatype="html">
         <source>No Programs found</source>

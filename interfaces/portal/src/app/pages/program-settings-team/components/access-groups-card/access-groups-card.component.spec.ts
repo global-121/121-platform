@@ -11,7 +11,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PermissionEnum } from '@121-service/src/user/enum/permission.enum';
 
 import { ProgramApiService } from '~/domains/program/program.api.service';
-import { AccessGroupsCardComponent } from '~/pages/program-settings-registration-data/components/access-groups-card/access-groups-card.component';
+import { AccessGroupsCardComponent } from '~/pages/program-settings-team/components/access-groups-card/access-groups-card.component';
 import { AuthService } from '~/services/auth.service';
 import { ToastService } from '~/services/toast.service';
 import { TrackingService } from '~/services/tracking/tracking.service';

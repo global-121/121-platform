@@ -70,11 +70,13 @@
     </app-kobo-integration-card>
   </p-card>
 
-  @if (isKoboIntegrated()) {
-    <app-registration-questions-card
-      id="question-labels"
-      class="block"
-      [programId]="programId()"
-    />
-  }
+  <div i18n>DISCUSS: IF WE DON'T SHOW IT, THE USER WILL NOT KNOW IT'S HERE</div>
+
+  <!-- @if (isKoboIntegrated()) { -->
+  <app-registration-questions-card
+    id="question-labels"
+    class="block"
+    [programId]="programId()"
+  />
+  <!-- } -->
 </app-page-layout-program-settings>
