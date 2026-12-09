@@ -108,7 +108,9 @@ export class ExportService {
           this.programApiService.getCbeAccountsReport(programId)(),
         );
       },
-      onSuccess: this.downloadService.downloadArrayToXlsx.bind(this),
+      onSuccess: this.downloadService.downloadArrayToXlsx.bind(
+        this.downloadService,
+      ),
     };
   }
 
@@ -127,7 +129,9 @@ export class ExportService {
           )(),
         );
       },
-      onSuccess: this.downloadService.downloadArrayToXlsx.bind(this),
+      onSuccess: this.downloadService.downloadArrayToXlsx.bind(
+        this.downloadService,
+      ),
     };
   }
 
@@ -218,20 +222,23 @@ export class ExportService {
           throw error;
         }
       },
-      onSuccess: this.downloadService.downloadFile.bind(this),
+      onSuccess: this.downloadService.downloadFile.bind(this.downloadService),
     };
   }
 
-  getExportFspInstructionsMutation(
-    programId: Signal<number | string>,
-    toastService: ToastService,
-  ): CreateMutationOptions<
+  getExportFspInstructionsMutation({
+    programId,
+    toastService,
+  }: {
+    programId: Signal<number | string>;
+    toastService: ToastService;
+  }): CreateMutationOptions<
     { data: Record<string, unknown>[]; fileName: string }[],
     Error,
-    { paymentId: string }
+    { paymentId: string; paymentTitle: string }
   > {
     return {
-      mutationFn: async ({ paymentId }) => {
+      mutationFn: async ({ paymentId, paymentTitle }) => {
         this.showStartExportToast(toastService);
 
         const exportResult = await this.queryClient.query(
@@ -242,7 +249,7 @@ export class ExportService {
         );
 
         return exportResult.map((fspInstructionPerProgramFspConfig) => {
-          const exportFileName = `payment#${paymentId}-${fspInstructionPerProgramFspConfig.fileNamePrefix}-fsp-instructions`;
+          const exportFileName = `payment#${paymentId}-${paymentTitle}-${fspInstructionPerProgramFspConfig.fileNamePrefix}-fsp-instructions`;
 
           return {
             data: fspInstructionPerProgramFspConfig.data,
