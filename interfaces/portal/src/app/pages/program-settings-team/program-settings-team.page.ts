@@ -28,12 +28,18 @@ import { QueryTableColumn } from '~/components/query-table/query-table.types';
 import { ProgramApiService } from '~/domains/program/program.api.service';
 import { programHasAccessGroups } from '~/domains/program/program.helper';
 import { ProgramUserWithRolesLabel } from '~/domains/program/program.model';
+import { AccessGroupsCardComponent } from '~/pages/program-settings-registration-data/components/access-groups-card/access-groups-card.component';
 import { AddProgramTeamUserDialogComponent } from '~/pages/program-settings-team/components/add-program-team-user-dialog/add-program-team-user-dialog.component';
 import { AccessGroupLabelService } from '~/services/access-group-label.service';
 import { AuthService } from '~/services/auth.service';
 import { RtlHelperService } from '~/services/rtl-helper.service';
 import { ToastService } from '~/services/toast.service';
-import { InfoTooltipTrackingName } from '~/services/tracking/tracking.enums';
+import {
+  InfoTooltipTrackingName,
+  TrackingAction,
+  TrackingCategory,
+} from '~/services/tracking/tracking.enums';
+import { TrackingEvent } from '~/services/tracking/tracking-event.interface';
 import { TranslatableStringService } from '~/services/translatable-string.service';
 
 export interface AccessGroupAttribute {
@@ -64,6 +70,7 @@ const ADMIN_ACCESS_TO_ALL_GROUPS_TOOLTIP: InfoTooltipData = {
     FormDialogComponent,
     PageLayoutProgramSettingsComponent,
     CardModule,
+    AccessGroupsCardComponent,
   ],
   providers: [ToastService],
   templateUrl: './program-settings-team.page.html',
@@ -79,6 +86,13 @@ export class ProgramSettingsTeamPageComponent {
   private toastService = inject(ToastService);
   private translatableStringService = inject(TranslatableStringService);
   private accessGroupLabelService = inject(AccessGroupLabelService);
+
+  readonly trackSaveEventPayloads: TrackingEvent[] = [
+    {
+      category: TrackingCategory.programSettings,
+      action: TrackingAction.programSettingsAccessGroupsSaveButtonClick,
+    },
+  ];
 
   readonly addUserDialog =
     viewChild.required<AddProgramTeamUserDialogComponent>('addUserDialog');

@@ -70,13 +70,11 @@
     </app-kobo-integration-card>
   </p-card>
 
-  <!-- @if (isKoboIntegrated()) { -->
-  <app-registration-questions-card
-    id="question-labels"
-    class="block"
-    [programId]="programId()"
-  />
-  <!-- } -->
-
-  <app-access-groups-card [programId]="programId()" />
+  @if (isKoboIntegrated()) {
+    <app-registration-questions-card
+      id="question-labels"
+      class="block"
+      [programId]="programId()"
+    />
+  }
 </app-page-layout-program-settings>
