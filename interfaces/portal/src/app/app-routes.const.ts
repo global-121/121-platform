@@ -21,7 +21,7 @@ export enum AppRoutes {
   users = 'users',
 }
 
-export enum ProgramSettingsPaths {
+export enum ProgramSettingsRoutes {
   DataMapping = 'data-mapping',
   Fsp = 'fsp',
   PaymentApproval = 'payment-approval',

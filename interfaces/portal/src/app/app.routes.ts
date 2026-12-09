@@ -6,7 +6,7 @@ import { PermissionEnum } from '@121-service/src/user/enum/permission.enum';
 import {
   AppRoutes,
   ProgramMonitoringPaths,
-  ProgramSettingsPaths,
+  ProgramSettingsRoutes,
 } from '~/app-routes.const';
 import { authGuard } from '~/guards/auth.guard';
 import { authCapabilitiesGuard } from '~/guards/auth-capabilities.guard';
@@ -174,7 +174,7 @@ export const routes: Routes = [
         title: $localize`:@@page-title-program-settings:Settings`,
         children: [
           {
-            path: ProgramSettingsPaths.ProgramInformation,
+            path: ProgramSettingsRoutes.ProgramInformation,
             title:
               $localize`Program information` +
               ' | ' +
@@ -188,13 +188,13 @@ export const routes: Routes = [
                 permission: PermissionEnum.ProgramUPDATE,
                 fallbackRoute: [
                   AppRoutes.programSettings,
-                  ProgramSettingsPaths.ProgramTeam,
+                  ProgramSettingsRoutes.ProgramTeam,
                 ],
               }),
             ],
           },
           {
-            path: ProgramSettingsPaths.Fsp,
+            path: ProgramSettingsRoutes.Fsp,
             title:
               $localize`:@@page-title-program-settings-fsps:FSPs` +
               ' | ' +
@@ -217,7 +217,7 @@ export const routes: Routes = [
             ],
           },
           {
-            path: ProgramSettingsPaths.RegistrationData,
+            path: ProgramSettingsRoutes.RegistrationData,
             title:
               $localize`:@@page-title-program-settings-registration-data:Registration data` +
               ' | ' +
@@ -236,7 +236,7 @@ export const routes: Routes = [
             ],
           },
           {
-            path: ProgramSettingsPaths.DataMapping,
+            path: ProgramSettingsRoutes.DataMapping,
             title:
               $localize`:@@page-title-program-settings-data-mapping:Data mapping` +
               ' | ' +
@@ -255,38 +255,23 @@ export const routes: Routes = [
             ],
           },
           {
-            path: ProgramSettingsPaths.ProgramTeam,
+            path: ProgramSettingsRoutes.ProgramTeam,
+            title:
+              $localize`:@@page-title-program-settings-team:Program team` +
+              ' | ' +
+              $localize`:@@page-title-program-settings:Settings`,
+            loadComponent: () =>
+              import('~/pages/program-settings-team/program-settings-team.page').then(
+                (x) => x.ProgramSettingsTeamPageComponent,
+              ),
             canActivate: [
               programPermissionsGuard({
                 permission: PermissionEnum.AidWorkerProgramREAD,
               }),
             ],
-            children: [
-              {
-                path: ``,
-                pathMatch: 'full',
-                redirectTo: ProgramSettingsPaths.ProgramTeam,
-              },
-              {
-                path: ProgramSettingsPaths.ProgramTeam,
-                title:
-                  $localize`:@@page-title-program-settings-team:Program team` +
-                  ' | ' +
-                  $localize`:@@page-title-program-settings:Settings`,
-                loadComponent: () =>
-                  import('~/pages/program-settings-team/program-settings-team.page').then(
-                    (x) => x.ProgramSettingsTeamPageComponent,
-                  ),
-                canActivate: [
-                  programPermissionsGuard({
-                    permission: PermissionEnum.AidWorkerProgramREAD,
-                  }),
-                ],
-              },
-            ],
           },
           {
-            path: ProgramSettingsPaths.PaymentApproval,
+            path: ProgramSettingsRoutes.PaymentApproval,
             title:
               $localize`:@@page-title-program-settings-payment-approval:Payment approval` +
               ' | ' +
@@ -305,7 +290,7 @@ export const routes: Routes = [
           {
             path: ``,
             pathMatch: 'full',
-            redirectTo: ProgramSettingsPaths.ProgramInformation,
+            redirectTo: ProgramSettingsRoutes.ProgramInformation,
           },
         ],
       },

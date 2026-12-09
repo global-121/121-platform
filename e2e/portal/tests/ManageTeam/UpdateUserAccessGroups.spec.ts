@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 
+import { ProgramSettingsRoutes } from '@121-portal/app/app-routes.const';
 import { env } from '@121-service/src/env';
 import { SeedScript } from '@121-service/src/scripts/enum/seed-script.enum';
 import {
@@ -17,9 +18,6 @@ import {
   accessGroupLevelAttributeNames,
   accessGroupLevelAttributes,
 } from '../../helpers/accessGroupLevelAttributes';
-
-const programTeamPagePathCbe = `/program/${programIdCbe}/settings/users/team`;
-const programTeamPagePathWesteros = `/program/${programIdWesteros}/settings/users/team`;
 
 const newUserEmail = 'access-group-user@example.org';
 const newUserRole = 'Only CREATE registrations';
@@ -67,9 +65,13 @@ test.beforeEach(
 
 test('Set access groups when adding a user to the program team', async ({
   programTeamPage,
+  basePage,
 }) => {
   await test.step('Navigate to the program team page', async () => {
-    await programTeamPage.goto(programTeamPagePathCbe);
+    await basePage.goToSettingsSectionByProgramId({
+      programId: programIdCbe,
+      section: ProgramSettingsRoutes.ProgramTeam,
+    });
   });
 
   await test.step('Add the user with access groups for the first two levels', async () => {
@@ -96,7 +98,10 @@ test('Update and clear the access groups of a program team member', async ({
   programTeamPage,
 }) => {
   await test.step('Navigate to the program team page', async () => {
-    await programTeamPage.goto(programTeamPagePathCbe);
+    await programTeamPage.goToSettingsSectionByProgramId({
+      programId: programIdCbe,
+      section: ProgramSettingsRoutes.ProgramTeam,
+    });
   });
 
   await test.step('Validate the team member has no access groups yet', async () => {
@@ -148,9 +153,13 @@ test('Update and clear the access groups of a program team member', async ({
 
 test('User cannot change their own access groups', async ({
   programTeamPage,
+  basePage,
 }) => {
   await test.step('Navigate to the program team page and edit own user', async () => {
-    await programTeamPage.goto(programTeamPagePathCbe);
+    await basePage.goToSettingsSectionByProgramId({
+      programId: programIdCbe,
+      section: ProgramSettingsRoutes.ProgramTeam,
+    });
     await programTeamPage.editUser({ userEmail: ownEmail });
   });
 
@@ -162,9 +171,13 @@ test('User cannot change their own access groups', async ({
 
 test('Access group fields are hidden for a program without access group levels', async ({
   programTeamPage,
+  basePage,
 }) => {
   await test.step('Navigate to the program team page of a program without access group levels', async () => {
-    await programTeamPage.goto(programTeamPagePathWesteros);
+    await basePage.goToSettingsSectionByProgramId({
+      programId: programIdWesteros,
+      section: ProgramSettingsRoutes.ProgramTeam,
+    });
   });
 
   await test.step('Validate the access group form is hidden when adding a user', async () => {

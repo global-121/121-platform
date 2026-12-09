@@ -4,6 +4,8 @@ import path from 'node:path';
 import { Locator, Page } from 'playwright';
 import * as XLSX from 'xlsx';
 
+import { ProgramSettingsRoutes } from '@121-portal/app/app-routes.const';
+
 import { PrimeNGDropdown } from '@121-e2e/portal/components/PrimeNGDropdown';
 import TableComponent from '@121-e2e/portal/components/TableComponent';
 
@@ -279,6 +281,16 @@ class BasePage {
         console.log(`Click failed. Retrying... Attempt ${i + 1}/${retries}`);
       }
     }
+  }
+
+  async goToSettingsSectionByProgramId({
+    programId,
+    section,
+  }: {
+    programId: number;
+    section: ProgramSettingsRoutes;
+  }) {
+    return this.page.goto(`/program/${programId}/settings/${section}`);
   }
 
   async selectDropdownOption({
