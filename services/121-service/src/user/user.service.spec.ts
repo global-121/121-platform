@@ -17,10 +17,13 @@ import { UserRoleEntity } from '@121-service/src/user/entities/user-role.entity'
 import { LoginOneTimePasswordAuditEventName } from '@121-service/src/user/enum/login-one-time-password-audit-event-name.enum';
 import { LoginOneTimePasswordRequestOutcome } from '@121-service/src/user/enum/login-one-time-password-request-outcome.enum';
 import { LoginOneTimePasswordUserFailureReason } from '@121-service/src/user/enum/login-one-time-password-user-failure-reason.enum';
+import { MachineUserAuditEventName } from '@121-service/src/user/enum/machine-user-audit-event-name.enum';
 import { PermissionEnum } from '@121-service/src/user/enum/permission.enum';
 import { DefaultUserRole } from '@121-service/src/user/enum/user-role.enum';
+import { UserType } from '@121-service/src/user/enum/user-type-enum';
 import { UserService } from '@121-service/src/user/user.service';
 import { UserAccessGroupAssignmentsService } from '@121-service/src/user/user-access-group-assignments/user-access-group-assignments.service';
+import { UserApiKeysService } from '@121-service/src/user/user-api-keys/user-api-keys.service';
 import { UserEmailsService } from '@121-service/src/user/user-emails/user-emails.service';
 import { OneTimePasswordVerificationFailureReason } from '@121-service/src/user/user-one-time-password/enum/one-time-password-verification-failure-reason.enum';
 import { UserOneTimePasswordsService } from '@121-service/src/user/user-one-time-password/user-one-time-passwords.service';
@@ -42,6 +45,7 @@ describe('UserService', () => {
   let userAccessGroupAssignmentsService: jest.Mocked<UserAccessGroupAssignmentsService>;
   let userEmailsService: UserEmailsService;
   let userOneTimePasswordsService: UserOneTimePasswordsService;
+  let userApiKeysService: UserApiKeysService;
   let azureLogService: AzureLogService;
 
   const mockRequest = {
@@ -104,6 +108,10 @@ describe('UserService', () => {
           useValue: { createOneTimePassword: jest.fn(), verifyOneTimePassword: jest.fn() },
         },
         {
+          provide: UserApiKeysService,
+          useValue: { generateApiKey: jest.fn() },
+        },
+        {
           provide: AzureLogService,
           useValue: { logError: jest.fn(), trackEvent: jest.fn() },
         },
@@ -131,7 +139,71 @@ describe('UserService', () => {
     );
     userEmailsService = module.get<UserEmailsService>(UserEmailsService);
     userOneTimePasswordsService = module.get<UserOneTimePasswordsService>(UserOneTimePasswordsService);
+    userApiKeysService = module.get<UserApiKeysService>(UserApiKeysService);
     azureLogService = module.get<AzureLogService>(AzureLogService);
+  });
+
+  describe('Creating a machine user', () => {
+    beforeEach(() => {
+      jest.spyOn(userRepository, 'createQueryBuilder').mockReturnValue({
+        where: jest.fn().mockReturnThis(),
+        getOne: jest.fn().mockResolvedValue(null),
+      } as never);
+      jest
+        .spyOn(userRepository, 'save')
+        .mockImplementation(
+          async (user) => ({ ...user, id: 7 }) as unknown as UserEntity,
+        );
+      jest.spyOn(userApiKeysService, 'generateApiKey').mockReturnValue({
+        apiKey: 'plaintext-api-key',
+        hashedApiKey: 'hashed-api-key',
+      });
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('logs who created the machine user, without the API key', async () => {
+      // Act
+      await service.createMachineUser({
+        username: 'espo-connector',
+        createdByUserId: 1,
+      });
+
+      // Assert
+      expect(azureLogService.trackEvent).toHaveBeenCalledWith({
+        name: MachineUserAuditEventName.created,
+        properties: { userId: '7', createdByUserId: '1' },
+      });
+    });
+  });
+
+  describe('Logging in with a password', () => {
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('rejects a machine user', async () => {
+      // Arrange
+      jest.spyOn(userRepository, 'createQueryBuilder').mockReturnValue({
+        addSelect: jest.fn().mockReturnThis(),
+        where: jest.fn().mockReturnThis(),
+        getOne: jest.fn().mockResolvedValue({
+          id: 1,
+          salt: 'salt',
+          userType: UserType.machine,
+        } as UserEntity),
+      } as never);
+
+      // Act & Assert
+      await expect(
+        service.matchPassword({
+          username: 'espo-connector',
+          password: 'any-password',
+        }),
+      ).rejects.toMatchObject({ status: HttpStatus.UNAUTHORIZED });
+    });
   });
 
   describe('Requesting a login one-time password', () => {
@@ -141,6 +213,7 @@ describe('UserService', () => {
       username: 'user@example.org',
       displayName: 'Jane',
       isEntraUser: false,
+      userType: UserType.aidWorker,
     } as UserEntity;
 
     const requestLoginOneTimePasswordAndWait = async ({
@@ -201,6 +274,25 @@ describe('UserService', () => {
 
       // Assert
       expect(userEmailsService.sendLoginOneTimePassword).not.toHaveBeenCalled();
+    });
+
+    it('does not create or email a one-time password for a machine user', async () => {
+      // Arrange
+      jest.spyOn(userRepository, 'findOne').mockResolvedValue({
+        ...existingUser,
+        userType: UserType.machine,
+      } as UserEntity);
+
+      // Act
+      await requestLoginOneTimePasswordAndWait({ username: 'espo-connector' });
+
+      // Assert
+      expect(userOneTimePasswordsService.createOneTimePassword).not.toHaveBeenCalled();
+      expect(userEmailsService.sendLoginOneTimePassword).not.toHaveBeenCalled();
+      expect(azureLogService.trackEvent).toHaveBeenCalledWith({
+        name: LoginOneTimePasswordAuditEventName.requested,
+        properties: { outcome: LoginOneTimePasswordRequestOutcome.unknownUser },
+      });
     });
 
     it('does not create or email a one-time password for a user who signs in with Entra', async () => {
@@ -363,6 +455,7 @@ describe('UserService', () => {
         username: 'user@example.org',
         displayName: 'Jane',
         isEntraUser: false,
+        userType: UserType.aidWorker,
         admin: false,
         isOrganizationAdmin: false,
         ...overrides,
@@ -437,6 +530,23 @@ describe('UserService', () => {
       ).rejects.toThrow(
         new HttpException('Unauthorized', HttpStatus.UNAUTHORIZED),
       );
+    });
+
+    it('rejects a machine user, even with a valid one-time password', async () => {
+      // Arrange
+      jest
+        .spyOn(userRepository, 'findOne')
+        .mockResolvedValue(buildExistingUser({ userType: UserType.machine }));
+
+      // Act & Assert
+      await expect(
+        service.loginWithOneTimePassword({ username: 'espo-connector', oneTimePassword }),
+      ).rejects.toMatchObject({ status: HttpStatus.UNAUTHORIZED });
+      expect(userOneTimePasswordsService.verifyOneTimePassword).not.toHaveBeenCalled();
+      expect(azureLogService.trackEvent).toHaveBeenCalledWith({
+        name: LoginOneTimePasswordAuditEventName.failed,
+        properties: { reason: LoginOneTimePasswordUserFailureReason.unknownUser },
+      });
     });
 
     it('rejects a user who signs in with Entra, even with a valid one-time password', async () => {
@@ -1206,6 +1316,7 @@ describe('UserService', () => {
         username: 'test@example.com',
         password: 'wrongHashedPassword',
         salt: 'salt',
+        userType: UserType.aidWorker,
       };
       jest.spyOn(userRepository, 'findOne').mockResolvedValue(mockUser as any);
 
@@ -1244,6 +1355,7 @@ describe('UserService', () => {
         username: 'test@example.com',
         password: 'currentHashedPassword',
         salt: 'currentSalt',
+        userType: UserType.aidWorker,
       };
       jest.spyOn(userRepository, 'findOne').mockResolvedValue(mockUser as any);
 
@@ -1302,6 +1414,7 @@ describe('UserService', () => {
         username: 'test@example.com',
         password: 'currentHashedPassword',
         salt: 'currentSalt',
+        userType: UserType.aidWorker,
       };
       jest.spyOn(userRepository, 'findOne').mockResolvedValue(mockUser as any);
 
@@ -1521,6 +1634,27 @@ describe('UserService', () => {
         service.changePasswordWithoutCurrentPassword(mockChangePasswordDto),
       ).rejects.toThrow(
         new HttpException('User not found', HttpStatus.NOT_FOUND),
+      );
+
+      expect(userRepository.save).not.toHaveBeenCalled();
+      expect(userEmailsService.sendPasswordReset).not.toHaveBeenCalled();
+    });
+
+    it('should throw HttpException when the user is a machine user', async () => {
+      // Arrange
+      jest.spyOn(userRepository, 'findOne').mockResolvedValue({
+        ...mockUser,
+        userType: UserType.machine,
+      } as UserEntity);
+
+      // Act & Assert
+      await expect(
+        service.changePasswordWithoutCurrentPassword(mockChangePasswordDto),
+      ).rejects.toThrow(
+        new HttpException(
+          'Machine users do not have a password',
+          HttpStatus.BAD_REQUEST,
+        ),
       );
 
       expect(userRepository.save).not.toHaveBeenCalled();

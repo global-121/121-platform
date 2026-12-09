@@ -49,11 +49,16 @@ import { UserRoleEntity } from '@121-service/src/user/entities/user-role.entity'
 import { LoginOneTimePasswordAuditEventName } from '@121-service/src/user/enum/login-one-time-password-audit-event-name.enum';
 import { LoginOneTimePasswordRequestOutcome } from '@121-service/src/user/enum/login-one-time-password-request-outcome.enum';
 import { LoginOneTimePasswordUserFailureReason } from '@121-service/src/user/enum/login-one-time-password-user-failure-reason.enum';
+import { MachineUserAuditEventName } from '@121-service/src/user/enum/machine-user-audit-event-name.enum';
 import { PermissionEnum } from '@121-service/src/user/enum/permission.enum';
 import { DefaultUserRole } from '@121-service/src/user/enum/user-role.enum';
 import { UserType } from '@121-service/src/user/enum/user-type-enum';
+import { CreateMachineUserParams } from '@121-service/src/user/interfaces/create-machine-user-params.interface';
+import { CreateMachineUserResult } from '@121-service/src/user/interfaces/create-machine-user-result.interface';
 import { UserData, UserRO } from '@121-service/src/user/user.interface';
 import { UserAccessGroupAssignmentsService } from '@121-service/src/user/user-access-group-assignments/user-access-group-assignments.service';
+import { UserApiKeyEntity } from '@121-service/src/user/user-api-keys/user-api-key.entity';
+import { UserApiKeysService } from '@121-service/src/user/user-api-keys/user-api-keys.service';
 import { UserEmailsService } from '@121-service/src/user/user-emails/user-emails.service';
 import { ONE_TIME_PASSWORD_EXPIRATION_MINUTES } from '@121-service/src/user/user-one-time-password/user-one-time-password.const';
 import { UserOneTimePasswordsService } from '@121-service/src/user/user-one-time-password/user-one-time-passwords.service';
@@ -77,6 +82,7 @@ export class UserService {
     private readonly userAccessGroupAssignmentsService: UserAccessGroupAssignmentsService,
     private readonly assignmentRepository: ProgramAidworkerAssignmentRepository,
     private readonly userOneTimePasswordsService: UserOneTimePasswordsService,
+    private readonly userApiKeysService: UserApiKeysService,
     private readonly azureLogService: AzureLogService,
   ) {}
 
@@ -127,7 +133,7 @@ export class UserService {
       where: { username: Equal(email) },
     });
 
-    if (!user) {
+    if (!user || user.userType !== UserType.aidWorker) {
       this.trackLoginOneTimePasswordEvent({
         name: LoginOneTimePasswordAuditEventName.requested,
         details: { outcome: LoginOneTimePasswordRequestOutcome.unknownUser },
@@ -244,7 +250,7 @@ export class UserService {
       where: { username: Equal(username.toLowerCase()) },
     });
 
-    if (!userEntity) {
+    if (!userEntity || userEntity.userType !== UserType.aidWorker) {
       this.trackLoginOneTimePasswordEvent({
         name: LoginOneTimePasswordAuditEventName.failed,
         details: { reason: LoginOneTimePasswordUserFailureReason.unknownUser },
@@ -560,12 +566,41 @@ export class UserService {
     }
   }
 
+  public async createMachineUser({
+    username,
+    createdByUserId,
+  }: CreateMachineUserParams): Promise<CreateMachineUserResult> {
+    const { apiKey, hashedApiKey } = this.userApiKeysService.generateApiKey();
+    const userEntity = await this.create(
+      username,
+      null,
+      this.generateStrongPassword(),
+      UserType.machine,
+      false,
+      hashedApiKey,
+    );
+    this.azureLogService.trackEvent({
+      name: MachineUserAuditEventName.created,
+      properties: {
+        userId: String(userEntity.id),
+        createdByUserId: String(createdByUserId),
+      },
+    });
+
+    return {
+      id: userEntity.id,
+      username: userEntity.username as string,
+      apiKey,
+    };
+  }
+
   public async create(
     username: string,
     displayName: string | null,
     password: string,
     userType: UserType,
     isEntraUser = false,
+    hashedApiKey?: string,
   ): Promise<UserEntity> {
     username = username.toLowerCase();
     // check uniqueness of email
@@ -590,6 +625,11 @@ export class UserService {
     newUser.userType = userType;
     newUser.isEntraUser = isEntraUser;
     newUser.displayName = displayName || username.split('@')[0];
+    if (hashedApiKey) {
+      const userApiKey = new UserApiKeyEntity();
+      userApiKey.apiKey = hashedApiKey;
+      newUser.userApiKey = userApiKey;
+    }
     return await this.userRepository.save(newUser);
   }
 
@@ -854,6 +894,7 @@ export class UserService {
     });
 
     await this.assignmentRepository.remove(user.programAssignments);
+    await this.userApiKeysService.deleteApiKey({ userId });
 
     try {
       return await this.userRepository.remove(user);
@@ -1067,7 +1108,7 @@ export class UserService {
       .where({ username })
       .getOne();
 
-    if (!saltCheck) {
+    if (!saltCheck || saltCheck.userType !== UserType.aidWorker) {
       throw new HttpException('Unauthorized', HttpStatus.UNAUTHORIZED);
     }
 
@@ -1365,6 +1406,12 @@ export class UserService {
     });
     if (!user || !user.username) {
       throw new HttpException('User not found', HttpStatus.NOT_FOUND);
+    }
+    if (user.userType === UserType.machine) {
+      throw new HttpException(
+        'Machine users do not have a password',
+        HttpStatus.BAD_REQUEST,
+      );
     }
     user.salt = this.generateSalt();
     const password = this.generateStrongPassword();
