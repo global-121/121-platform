@@ -72,7 +72,7 @@ test('Block start payment with duplicates', async ({
       selection: 'Duplicate',
     });
 
-    await paymentPage.table.validateWaitForTableRowCount({
+    await paymentPage.table.waitForRows({
       expectedRowCount: 2,
     });
   });

@@ -90,7 +90,7 @@ test("All elements of Monitoring's `Data Changes` sub-page display correct data 
         selection: fieldName,
       });
       // Validate that only one row is displayed after filtering
-      await tableComponent.validateWaitForTableRowCount({
+      await tableComponent.waitForRows({
         expectedRowCount: 1,
       });
       // Get expected values with language conversion if needed

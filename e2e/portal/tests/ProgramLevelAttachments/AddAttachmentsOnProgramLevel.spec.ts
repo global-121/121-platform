@@ -70,7 +70,7 @@ test.describe('Attachments on Program Level', () => {
     });
 
     await test.step('Validate uploaded files', async () => {
-      await tableComponent.validateWaitForTableRowCount({
+      await tableComponent.waitForRows({
         expectedRowCount: 4,
       });
       const fileNamesArray = await tableComponent.getTextArrayFromColumn(2); // Column 2 is the 'Name' column

@@ -57,7 +57,7 @@ test.describe('Attachments on Program Level with Scope', () => {
       });
 
       await test.step('Validate uploaded files', async () => {
-        await tableComponent.waitForLoaded(1);
+        await tableComponent.waitForRows({ expectedRowCount: 1 });
 
         const scopeColumnIndex =
           await tableComponent.getColumnIndexByHeaderText('Scope');
@@ -84,7 +84,7 @@ test.describe('Attachments on Program Level with Scope', () => {
     });
 
     await test.step('Validate all uploaded files are visible for admin user', async () => {
-      await tableComponent.waitForLoaded(2); // Admin should see both files uploaded by the scoped users
+      await tableComponent.waitForRows({ expectedRowCount: 2 }); // Admin should see both files uploaded by the scoped users
 
       const scopeColumnIndex =
         await tableComponent.getColumnIndexByHeaderText('Scope');

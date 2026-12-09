@@ -34,14 +34,18 @@ class UsersPage extends BasePage {
   }
 
   async validateAssignedUsersNames(expectedAssignedUsers: string[]) {
-    await this.table.waitForLoaded(expectedAssignedUsers.length);
+    await this.table.waitForRows({
+      expectedRowCount: expectedAssignedUsers.length,
+    });
 
     const actualAssignedUsers = await this.table.getTextArrayFromColumn(1);
     expectedSortedArraysToEqual(actualAssignedUsers, expectedAssignedUsers);
   }
 
   async validateAssignedUserEmails(expectedUserEmails: string[]) {
-    await this.table.waitForLoaded(expectedUserEmails.length);
+    await this.table.waitForRows({
+      expectedRowCount: expectedUserEmails.length,
+    });
 
     const actualUserEmails = await this.table.getTextArrayFromColumn(2);
     expectedSortedArraysToEqual(actualUserEmails, expectedUserEmails);

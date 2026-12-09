@@ -114,16 +114,17 @@ class TableComponent {
       .click();
   }
 
-  async waitForLoaded(rowsCount?: number) {
+  async waitForLoaded() {
     // data-loaded reflects the component's isPending() signal directly, so it flips
     // to 'true' in the same render pass as the rows/empty-state, avoiding races with
     // checking child elements right after navigation (before the table has mounted).
     await expect(this.table).toHaveAttribute('data-loaded', 'true');
     await expect(this.tableEmpty).toBeHidden();
+  }
 
-    if (rowsCount) {
-      await expect(this.tableRows).toHaveCount(rowsCount);
-    }
+  async waitForRows({ expectedRowCount }: { expectedRowCount: number }) {
+    await this.waitForLoaded();
+    await expect(this.tableRows).toHaveCount(expectedRowCount);
   }
 
   async getTextArrayFromColumn(column: number) {
@@ -146,16 +147,6 @@ class TableComponent {
       .locator(`tr:nth-child(${rowIndex}) td`)
       .allTextContents();
     return rowCells.map((text) => text.trim());
-  }
-
-  async validateWaitForTableRowCount({
-    expectedRowCount,
-  }: {
-    expectedRowCount: number;
-  }) {
-    await expect(this.tableRows).toHaveCount(expectedRowCount, {
-      timeout: 2000,
-    });
   }
 
   async globalSearch(searchText: string) {

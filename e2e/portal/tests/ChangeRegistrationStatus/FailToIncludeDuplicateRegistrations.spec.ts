@@ -30,7 +30,7 @@ test('Fail to include duplicate registrations', async ({
       'Registration(s) imported successfully',
     );
     // Default display filter number
-    await tableComponent.validateWaitForTableRowCount({ expectedRowCount: 10 });
+    await tableComponent.waitForRows({ expectedRowCount: 10 });
     // Uploaded records count
     await tableComponent.validateAllRecordsCount(20);
   });

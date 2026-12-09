@@ -63,7 +63,7 @@ test.describe('Attachments on Program Level', () => {
     });
 
     await test.step('Validate attachment deletion', async () => {
-      await tableComponent.validateWaitForTableRowCount({
+      await tableComponent.waitForRows({
         expectedRowCount: 3,
       }); // 4 files - 1 deleted = 3 remaining
       let fileNamesArray = await tableComponent.getTextArrayFromColumn(2); // Column 2 is the 'Name' column

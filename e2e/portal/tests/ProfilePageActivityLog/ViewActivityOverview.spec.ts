@@ -100,13 +100,13 @@ test.describe('as admin user', () => {
       });
       await tableComponent.clearAllFilters();
       // Validate amount of rows before expanding
-      await tableComponent.validateWaitForTableRowCount({
+      await tableComponent.waitForRows({
         expectedRowCount: activitiesCount,
       });
       // Expand all rows
       await tableComponent.expandAllRows();
       // Validate amount of rows after expanding
-      await tableComponent.validateWaitForTableRowCount({
+      await tableComponent.waitForRows({
         expectedRowCount: activitiesCount * 2,
       });
     });

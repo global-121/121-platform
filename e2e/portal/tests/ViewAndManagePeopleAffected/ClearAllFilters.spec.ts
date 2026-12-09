@@ -23,7 +23,9 @@ test('[Bug] Clear all filters does not work', async ({ registrationsPage }) => {
     const allRegistrationsCount = registrationsPV.length;
 
     // Wait for page to load
-    await registrationsPage.waitForLoaded(allRegistrationsCount);
+    await registrationsPage.waitForRows({
+      expectedRowCount: allRegistrationsCount,
+    });
     await expect(registrationsPage.table.tableRows).toHaveCount(
       allRegistrationsCount,
     );

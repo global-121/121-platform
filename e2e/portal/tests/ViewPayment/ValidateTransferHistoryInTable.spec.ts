@@ -45,7 +45,7 @@ test('Transfer History displays correct values in payment table', async ({
       columnName: 'FSP',
       selection: 'Albert Heijn voucher WhatsApp',
     });
-    await paymentPage.table.validateWaitForTableRowCount({
+    await paymentPage.table.waitForRows({
       expectedRowCount: 1,
     });
     await paymentPage.performActionWithRightClick('Transfer history');
@@ -68,7 +68,7 @@ test('Transfer History displays correct values in payment table', async ({
       columnName: 'FSP',
       selection: 'Visa debit card',
     });
-    await paymentPage.table.validateWaitForTableRowCount({
+    await paymentPage.table.waitForRows({
       expectedRowCount: 4,
     });
     await paymentPage.performActionWithRightClick('Transfer history', 1);
