@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 
+import { ProgramSettingsRoutes } from '@121-portal/app/app-routes.const';
 import { env } from '@121-service/src/env';
 import { SeedScript } from '@121-service/src/scripts/enum/seed-script.enum';
 import {
@@ -9,7 +10,7 @@ import {
 
 import { customSharedFixture as test } from '@121-e2e/portal/fixtures/fixture';
 
-const programId = 2;
+const programIdWesteros = 2;
 
 test.beforeEach(async ({ resetDBAndSeedRegistrations }) => {
   await resetDBAndSeedRegistrations({
@@ -21,18 +22,17 @@ test.beforeEach(async ({ resetDBAndSeedRegistrations }) => {
 
   // remove assignments of all users except admin again, to create the context for this test
   for (let userId = 2; userId <= 10; userId++) {
-    await removeProgramAssignment(programId, userId, accessToken);
+    await removeProgramAssignment(programIdWesteros, userId, accessToken);
   }
 });
 
 test('User cannot assign role to self', async ({ page, programTeamPage }) => {
-  const programTitle = 'Cash program Westeros';
-
   // Arrange
   await test.step('Select program and navigate to Manage team', async () => {
-    await programTeamPage.selectProgram(programTitle);
-    await programTeamPage.navigateToProgramSettingsPage('Users');
-    await programTeamPage.navigateToProgramSettingsPage('Program team');
+    await programTeamPage.goToSettingsSectionByProgramId({
+      programId: programIdWesteros,
+      section: ProgramSettingsRoutes.ProgramTeam,
+    });
   });
 
   // Act

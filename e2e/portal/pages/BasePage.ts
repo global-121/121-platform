@@ -290,7 +290,7 @@ class BasePage {
     programId: number;
     section: ProgramSettingsRoutes;
   }) {
-    return this.page.goto(`/program/${programId}/settings/${section}`);
+    return this.goto(`/program/${programId}/settings/${section}`);
   }
 
   async selectDropdownOption({

@@ -1,3 +1,4 @@
+import { ProgramSettingsRoutes } from '@121-portal/app/app-routes.const';
 import { SeedScript } from '@121-service/src/scripts/enum/seed-script.enum';
 
 import { customSharedFixture as test } from '@121-e2e/portal/fixtures/fixture';
@@ -26,15 +27,16 @@ test.beforeEach(async ({ resetDBAndSeedRegistrations }) => {
   });
 });
 
+const programIdWesteros = 2;
+
 test('Users should be removable from "program team"', async ({
   programTeamPage,
 }) => {
-  const programTitle = 'Cash program Westeros';
-
   await test.step('Select program and navigate to Manage team', async () => {
-    await programTeamPage.selectProgram(programTitle);
-    await programTeamPage.navigateToProgramSettingsPage('Users');
-    await programTeamPage.navigateToProgramSettingsPage('Program team');
+    await programTeamPage.goToSettingsSectionByProgramId({
+      programId: programIdWesteros,
+      section: ProgramSettingsRoutes.ProgramTeam,
+    });
   });
 
   await test.step('Validate assigned users are visible', async () => {
