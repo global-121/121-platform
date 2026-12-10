@@ -18,7 +18,7 @@
 
   <app-create-program-dialog #createProgramDialog />
 
-  @if (assignedPrograms.length === 0) {
+  @if (assignedProgramIds.length === 0) {
     <app-info-card
       subtitle="You are not assigned to any program(s) yet, contact the admin/supervisor to start using the 121 portal."
       i18n-subtitle
@@ -26,8 +26,8 @@
       i18n-title
     />
   } @else {
-    <app-card-grid>
-      @for (id of assignedPrograms; track $index) {
+    <app-card-grid [loading]="assignedPrograms.isPending()">
+      @for (id of assignedProgramIdsSortedByStartDate(); track id) {
         <li>
           <app-program-summary-card
             [id]="id"
