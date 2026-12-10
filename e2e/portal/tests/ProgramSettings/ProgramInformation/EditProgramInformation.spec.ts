@@ -73,10 +73,8 @@ test('Edit Program Information', async ({ programSettingsPage, basePage }) => {
     });
   });
 
-  await test.step('Edit basic information', async () => {
-    await programSettingsPage.clickEditProgramInformationSectionByTitle(
-      'Basic information',
-    );
+  await test.step('Edit general information', async () => {
+    await programSettingsPage.clickEditProgramInformationCardByTitle('General');
     await programSettingsPage.editInformationFieldByLabel(
       'Program name',
       programInfo.name,
@@ -123,9 +121,7 @@ test('Edit Program Information', async ({ programSettingsPage, basePage }) => {
   });
 
   await test.step('Edit Finance information', async () => {
-    await programSettingsPage.clickEditProgramInformationSectionByTitle(
-      'Finance',
-    );
+    await programSettingsPage.clickEditProgramInformationCardByTitle('Finance');
     await programSettingsPage.editInformationFieldByLabel(
       'Funds available',
       financeInfo.fundsAvailable,
