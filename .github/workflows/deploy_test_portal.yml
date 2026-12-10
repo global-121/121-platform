@@ -100,22 +100,42 @@ jobs:
           interfacePath: ${{ env.workingDirectory }}
           envIcon: ${{ env.NG_ENV_ICON }}
 
-      # More information on Static Web App workflow configurations,
-      # See: https://aka.ms/swaworkflowconfig
+      # See: https://azure.github.io/static-web-apps-cli/docs/cli/swa-deploy/
       - name: Deploy to Azure Static Web App
         id: deploy_to_aswa
-        uses: Azure/static-web-apps-deploy@v1
+        working-directory: ${{ env.workingDirectory }}
         env:
-          SKIP_DEPLOY_ON_MISSING_SECRETS: true
-        with:
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_PORTAL }}
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
-          action: 'upload'
-          config_file_location: '${{ env.workingDirectory }}/'
-          app_location: '${{ env.workingDirectory }}/www'
-          output_location: ''
-          skip_app_build: true
-          skip_api_build: true
+          SWA_CLI_DEPLOYMENT_TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_PORTAL }}
+          # Use the pull-request number for previews, so the "close_pull_request_job" can remove them.
+          SWA_ENVIRONMENT: ${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'production' }}
+        run: |
+          set -o pipefail
+
+          if [[ -z "$SWA_CLI_DEPLOYMENT_TOKEN" ]]; then
+            echo "::warning::Deployment skipped because the Azure Static Web Apps token is missing."
+            echo "static_web_app_url=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          output_file="$(mktemp)"
+          trap 'rm -f "$output_file"' EXIT
+
+          if ! ./node_modules/.bin/swa deploy ./www --swa-config-location . --env "$SWA_ENVIRONMENT" 2>&1 | tee "$output_file"; then
+            exit 1
+          fi
+
+          deployment_url="$(
+            sed -E 's/\x1B\[[0-9;]*[[:alpha:]]//g' "$output_file" |
+              sed -nE 's/.*Project deployed to (https?:\/\/[^[:space:]]+).*/\1/p' |
+              tail -n 1
+          )"
+
+          if [[ -z "$deployment_url" ]]; then
+            echo "::error::Deployment succeeded, but the CLI did not report a deployment URL."
+            exit 1
+          fi
+
+          echo "static_web_app_url=$deployment_url" >> "$GITHUB_OUTPUT"
 
       - name: Deployment failure guidance
         if: ${{ failure() && steps.deploy_to_aswa.outcome == 'failure' }}
