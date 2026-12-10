@@ -193,9 +193,12 @@ export class ProgramSettingsMenuComponent {
           AppRoutes.programSettings,
           ProgramSettingsRoutes.PaymentApproval,
         ],
-        visible: this.authService.hasPermission({
+        visible: this.authService.hasAllPermissions({
           programId: this.programId(),
-          requiredPermission: PermissionEnum.ProgramApprovalThresholdsREAD,
+          requiredPermissions: [
+            PermissionEnum.AidWorkerProgramREAD,
+            PermissionEnum.ProgramApprovalThresholdsREAD,
+          ],
         }),
       },
     ],
