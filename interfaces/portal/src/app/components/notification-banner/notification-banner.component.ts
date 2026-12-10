@@ -18,14 +18,18 @@ export interface NotificationBannerContent {
   icon?: NotificationBannerIcon;
 }
 
-export type NotificationBannerIcon =
-  'alert' | 'check' | 'info' | 'spinner' | 'warning';
+export enum NotificationBannerIcon {
+  Alert = 'alert',
+  Check = 'check',
+  Info = 'info',
+  Spinner = 'spinner',
+  Warning = 'warning',
+}
 
 @Component({
   selector: 'app-notification-banner',
   imports: [NgClass],
   templateUrl: './notification-banner.component.html',
-  styles: ``,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NotificationBannerComponent {
@@ -59,15 +63,15 @@ export class NotificationBannerComponent {
 
   readonly iconVariant = computed(() => {
     switch (this.content()?.icon) {
-      case 'info':
-        return `pi pi-info`;
-      case 'check':
-        return `pi pi-check`;
-      case 'spinner':
+      case NotificationBannerIcon.Info:
+        return `pi pi-info-circle`;
+      case NotificationBannerIcon.Check:
+        return `pi pi-check-circle`;
+      case NotificationBannerIcon.Spinner:
         return `pi pi-spinner animate-spin`;
-      case 'warning':
+      case NotificationBannerIcon.Warning:
         return `pi pi-exclamation-triangle`;
-      case 'alert':
+      case NotificationBannerIcon.Alert:
         return `pi pi-exclamation-circle`;
       default:
         return '';

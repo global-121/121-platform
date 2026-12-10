@@ -12,7 +12,11 @@ import { PermissionEnum } from '@121-service/src/user/enum/permission.enum';
 
 import { CardGridComponent } from '~/components/card-grid/card-grid.component';
 import { AppInfoCardComponent } from '~/components/info-card/info-card.component';
-import { NotificationBannerComponent } from '~/components/notification-banner/notification-banner.component';
+import {
+  NotificationBannerComponent,
+  NotificationBannerContent,
+  NotificationBannerIcon,
+} from '~/components/notification-banner/notification-banner.component';
 import { PageLayoutComponent } from '~/components/page-layout/page-layout.component';
 import { PaymentApiService } from '~/domains/payment/payment.api.service';
 import { CreatePaymentComponent } from '~/pages/program-payments/components/create-payment/create-payment.component';
@@ -75,9 +79,15 @@ export class ProgramPaymentsPageComponent {
     }),
   );
 
-  readonly paymentInProgressBannerContent = {
-    title: $localize`Payment in progress`,
-    description: $localize`Please wait before creating a new payment.`,
-    icon: 'info' as const,
+  readonly paymentInProgressBannerProps: {
+    content: NotificationBannerContent;
+    color: ColorVariant;
+  } = {
+    content: {
+      title: $localize`Payment in progress`,
+      description: $localize`Please wait before creating a new payment.`,
+      icon: NotificationBannerIcon.Info,
+    },
+    color: ColorVariant.Orange,
   };
 }

@@ -13,6 +13,7 @@ import { ManualLinkComponent } from '~/components/manual-link/manual-link.compon
 import {
   NotificationBannerComponent,
   NotificationBannerContent,
+  NotificationBannerIcon,
 } from '~/components/notification-banner/notification-banner.component';
 import { PageLayoutProgramSettingsComponent } from '~/components/page-layout-program-settings/page-layout-program-settings.component';
 import { FspConfigurationApiService } from '~/domains/fsp-configuration/fsp-configuration.api.service';
@@ -55,10 +56,16 @@ export class ProgramSettingsRegistrationDataPageComponent {
     ...this.fspConfigurationApiService.getFspConfigurations(this.programId)(),
   }));
 
-  readonly noFspConfigurationsBannerContent: NotificationBannerContent = {
-    title: $localize`Pending FSP selection`,
-    description: $localize`Add FSP(s) to your program to see all required data columns.`,
-    icon: 'warning',
+  readonly noFspConfigurationsBannerProps: {
+    content: NotificationBannerContent;
+    color: ColorVariant;
+  } = {
+    content: {
+      title: $localize`Pending FSP selection`,
+      description: $localize`Add FSP(s) to your program to see all required data columns.`,
+      icon: NotificationBannerIcon.Warning,
+    },
+    color: ColorVariant.Orange,
   };
 
   readonly fspConfigurationCount = computed<null | number>(() => {

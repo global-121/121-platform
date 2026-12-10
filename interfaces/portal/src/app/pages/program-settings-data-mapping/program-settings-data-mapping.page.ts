@@ -9,7 +9,6 @@ import {
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { CardModule } from 'primeng/card';
 
-import { NotificationBannerContent } from '~/components/notification-banner/notification-banner.component';
 import { PageLayoutProgramSettingsComponent } from '~/components/page-layout-program-settings/page-layout-program-settings.component';
 import { FspConfigurationApiService } from '~/domains/fsp-configuration/fsp-configuration.api.service';
 import { isKoboIntegrated } from '~/domains/kobo/kobo.helpers';
@@ -47,12 +46,6 @@ export class ProgramSettingsDataMappingPageComponent {
   readonly fspConfigurations = injectQuery(() => ({
     ...this.fspConfigurationApiService.getFspConfigurations(this.programId)(),
   }));
-
-  readonly noFspConfigurationsBannerContent: NotificationBannerContent = {
-    title: $localize`Pending FSP selection`,
-    description: $localize`Add FSP(s) to your program to see all required data columns.`,
-    icon: 'warning',
-  };
 
   readonly fspConfigurationCount = computed<null | number>(() => {
     if (

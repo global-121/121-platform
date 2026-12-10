@@ -36,8 +36,8 @@
       @if (this.fspConfigurationCount() === 0) {
         <div class="my-4">
           <app-notification-banner
-            [color]="ColorVariant.Orange"
-            [content]="noFspConfigurationsBannerContent"
+            [color]="noFspConfigurationsBannerProps.color"
+            [content]="noFspConfigurationsBannerProps.content"
           ></app-notification-banner>
         </div>
       }
@@ -70,13 +70,10 @@
     </app-kobo-integration-card>
   </p-card>
 
-  <!-- @TODO: This is weird. If we hide it the user won't see the question labels section, but it still exists in the menu -->
-
-  @if (isKoboIntegrated()) {
-    <app-registration-questions-card
-      id="question-labels"
-      class="block"
-      [programId]="programId()"
-    />
-  }
+  <app-registration-questions-card
+    [isKoboIntegrated]="isKoboIntegrated()"
+    [programId]="programId()"
+    id="question-labels"
+    class="block"
+  />
 </app-page-layout-program-settings>
