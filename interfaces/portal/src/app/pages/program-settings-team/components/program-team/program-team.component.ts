@@ -232,6 +232,7 @@ export class ProgramTeamComponent {
       ...(this.enableAccessGroups() ? [accessGroupsColumn] : []),
     ];
   });
+
   readonly canManageAidworkers = computed(() =>
     this.authService.hasPermission({
       programId: this.programId(),

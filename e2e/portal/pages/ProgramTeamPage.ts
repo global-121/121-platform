@@ -245,7 +245,9 @@ class ProgramTeamPage extends BasePage {
       .first()
       .getByRole('button')
       .click();
-    await this.page.getByLabel('Edit').click();
+    await this.page
+      .getByRole('menuitem', { name: 'Edit', exact: true })
+      .click();
   }
 
   async validateScopeColumnIsVisible() {
