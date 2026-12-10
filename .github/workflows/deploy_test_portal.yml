@@ -28,6 +28,7 @@ on:
       - main
     paths:
       - '.github/workflows/deploy_test_portal.yml'
+      - '.github/actions/preview-interface/**'
       - 'interfaces/portal/**'
       - '!*.md'
       - '!*.yml'
@@ -35,6 +36,7 @@ on:
     types: [opened, synchronize, reopened, closed, labeled, unlabeled]
     paths:
       - '.github/workflows/deploy_test_portal.yml'
+      - '.github/actions/preview-interface/**'
       - 'interfaces/portal/**'
 
 jobs:
@@ -84,7 +86,7 @@ jobs:
       APPLICATIONINSIGHTS_CONNECTION_STRING: ${{ vars.APPLICATIONINSIGHTS_CONNECTION_STRING }}
       MATOMO_CONNECTION_STRING: ${{ vars.MATOMO_CONNECTION_STRING }}
     outputs:
-      preview_url: ${{ steps.deploy_to_aswa.outputs.static_web_app_url }}
+      preview_url: ${{ steps.deploy_to_aswa.outputs.url }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -100,42 +102,15 @@ jobs:
           interfacePath: ${{ env.workingDirectory }}
           envIcon: ${{ env.NG_ENV_ICON }}
 
-      # See: https://azure.github.io/static-web-apps-cli/docs/cli/swa-deploy/
       - name: Deploy to Azure Static Web App
         id: deploy_to_aswa
-        working-directory: ${{ env.workingDirectory }}
-        env:
-          SWA_CLI_DEPLOYMENT_TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_PORTAL }}
-          # Use the pull-request number for previews, so the "close_pull_request_job" can remove them.
-          SWA_ENVIRONMENT: ${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'production' }}
-        run: |
-          set -o pipefail
-
-          if [[ -z "$SWA_CLI_DEPLOYMENT_TOKEN" ]]; then
-            echo "::warning::Deployment skipped because the Azure Static Web Apps token is missing."
-            echo "static_web_app_url=" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          output_file="$(mktemp)"
-          trap 'rm -f "$output_file"' EXIT
-
-          if ! ./node_modules/.bin/swa deploy ./www --swa-config-location . --env "$SWA_ENVIRONMENT" 2>&1 | tee "$output_file"; then
-            exit 1
-          fi
-
-          deployment_url="$(
-            sed -E 's/\x1B\[[0-9;]*[[:alpha:]]//g' "$output_file" |
-              sed -nE 's/.*Project deployed to (https?:\/\/[^[:space:]]+).*/\1/p' |
-              tail -n 1
-          )"
-
-          if [[ -z "$deployment_url" ]]; then
-            echo "::error::Deployment succeeded, but the CLI did not report a deployment URL."
-            exit 1
-          fi
-
-          echo "static_web_app_url=$deployment_url" >> "$GITHUB_OUTPUT"
+        uses: ./.github/actions/preview-interface
+        with:
+          action: create
+          deploymentToken: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_PORTAL }}
+          interfacePath: ${{ env.workingDirectory }}
+          # Use the pull-request number for previews, so the "remove_preview"-job can remove them.
+          environment: ${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'production' }}
 
       - name: Deployment failure guidance
         if: ${{ failure() && steps.deploy_to_aswa.outcome == 'failure' }}
@@ -150,15 +125,15 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Verify Deployment
-        if: steps.deploy_to_aswa.outputs.static_web_app_url != ''
+        if: steps.deploy_to_aswa.outputs.url != ''
         working-directory: ${{ env.workingDirectory }}
         run: |
-          npm run verify:deployment-configuration -- --url=${{ steps.deploy_to_aswa.outputs.static_web_app_url }}
+          npm run verify:deployment-configuration -- --url=${{ steps.deploy_to_aswa.outputs.url }}
 
       - name: Finish
         run: |
           echo "Build version: ${{ steps.build.outputs.build_version }}" >> $GITHUB_STEP_SUMMARY
-          echo "Preview: <${{ steps.deploy_to_aswa.outputs.static_web_app_url }}>" >> $GITHUB_STEP_SUMMARY
+          echo "Preview: <${{ steps.deploy_to_aswa.outputs.url }}>" >> $GITHUB_STEP_SUMMARY
 
   add_preview_link:
     if: (github.event_name == 'pull_request' && github.event.action != 'closed' && needs.test.outputs.preview_url != '')
@@ -194,38 +169,18 @@ jobs:
     name: Remove Portal Preview
     environment: 'test'
     permissions:
+      contents: read
       pull-requests: write
     steps:
-      - name: 'Install Azure Static Web Apps CLI'
-        run: npm install --global --ignore-scripts @azure/static-web-apps-cli@2.1.0
-
-      # The CLI can only upload. It always runs its "StaticSitesClient"-binary with "DEPLOYMENT_PROVIDER=SwaCli",
-      # which never sends the PR-number, so Azure rejects a "close" with: "Request is missing the pull request id".
-      # Instead, get the same binary via the (pinned) CLI, and run it like "Azure/static-web-apps-deploy" did,
-      # so it reads the PR-number from the GitHub event. Check this step after updating the CLI.
-      # See: https://github.com/Azure/static-web-apps-cli/blob/v2.1.0/src/core/deploy-client.ts
-      - name: Get StaticSitesClient-binary
-        id: client
-        run: |
-          node --input-type=module -e "
-            import { appendFileSync } from 'node:fs';
-            const { getDeployClientPath } = await import('$(npm root --global)/@azure/static-web-apps-cli/dist/core/deploy-client.js');
-            const { binary } = await getDeployClientPath();
-            appendFileSync(process.env.GITHUB_OUTPUT, 'binary=' + binary + '\n');
-          "
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/actions
 
       - name: Remove Portal Preview from Azure Static Web App
-        env:
-          STATIC_SITES_CLIENT: ${{ steps.client.outputs.binary }}
-          INPUT_ACTION: close
-          INPUT_AZURE_STATIC_WEB_APPS_API_TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_PORTAL }}
-        run: |
-          if [[ -z "$INPUT_AZURE_STATIC_WEB_APPS_API_TOKEN" ]]; then
-            echo "::warning::Removal skipped because the Azure Static Web Apps token is missing."
-            exit 0
-          fi
-
-          "$STATIC_SITES_CLIENT" close
+        uses: ./.github/actions/preview-interface
+        with:
+          action: close
+          deploymentToken: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_PORTAL }}
 
       - name: Remove Preview-URL from PR Description
         uses: nefrob/pr-description@30859d560129561327a48ec569ec3b6aa62dd2c9
