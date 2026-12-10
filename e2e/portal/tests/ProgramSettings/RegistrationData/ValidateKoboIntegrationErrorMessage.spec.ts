@@ -1,3 +1,4 @@
+import { ProgramSettingsRoutes } from '@121-portal/app/app-routes.const';
 import { env } from '@121-service/src/env';
 import { SeedScript } from '@121-service/src/scripts/enum/seed-script.enum';
 import {
@@ -22,7 +23,7 @@ test.beforeEach(
       seedScript: SeedScript.safaricomProgram,
       registrations: registrationsSafaricom,
       programId: programIdSafaricom,
-      navigateToPage: `/program/${programIdSafaricom}/settings/registration-data`,
+      navigateToPage: `/program/${programIdSafaricom}/settings/${ProgramSettingsRoutes.RegistrationData}`,
     });
     await programSettingsRegistrationDataPage.clickRegistrationDataSection();
   },

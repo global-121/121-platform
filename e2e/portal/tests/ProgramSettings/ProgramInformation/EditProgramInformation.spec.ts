@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test';
 import { format } from 'date-fns';
 
+import { ProgramSettingsRoutes } from '@121-portal/app/app-routes.const';
 import { CurrencyCode } from '@121-service/src/exchange-rates/enums/currency-code.enum';
 import { Fsps } from '@121-service/src/fsp-integrations/shared/enum/fsp-name.enum';
 import { SeedScript } from '@121-service/src/scripts/enum/seed-script.enum';
@@ -39,7 +40,7 @@ test.beforeEach(async ({ resetDBAndSeedRegistrations }) => {
   );
 });
 
-test('Edit Program Information', async ({ programSettingsPage }) => {
+test('Edit Program Information', async ({ programSettingsPage, basePage }) => {
   const programInfo = {
     name: 'TUiR Warta',
     description: 'TUiR Warta description',
@@ -66,9 +67,10 @@ test('Edit Program Information', async ({ programSettingsPage }) => {
   });
 
   await test.step('Select: Program Information', async () => {
-    await programSettingsPage.navigateToProgramSettingsPage(
-      'Program information',
-    );
+    await basePage.goToSettingsSectionByProgramId({
+      programId: programIdOCW,
+      section: ProgramSettingsRoutes.ProgramInformation,
+    });
   });
 
   await test.step('Edit basic information', async () => {

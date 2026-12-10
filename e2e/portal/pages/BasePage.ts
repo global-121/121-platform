@@ -74,25 +74,6 @@ class BasePage {
     ).toBeVisible();
   }
 
-  async navigateToProgramSettingsPage(
-    pageName: 'Program information' | 'Users' | 'Program team',
-  ) {
-    await this.navigateToProgramPage('Settings');
-
-    if (pageName === 'Program team') {
-      const usersLink = this.page.getByRole('link', { name: 'Users' });
-      if (await usersLink.isVisible()) {
-        await usersLink.click();
-      }
-    }
-
-    const link = this.page.getByRole('link', { name: pageName });
-    await expect(async () => {
-      await expect(link).toBeVisible();
-      await link.click();
-    }).toPass({ timeout: 5000 });
-  }
-
   async selectProgram(programName: string) {
     await this.page.getByRole('link', { name: programName }).click();
   }

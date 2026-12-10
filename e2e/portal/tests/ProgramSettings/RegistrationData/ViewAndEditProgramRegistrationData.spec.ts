@@ -1,3 +1,4 @@
+import { ProgramSettingsRoutes } from '@121-portal/app/app-routes.const';
 import { SeedScript } from '@121-service/src/scripts/enum/seed-script.enum';
 import {
   programIdSafaricom,
@@ -38,7 +39,7 @@ test('View program and edit kobo attributes in settings page', async ({
     seedScript: SeedScript.safaricomProgram,
     registrations: registrationsSafaricom,
     programId: programIdSafaricom,
-    navigateToPage: `/program/${programIdSafaricom}/settings/registration-data`,
+    navigateToPage: `/program/${programIdSafaricom}/settings/${ProgramSettingsRoutes.RegistrationData}`,
   });
 
   await test.step('Add Kobo integration', async () => {

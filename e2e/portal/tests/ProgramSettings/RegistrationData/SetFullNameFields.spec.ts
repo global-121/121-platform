@@ -1,3 +1,4 @@
+import { ProgramSettingsRoutes } from '@121-portal/app/app-routes.const';
 import { SeedScript } from '@121-service/src/scripts/enum/seed-script.enum';
 import { patchProgram } from '@121-service/test/helpers/program.helper';
 import { getAccessToken } from '@121-service/test/helpers/utility.helper';
@@ -13,6 +14,7 @@ test('Set the full name fields in the order they are selected', async ({
   page,
   programSettingsRegistrationDataPage,
   resetDBAndSeedRegistrations,
+  basePage,
 }) => {
   await test.step('Seed a program without a full name set up', async () => {
     await resetDBAndSeedRegistrations({
@@ -28,9 +30,10 @@ test('Set the full name fields in the order they are selected', async ({
   });
 
   await test.step('Go to the registration data settings page', async () => {
-    await programSettingsRegistrationDataPage.goto(
-      `/program/${programId}/settings/registration-data`,
-    );
+    await basePage.goToSettingsSectionByProgramId({
+      programId,
+      section: ProgramSettingsRoutes.DataMapping,
+    });
   });
 
   await test.step('View the full name set up without name fields', async () => {
