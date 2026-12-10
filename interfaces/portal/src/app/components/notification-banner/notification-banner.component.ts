@@ -6,7 +6,7 @@ import {
   input,
 } from '@angular/core';
 
-import { NotificationBannerIcon } from '~/components/notification-banner/notification-banner.const';
+import { NotificationBannerIcon } from '~/components/notification-banner/notification-banner-icon.enum';
 import { ColorVariant } from '~/utils/color-variant.enum';
 
 /**

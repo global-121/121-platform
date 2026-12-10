@@ -31,7 +31,7 @@ import {
   NotificationBannerComponent,
   NotificationBannerContent,
 } from '~/components/notification-banner/notification-banner.component';
-import { NotificationBannerIcon } from '~/components/notification-banner/notification-banner.const';
+import { NotificationBannerIcon } from '~/components/notification-banner/notification-banner-icon.enum';
 import { ProgramApiService } from '~/domains/program/program.api.service';
 import { Attribute } from '~/domains/program/program.model';
 import { AuthService } from '~/services/auth.service';

@@ -24,7 +24,7 @@ import {
   NotificationBannerComponent,
   NotificationBannerContent,
 } from '~/components/notification-banner/notification-banner.component';
-import { NotificationBannerIcon } from '~/components/notification-banner/notification-banner.const';
+import { NotificationBannerIcon } from '~/components/notification-banner/notification-banner-icon.enum';
 import {
   ProgramBudgetFormGroup,
   ProgramFormBudgetComponent,

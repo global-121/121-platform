@@ -18,7 +18,7 @@ import {
   NotificationBannerComponent,
   NotificationBannerContent,
 } from '~/components/notification-banner/notification-banner.component';
-import { NotificationBannerIcon } from '~/components/notification-banner/notification-banner.const';
+import { NotificationBannerIcon } from '~/components/notification-banner/notification-banner-icon.enum';
 import { SkeletonInlineComponent } from '~/components/skeleton-inline/skeleton-inline.component';
 import { injectFspConfigurations } from '~/domains/fsp-configuration/fsp-configuration.helper';
 import { FspConfiguration } from '~/domains/fsp-configuration/fsp-configuration.model';

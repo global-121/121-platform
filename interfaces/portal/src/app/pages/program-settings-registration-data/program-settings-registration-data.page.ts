@@ -14,7 +14,7 @@ import {
   NotificationBannerComponent,
   NotificationBannerContent,
 } from '~/components/notification-banner/notification-banner.component';
-import { NotificationBannerIcon } from '~/components/notification-banner/notification-banner.const';
+import { NotificationBannerIcon } from '~/components/notification-banner/notification-banner-icon.enum';
 import { PageLayoutProgramSettingsComponent } from '~/components/page-layout-program-settings/page-layout-program-settings.component';
 import { FspConfigurationApiService } from '~/domains/fsp-configuration/fsp-configuration.api.service';
 import { isKoboIntegrated } from '~/domains/kobo/kobo.helpers';
