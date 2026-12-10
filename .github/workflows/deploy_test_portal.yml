@@ -190,20 +190,40 @@ jobs:
     concurrency:
       group: portal-preview-${{ github.event.pull_request.number }}
       cancel-in-progress: false
-    runs-on: ubuntu-latest # Needs to be the same as the "deploy_to_aswa"-step; "Azure/static-web-apps-deploy" is (apparently) not supported on 'ubuntu-slim'.
+    runs-on: ubuntu-latest # Needs to be the same as the "deploy_to_aswa"-step, to run the same "StaticSitesClient"-binary.
     name: Remove Portal Preview
     environment: 'test'
     permissions:
       pull-requests: write
     steps:
+      - name: 'Install Azure Static Web Apps CLI'
+        run: npm install --global --ignore-scripts @azure/static-web-apps-cli@2.1.0
+
+      # The CLI has no documented "close"-command. In v2.1.0, "--dry-run" runs the "close"-action instead of "upload".
+      # See: https://github.com/Azure/static-web-apps-cli/blob/v2.1.0/src/cli/commands/deploy/deploy.ts
       - name: Remove Portal Preview from Azure Static Web App
-        uses: Azure/static-web-apps-deploy@v1
         env:
-          SKIP_DEPLOY_ON_MISSING_SECRETS: true
-        with:
-          app_location: '${{ env.workingDirectory }}/www'
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_PORTAL }}
-          action: 'close'
+          SWA_CLI_DEPLOYMENT_TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_PORTAL }}
+          SWA_ENVIRONMENT: ${{ github.event.pull_request.number }}
+        run: |
+          set -o pipefail
+
+          if [[ -z "$SWA_CLI_DEPLOYMENT_TOKEN" ]]; then
+            echo "::warning::Removal skipped because the Azure Static Web Apps token is missing."
+            exit 0
+          fi
+
+          empty_app_location="$(mktemp -d)"
+          output_file="$(mktemp)"
+          trap 'rm -rf "$empty_app_location" "$output_file"' EXIT
+
+          swa deploy "$empty_app_location" --dry-run --env "$SWA_ENVIRONMENT" 2>&1 | tee "$output_file"
+
+          # In "--dry-run"-mode, the CLI always exits with 0. It only reports this message when the "close"-action succeeds.
+          if ! sed -E 's/\x1B\[[0-9;]*[[:alpha:]]//g' "$output_file" | grep -q 'Project deployed to'; then
+            echo "::error::The CLI did not confirm the removal of preview-environment: $SWA_ENVIRONMENT"
+            exit 1
+          fi
 
       - name: Remove Preview-URL from PR Description
         uses: nefrob/pr-description@30859d560129561327a48ec569ec3b6aa62dd2c9
