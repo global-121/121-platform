@@ -28,7 +28,9 @@ test('Open registration in new tab and verify new tab', async ({
     const allRegistrationsCount = registrationsPV.length;
 
     // Wait for page to load
-    await registrationsPage.waitForLoaded(allRegistrationsCount);
+    await registrationsPage.waitForRows({
+      expectedRowCount: allRegistrationsCount,
+    });
 
     // Get the first registration's full name from the table
     const registrationName = chosenRegistration.fullName;

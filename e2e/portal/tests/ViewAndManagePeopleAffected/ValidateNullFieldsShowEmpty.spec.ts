@@ -20,7 +20,9 @@ test('Validate that null fields show empty in the table', async ({
 }) => {
   await test.step('Wait for registrations to load', async () => {
     const allRegistrationsCount = registrationsPV.length;
-    await registrationsPage.waitForLoaded(allRegistrationsCount);
+    await registrationsPage.waitForRows({
+      expectedRowCount: allRegistrationsCount,
+    });
   });
 
   await registrationsPage.validateEmptyField({ columnName: 'Max payments' });

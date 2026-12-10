@@ -20,7 +20,9 @@ test('Validate that transfer values are present in the UI', async ({
 }) => {
   await test.step('Wait for registrations to load', async () => {
     const allRegistrationsCount = registrationsPVWithOneDuplicate.length;
-    await registrationsPage.waitForLoaded(allRegistrationsCount);
+    await registrationsPage.waitForRows({
+      expectedRowCount: allRegistrationsCount,
+    });
   });
 
   await test.step('Show only transfer value column', async () => {

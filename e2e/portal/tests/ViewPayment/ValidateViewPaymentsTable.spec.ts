@@ -63,7 +63,7 @@ test('Table should be a filtered list of registrations included in the transacti
       columnName: 'Transfer value',
       filterNumber: 75,
     });
-    await paymentPage.table.validateWaitForTableRowCount({
+    await paymentPage.table.waitForRows({
       expectedRowCount: 2,
     });
 
@@ -75,7 +75,7 @@ test('Table should be a filtered list of registrations included in the transacti
       columnName: 'FSP',
       selection: 'Albert Heijn voucher WhatsApp',
     });
-    await paymentPage.table.validateWaitForTableRowCount({
+    await paymentPage.table.waitForRows({
       expectedRowCount: 1,
     });
   });

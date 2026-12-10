@@ -47,7 +47,7 @@ test('Data should be updated according to selected columns and registrations', a
       columnName: 'Name',
       filterText: newName,
     });
-    await registrationsPage.table.validateWaitForTableRowCount({
+    await registrationsPage.table.waitForRows({
       expectedRowCount: 1,
     });
   });

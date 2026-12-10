@@ -26,7 +26,9 @@ test('After the data change of duplicate registration, both registrations get un
 
   await test.step('Wait for registrations to load', async () => {
     const allRegistrationsCount = registrationsPVWithOneDuplicate.length;
-    await registrationsPage.waitForLoaded(allRegistrationsCount);
+    await registrationsPage.waitForRows({
+      expectedRowCount: allRegistrationsCount,
+    });
   });
 
   await test.step('Open registration page and verify banner is present', async () => {

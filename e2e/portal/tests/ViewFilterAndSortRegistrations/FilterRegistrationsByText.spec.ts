@@ -46,7 +46,7 @@ test('Filter registrations by text', async ({
     registrationName =
       await registrationsPage.getFirstRegistrationNameFromTable();
     expect(registrationName).toBe('Jack Strong');
-    await tableComponent.validateWaitForTableRowCount({ expectedRowCount: 1 });
+    await tableComponent.waitForRows({ expectedRowCount: 1 });
     await tableComponent.clearAllFilters();
   });
 
@@ -59,7 +59,7 @@ test('Filter registrations by text', async ({
     registrationName =
       await registrationsPage.getFirstRegistrationNameFromTable();
     expect(registrationName).toBe('Jack Strong');
-    await tableComponent.validateWaitForTableRowCount({ expectedRowCount: 1 });
+    await tableComponent.waitForRows({ expectedRowCount: 1 });
     await tableComponent.clearAllFilters();
   });
 
@@ -72,6 +72,6 @@ test('Filter registrations by text', async ({
     registrationName =
       await registrationsPage.getFirstRegistrationNameFromTable();
     expect(registrationName).toBe('Gemma Houtenbos');
-    await tableComponent.validateWaitForTableRowCount({ expectedRowCount: 3 });
+    await tableComponent.waitForRows({ expectedRowCount: 3 });
   });
 });

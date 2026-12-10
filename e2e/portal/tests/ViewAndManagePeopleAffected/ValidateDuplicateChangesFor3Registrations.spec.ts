@@ -28,7 +28,9 @@ test('After the data change of 1 out of 3 duplicates, only 1 registration gets u
 }) => {
   await test.step('Wait for registrations to load', async () => {
     const allRegistrationsCount = registrationsPVWithTwoDuplicates.length;
-    await registrationsPage.waitForLoaded(allRegistrationsCount);
+    await registrationsPage.waitForRows({
+      expectedRowCount: allRegistrationsCount,
+    });
   });
 
   await test.step('Verify we have three duplicate registrations', async () => {

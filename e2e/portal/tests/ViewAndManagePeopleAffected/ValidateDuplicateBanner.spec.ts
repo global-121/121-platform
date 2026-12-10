@@ -30,7 +30,9 @@ test('Validate that "Duplicate" banner is displayed in overview of duplicated re
 
   await test.step('Wait for registrations to load', async () => {
     const allRegistrationsCount = registrationsPV.length;
-    await registrationsPage.waitForLoaded(allRegistrationsCount);
+    await registrationsPage.waitForRows({
+      expectedRowCount: allRegistrationsCount,
+    });
   });
 
   await test.step('Open registration page', async () => {

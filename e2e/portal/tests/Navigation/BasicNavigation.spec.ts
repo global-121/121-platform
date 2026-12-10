@@ -59,6 +59,8 @@ test.describe('Validate basic navigation of the Portal', () => {
   test('Reload registrations page', async ({ page, registrationsPage }) => {
     await registrationsPage.goto('/programs');
     await page.getByRole('link', { name: programTitle }).click();
-    await registrationsPage.waitForLoaded(registrationsPV.length);
+    await registrationsPage.waitForRows({
+      expectedRowCount: registrationsPV.length,
+    });
   });
 });

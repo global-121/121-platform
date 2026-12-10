@@ -69,7 +69,9 @@ class ProgramTeamPage extends BasePage {
   }
 
   async validateAssignedTeamMembers(expectedAssignedUsers: string[]) {
-    await this.table.waitForLoaded(expectedAssignedUsers.length);
+    await this.table.waitForRows({
+      expectedRowCount: expectedAssignedUsers.length,
+    });
 
     const actualAssignedUsers = await this.table.getTextArrayFromColumn(1);
     expectedSortedArraysToEqual(actualAssignedUsers, expectedAssignedUsers);

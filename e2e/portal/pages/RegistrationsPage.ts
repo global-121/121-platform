@@ -49,8 +49,8 @@ class RegistrationsPage extends BasePage {
     );
   }
 
-  async waitForLoaded(registrationsCount: number) {
-    await this.table.waitForLoaded(registrationsCount);
+  async waitForRows({ expectedRowCount }: { expectedRowCount: number }) {
+    await this.table.waitForRows({ expectedRowCount });
   }
 
   async selectBulkAction(action: string) {

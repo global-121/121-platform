@@ -78,7 +78,7 @@ test('User should see the access group of an attachment', async ({
   await programMonitoringPage.goto(`/program/${programIdOCW}/monitoring/files`);
 
   await test.step('Validate access group shows option labels per level', async () => {
-    await tableComponent.validateWaitForTableRowCount({ expectedRowCount: 1 });
+    await tableComponent.waitForRows({ expectedRowCount: 1 });
 
     const accessGroupColumnIndex =
       await tableComponent.getColumnIndexByHeaderText('Access group');

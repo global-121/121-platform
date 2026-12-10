@@ -35,7 +35,7 @@ test('Successfully import registrations', async ({
 
   await test.step('Validate registrations are present in the table and the counts match', async () => {
     // Default display filter number
-    await tableComponent.validateWaitForTableRowCount({ expectedRowCount: 10 });
+    await tableComponent.waitForRows({ expectedRowCount: 10 });
     // Uploaded records count
     await tableComponent.validateAllRecordsCount(20);
   });
