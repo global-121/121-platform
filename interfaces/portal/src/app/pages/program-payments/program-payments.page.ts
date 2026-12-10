@@ -15,8 +15,8 @@ import { AppInfoCardComponent } from '~/components/info-card/info-card.component
 import {
   NotificationBannerComponent,
   NotificationBannerContent,
-  NotificationBannerIcon,
 } from '~/components/notification-banner/notification-banner.component';
+import { NotificationBannerIcon } from '~/components/notification-banner/notification-banner.const';
 import { PageLayoutComponent } from '~/components/page-layout/page-layout.component';
 import { PaymentApiService } from '~/domains/payment/payment.api.service';
 import { CreatePaymentComponent } from '~/pages/program-payments/components/create-payment/create-payment.component';

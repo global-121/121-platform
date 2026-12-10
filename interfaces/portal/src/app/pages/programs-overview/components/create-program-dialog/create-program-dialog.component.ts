@@ -23,8 +23,8 @@ import { ManualLinkComponent } from '~/components/manual-link/manual-link.compon
 import {
   NotificationBannerComponent,
   NotificationBannerContent,
-  NotificationBannerIcon,
 } from '~/components/notification-banner/notification-banner.component';
+import { NotificationBannerIcon } from '~/components/notification-banner/notification-banner.const';
 import {
   ProgramBudgetFormGroup,
   ProgramFormBudgetComponent,

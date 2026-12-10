@@ -30,8 +30,8 @@ import { InfoTooltipComponent } from '~/components/info-tooltip/info-tooltip.com
 import {
   NotificationBannerComponent,
   NotificationBannerContent,
-  NotificationBannerIcon,
 } from '~/components/notification-banner/notification-banner.component';
+import { NotificationBannerIcon } from '~/components/notification-banner/notification-banner.const';
 import { ProgramApiService } from '~/domains/program/program.api.service';
 import { Attribute } from '~/domains/program/program.model';
 import { AuthService } from '~/services/auth.service';

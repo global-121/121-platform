@@ -6,6 +6,7 @@ import {
   input,
 } from '@angular/core';
 
+import { NotificationBannerIcon } from '~/components/notification-banner/notification-banner.const';
 import { ColorVariant } from '~/utils/color-variant.enum';
 
 /**
@@ -16,14 +17,6 @@ export interface NotificationBannerContent {
   description?: string;
   info?: string;
   icon?: NotificationBannerIcon;
-}
-
-export enum NotificationBannerIcon {
-  Alert = 'alert',
-  Check = 'check',
-  Info = 'info',
-  Spinner = 'spinner',
-  Warning = 'warning',
 }
 
 @Component({

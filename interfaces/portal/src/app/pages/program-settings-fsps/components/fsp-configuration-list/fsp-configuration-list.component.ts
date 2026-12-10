@@ -17,8 +17,8 @@ import { AppInfoCardComponent } from '~/components/info-card/info-card.component
 import {
   NotificationBannerComponent,
   NotificationBannerContent,
-  NotificationBannerIcon,
 } from '~/components/notification-banner/notification-banner.component';
+import { NotificationBannerIcon } from '~/components/notification-banner/notification-banner.const';
 import { SkeletonInlineComponent } from '~/components/skeleton-inline/skeleton-inline.component';
 import { injectFspConfigurations } from '~/domains/fsp-configuration/fsp-configuration.helper';
 import { FspConfiguration } from '~/domains/fsp-configuration/fsp-configuration.model';

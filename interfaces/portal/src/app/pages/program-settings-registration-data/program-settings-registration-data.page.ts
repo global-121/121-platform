@@ -13,8 +13,8 @@ import { ManualLinkComponent } from '~/components/manual-link/manual-link.compon
 import {
   NotificationBannerComponent,
   NotificationBannerContent,
-  NotificationBannerIcon,
 } from '~/components/notification-banner/notification-banner.component';
+import { NotificationBannerIcon } from '~/components/notification-banner/notification-banner.const';
 import { PageLayoutProgramSettingsComponent } from '~/components/page-layout-program-settings/page-layout-program-settings.component';
 import { FspConfigurationApiService } from '~/domains/fsp-configuration/fsp-configuration.api.service';
 import { isKoboIntegrated } from '~/domains/kobo/kobo.helpers';
