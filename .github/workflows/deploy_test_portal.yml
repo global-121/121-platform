@@ -179,7 +179,7 @@ jobs:
       - name: Remove Portal Preview from Azure Static Web App
         uses: ./.github/actions/preview-interface
         with:
-          action: close
+          action: remove
           deploymentToken: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_PORTAL }}
 
       - name: Remove Preview-URL from PR Description

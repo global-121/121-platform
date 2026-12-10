@@ -2,11 +2,11 @@
 # More specific about composite actions: https://docs.github.com/en/actions/creating-actions/metadata-syntax-for-github-actions
 
 name: 'Preview: Interface'
-description: Creates or closes a deployment of a (built) interface on an Azure Static Web App.
+description: Creates or removes a deployment of a (built) interface on an Azure Static Web App.
 
 inputs:
   action:
-    description: 'Use "create" to deploy the interface, or "close" to remove the preview-environment of the current pull-request.'
+    description: 'Use "create" to deploy the interface, or "remove" to remove the preview-environment of the current pull-request. "remove" reads the pull-request number from the triggering `pull_request`-event.'
     required: true
   deploymentToken:
     description: Deployment-token of the Azure Static Web App. When empty, the action is skipped.
@@ -22,7 +22,7 @@ inputs:
 
 outputs:
   url:
-    description: URL of the created deployment. Empty for "close" or when skipped.
+    description: URL of the created deployment. Empty for "remove" or when skipped.
     value: ${{ steps.create.outputs.url }}
 
 runs:
@@ -34,8 +34,8 @@ runs:
         ACTION: ${{ inputs.action }}
         INTERFACE_PATH: ${{ inputs.interfacePath }}
       run: |
-        if [[ "$ACTION" != 'create' && "$ACTION" != 'close' ]]; then
-          echo "::error::Input 'action' must be 'create' or 'close', but is: '$ACTION'"
+        if [[ "$ACTION" != 'create' && "$ACTION" != 'remove' ]]; then
+          echo "::error::Input 'action' must be 'create' or 'remove', but is: '$ACTION'"
           exit 1
         fi
 
@@ -84,7 +84,7 @@ runs:
 
     # Keep this version in sync with the version used by the interface.
     - name: Install Azure Static Web Apps CLI
-      if: inputs.action == 'close' && inputs.deploymentToken != ''
+      if: inputs.action == 'remove' && inputs.deploymentToken != ''
       shell: bash
       run: npm install --global --ignore-scripts @azure/static-web-apps-cli@2.1.0
 
@@ -95,7 +95,7 @@ runs:
     # See: https://github.com/Azure/static-web-apps-cli/blob/v2.1.0/src/core/deploy-client.ts
     - name: Get StaticSitesClient-binary
       id: client
-      if: inputs.action == 'close' && inputs.deploymentToken != ''
+      if: inputs.action == 'remove' && inputs.deploymentToken != ''
       shell: bash
       run: |
         node --input-type=module -e "
@@ -106,7 +106,7 @@ runs:
         "
 
     - name: Remove Preview from Azure Static Web App
-      if: inputs.action == 'close'
+      if: inputs.action == 'remove'
       shell: bash
       env:
         STATIC_SITES_CLIENT: ${{ steps.client.outputs.binary }}
