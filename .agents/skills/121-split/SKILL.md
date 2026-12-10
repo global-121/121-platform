@@ -56,7 +56,11 @@ Read the diff (not only file names) and group files by intent following the heur
 - whether it typechecks and lints standalone; list files that must be split by hunk
 - which baseline errors from step 1b land in this chunk (by file path), e.g. "`foo.spec.ts` error: existing on the original"
 
-First look for chunks that do not depend on other chunks; those are independent and based on `main`. A chunk depends on another when it imports from it, needs it at runtime, or touches the same file (see heuristics). Chain those chunks, ordered so each builds on its predecessors. Prefer file-level splitting; propose hunk-level splitting only when unavoidable.
+First look for chunks that do not depend on other chunks; those are independent and based on `main`. A chunk depends on another when it imports from it, needs it at runtime, or touches the same file (see heuristics). Chain those chunks, ordered so each builds on its predecessors. Touching the same file is solved by stacking (or a hunk split), never by merging the chunks into one.
+
+Granularity: the default is file-level splitting. Hunk-level splitting is allowed when a file mixes several intents (see "Hunk-level splitting" in the heuristics). It is required when the alternative is a chunk far above the ~400 line target only because one or two shared files (routes, layout, page components) tie intents together. Ask for the granularity in the same `ask_user` as the approval ("file only" or "hunks allowed"); when the user already said so in the request, do not ask again.
+
+When the proposal has fewer chunks than total changed lines / 400 suggests, add a "Why not smaller" line per oversized chunk naming the files that tie it together and the intents mixed in them.
 
 If a chunk makes part of a feature visible to users, flag it: landing it before the rest risks releasing a half-finished feature. Propose keeping it last in the stack, and ask whether the stack must be merged in full.
 
@@ -67,7 +71,7 @@ Present the proposal as a table, marking each chunk as independent or stacked, a
 For each chunk in order:
 
 1. `git switch -c <branch>` from the base for an independent chunk, otherwise from the chunk branch it depends on.
-2. Bring in the final content: `git checkout <original-branch> -- <paths>` (deleted files: `git rm`; renamed files: `git rm` the old path and check out the new path in the same chunk). For hunk splits, take the diff of the file between the previous chunk and the original, apply only the selected hunks with `git apply --index` (updates both index and working tree).
+2. Bring in the final content: `git checkout <original-branch> -- <paths>` (deleted files: `git rm`; renamed files: `git rm` the old path and check out the new path in the same chunk). For hunk splits, write the diff of the file between the previous chunk and the original to a temporary patch file (`git diff <previous> <original-branch> -- <file>`), keep only the hunks of this chunk (split further with `git apply --recount` after editing, or use `git add -p` with answers piped from stdin only when hunk order is verified), and apply it with `git apply --index --recount`. Never use plain interactive `git add -p`. Afterwards check `git diff --cached -- <file>` contains exactly the planned hunks, and delete the temporary patch. Generated files are never hunk-split: regenerate them.
 3. If the chunk changes dependencies in a `package.json`, run `npm ci` in that package so the checks use the right dependencies.
 4. Run `scripts/check-touched-packages.sh <base>` and compare it with the baseline from step 1b. Every error must also be in the baseline (typecheck: same file and error; lint: same file). Any other error is caused by the split: fix it by moving files or hunks between chunks, and go back to `ask_user` when that changes the approved proposal. Never commit it and never work around it.
 5. Commit with a Conventional Commits message, a `Co-authored-by` trailer for every author of the original commits other than the committer (`git log --format='%an <%ae>' <base>..<original-branch>`), and this trailer:
