@@ -23,7 +23,7 @@
         </a>
         <ul class="mbs-2 mbe-2 ps-7.5">
           @for (subItem of item.items; track $index) {
-            @if (isParentActive(item.routerLink)) {
+            @if (isParentActive(item.routerLink) && subItem.visible !== false) {
               <li>
                 <a
                   [routerLink]="[]"

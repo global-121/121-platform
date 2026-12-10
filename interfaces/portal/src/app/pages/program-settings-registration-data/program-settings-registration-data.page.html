@@ -70,13 +70,13 @@
     </app-kobo-integration-card>
   </p-card>
 
-  <div i18n>DISCUSS: IF WE DON'T SHOW IT, THE USER WILL NOT KNOW IT'S HERE</div>
+  <!-- @TODO: This is weird. If we hide it the user won't see the question labels section, but it still exists in the menu -->
 
-  <!-- @if (isKoboIntegrated()) { -->
-  <app-registration-questions-card
-    id="question-labels"
-    class="block"
-    [programId]="programId()"
-  />
-  <!-- } -->
+  @if (isKoboIntegrated()) {
+    <app-registration-questions-card
+      id="question-labels"
+      class="block"
+      [programId]="programId()"
+    />
+  }
 </app-page-layout-program-settings>

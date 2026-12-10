@@ -172,6 +172,10 @@ export class ProgramSettingsMenuComponent {
           {
             id: 'access-groups',
             label: $localize`Access groups`,
+            visible: this.authService.hasPermission({
+              programId: this.programId(),
+              requiredPermission: PermissionEnum.ProgramREAD,
+            }),
           },
           {
             id: 'program-team',
@@ -244,7 +248,9 @@ export class ProgramSettingsMenuComponent {
         item.visible &&
         this.isParentActive(item.routerLink as (number | string)[]),
     );
-    return (activeParent?.items ?? []).flatMap(({ id }) => (id ? [id] : []));
+    return (activeParent?.items ?? []).flatMap(({ id, visible }) =>
+      id && visible !== false ? [id] : [],
+    );
   }
 
   isParentActive(routerLink: (number | string)[]) {

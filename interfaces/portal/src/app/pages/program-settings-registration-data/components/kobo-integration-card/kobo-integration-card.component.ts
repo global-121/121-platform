@@ -224,7 +224,7 @@ export class KoboIntegrationCardComponent {
       AppRoutes.program,
       this.programId(),
       AppRoutes.programSettings,
-      ProgramSettingsRoutes.ProgramInformation,
+      ProgramSettingsRoutes.Fsp,
     ]);
   }
 }
