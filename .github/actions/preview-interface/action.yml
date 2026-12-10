@@ -1,0 +1,121 @@
+# See: https://docs.github.com/en/actions/reference/workflow-syntax-for-github-actions
+# More specific about composite actions: https://docs.github.com/en/actions/creating-actions/metadata-syntax-for-github-actions
+
+name: 'Preview: Interface'
+description: Creates or removes a deployment of a (built) interface on an Azure Static Web App.
+
+inputs:
+  action:
+    description: 'Use "create" to deploy the interface, or "remove" to remove the preview-environment of the current pull-request. "remove" reads the pull-request number from the triggering `pull_request`-event.'
+    required: true
+  deploymentToken:
+    description: Deployment-token of the Azure Static Web App. When empty, the action is skipped.
+    required: true
+  interfacePath:
+    description: Location of the interface's code, with its dependencies installed and built in "www". (relative to the repository-root) Required for "create".
+    required: false
+    default: ''
+  environment:
+    description: Name of the environment to deploy to. Only used for "create".
+    required: false
+    default: 'production'
+
+outputs:
+  url:
+    description: URL of the created deployment. Empty for "remove" or when skipped.
+    value: ${{ steps.create.outputs.url }}
+
+runs:
+  using: composite
+  steps:
+    - name: Validate inputs
+      shell: bash
+      env:
+        ACTION: ${{ inputs.action }}
+        INTERFACE_PATH: ${{ inputs.interfacePath }}
+      run: |
+        if [[ "$ACTION" != 'create' && "$ACTION" != 'remove' ]]; then
+          echo "::error::Input 'action' must be 'create' or 'remove', but is: '$ACTION'"
+          exit 1
+        fi
+
+        if [[ "$ACTION" == 'create' && -z "$INTERFACE_PATH" ]]; then
+          echo "::error::Input 'interfacePath' is required for 'create'."
+          exit 1
+        fi
+
+    # See: https://azure.github.io/static-web-apps-cli/docs/cli/swa-deploy/
+    - name: Deploy to Azure Static Web App
+      id: create
+      if: inputs.action == 'create'
+      shell: bash
+      working-directory: ${{ inputs.interfacePath }}
+      env:
+        SWA_CLI_DEPLOYMENT_TOKEN: ${{ inputs.deploymentToken }}
+        SWA_ENVIRONMENT: ${{ inputs.environment }}
+      run: |
+        set -o pipefail
+
+        if [[ -z "$SWA_CLI_DEPLOYMENT_TOKEN" ]]; then
+          echo "::warning::Deployment skipped because the Azure Static Web Apps token is missing."
+          echo "url=" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+
+        output_file="$(mktemp)"
+        trap 'rm -f "$output_file"' EXIT
+
+        if ! ./node_modules/.bin/swa deploy ./www --swa-config-location . --env "$SWA_ENVIRONMENT" 2>&1 | tee "$output_file"; then
+          exit 1
+        fi
+
+        deployment_url="$(
+          sed -E 's/\x1B\[[0-9;]*[[:alpha:]]//g' "$output_file" |
+            sed -nE 's/.*Project deployed to (https?:\/\/[^[:space:]]+).*/\1/p' |
+            tail -n 1
+        )"
+
+        if [[ -z "$deployment_url" ]]; then
+          echo "::error::Deployment succeeded, but the CLI did not report a deployment URL."
+          exit 1
+        fi
+
+        echo "url=$deployment_url" >> "$GITHUB_OUTPUT"
+
+    # Keep this version in sync with the version used by the interface.
+    - name: Install Azure Static Web Apps CLI
+      if: inputs.action == 'remove' && inputs.deploymentToken != ''
+      shell: bash
+      run: npm install --global --ignore-scripts @azure/static-web-apps-cli@2.1.0
+
+    # The CLI can only upload. It always runs its "StaticSitesClient"-binary with "DEPLOYMENT_PROVIDER=SwaCli",
+    # which never sends the PR-number, so Azure rejects a "close" with: "Request is missing the pull request id".
+    # Instead, get the same binary via the (pinned) CLI, and run it like "Azure/static-web-apps-deploy" did,
+    # so it reads the PR-number from the GitHub event. Check this step after updating the CLI.
+    # See: https://github.com/Azure/static-web-apps-cli/blob/v2.1.0/src/core/deploy-client.ts
+    - name: Get StaticSitesClient-binary
+      id: client
+      if: inputs.action == 'remove' && inputs.deploymentToken != ''
+      shell: bash
+      run: |
+        node --input-type=module -e "
+          import { appendFileSync } from 'node:fs';
+          const { getDeployClientPath } = await import('$(npm root --global)/@azure/static-web-apps-cli/dist/core/deploy-client.js');
+          const { binary } = await getDeployClientPath();
+          appendFileSync(process.env.GITHUB_OUTPUT, 'binary=' + binary + '\n');
+        "
+
+    - name: Remove Preview from Azure Static Web App
+      if: inputs.action == 'remove'
+      shell: bash
+      env:
+        STATIC_SITES_CLIENT: ${{ steps.client.outputs.binary }}
+        INPUT_ACTION: close
+        INPUT_AZURE_STATIC_WEB_APPS_API_TOKEN: ${{ inputs.deploymentToken }}
+      run: |
+        if [[ -z "$INPUT_AZURE_STATIC_WEB_APPS_API_TOKEN" ]]; then
+          echo "::warning::Removal skipped because the Azure Static Web Apps token is missing."
+          exit 0
+        fi
+
+        "$STATIC_SITES_CLIENT" close
