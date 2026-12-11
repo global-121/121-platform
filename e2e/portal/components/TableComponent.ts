@@ -412,7 +412,7 @@ class TableComponent {
 
   async fillCustomMessage(message: string) {
     await this.sendMessageSwitch.check();
-    await this.page.locator('textarea').fill(message);
+    await this.page.getByLabel('Message:').fill(message);
   }
 
   async selectRowByTextContent(name: string) {
