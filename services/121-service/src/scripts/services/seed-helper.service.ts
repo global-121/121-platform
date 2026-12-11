@@ -744,7 +744,7 @@ export class SeedHelperService {
       },
     });
     await this.assignAidworker(adminUser.id, programId, [
-      DefaultUserRole.Admin,
+      DefaultUserRole.DevelopmentAdmin,
     ]);
   }
 
