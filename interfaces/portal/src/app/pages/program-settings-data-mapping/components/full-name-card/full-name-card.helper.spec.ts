@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { getNameFieldsInConventionOrder } from '~/pages/program-settings-registration-data/components/full-name-card/full-name-card.helper';
+import { getNameFieldsInConventionOrder } from '~/pages/program-settings-data-mapping/components/full-name-card/full-name-card.helper';
 
 const textAttributes = [
   { name: 'firstName', labelToShow: 'First name' },

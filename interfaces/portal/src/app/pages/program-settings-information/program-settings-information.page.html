@@ -1,6 +1,11 @@
 <app-page-layout-program-settings [programId]="programId()">
-  <app-program-settings-basic-information [programId]="programId()" />
+  <app-program-settings-basic-information
+    id="general"
+    class="block"
+    [programId]="programId()"
+  />
   <app-program-settings-finance
+    id="finance"
     class="mbs-5 block"
     [programId]="programId()"
   />

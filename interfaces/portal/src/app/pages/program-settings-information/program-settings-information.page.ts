@@ -13,7 +13,6 @@ import { ProgramSettingsFinanceComponent } from '~/pages/program-settings-inform
   ],
   providers: [],
   templateUrl: './program-settings-information.page.html',
-  styles: ``,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProgramSettingsInformationPageComponent {

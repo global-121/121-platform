@@ -13,6 +13,7 @@ import {
   provideRouter,
   TitleStrategy,
   withComponentInputBinding,
+  withInMemoryScrolling,
 } from '@angular/router';
 
 import {
@@ -69,7 +70,11 @@ const queryClient = new QueryClient({
 
 export const getAppConfig = (locale: Locale): ApplicationConfig => ({
   providers: [
-    provideRouter(routes, withComponentInputBinding()),
+    provideRouter(
+      routes,
+      withComponentInputBinding(),
+      withInMemoryScrolling({ anchorScrolling: 'enabled' }),
+    ),
     provideZonelessChangeDetection(),
     provideHttpClient(withInterceptorsFromDi()),
     provideAngularSvgIcon(),
