@@ -32,6 +32,7 @@ import { Attribute } from '~/domains/program/program.model';
 import { AuthService } from '~/services/auth.service';
 import { ToastService } from '~/services/toast.service';
 import { InfoTooltipTrackingName } from '~/services/tracking/tracking.enums';
+import { Dto } from '~/utils/dto-type';
 import { getLinguonym } from '~/utils/get-linguonym';
 import {
   getUILanguageFromLocale,
@@ -114,7 +115,7 @@ export class RegistrationQuestionsCardComponent {
       }: {
         formData: ReturnType<formGroupRawValueType>;
       }) => {
-        const attributesToUpdate: UpdateProgramRegistrationAttributesBatchDto[] =
+        const attributesToUpdate: Dto<UpdateProgramRegistrationAttributesBatchDto>[] =
           [];
 
         for (const attributeName of Object.keys(formData)) {

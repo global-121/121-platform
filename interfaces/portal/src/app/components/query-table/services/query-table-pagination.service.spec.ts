@@ -32,7 +32,7 @@ describe('QueryTablePaginationService', () => {
           useValue: {
             convertOptimusLazyLoadEventToPaginateQuery:
               convertOptimusLazyLoadEventToPaginateQuerySpy,
-          } as MockedObject<PaginateQueryService>,
+          } satisfies Partial<MockedObject<PaginateQueryService>>,
         },
       ],
     });
