@@ -38,7 +38,7 @@ class ProgramSettingsPaymentApprovalPage extends BasePage {
   }: {
     programId: number;
   }) {
-    await this.goto(`/program/${programId}/settings/users/payment-approval`);
+    await this.goto(`/program/${programId}/settings/payment-approval`);
     await this.waitForPageLoad();
   }
 

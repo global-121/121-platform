@@ -1,3 +1,4 @@
+import { ProgramSettingsRoutes } from '@121-portal/app/app-routes.const';
 import { SeedScript } from '@121-service/src/scripts/enum/seed-script.enum';
 import {
   getAccessToken,
@@ -10,7 +11,7 @@ const expectedAssignedUsers = ['admin@example.org', 'cva-officer@example.org'];
 const userSearchPhrase = 'cva-officer';
 const userFullEmail = 'cva-officer@example.org';
 const userRole = 'Only CREATE registrations';
-const programId = 2;
+const programIdWesteros = 2;
 
 test.beforeEach(async ({ resetDBAndSeedRegistrations }) => {
   await resetDBAndSeedRegistrations({
@@ -21,17 +22,16 @@ test.beforeEach(async ({ resetDBAndSeedRegistrations }) => {
   const accessToken = await getAccessToken();
   // remove assignments of all users except admin again, to create the context for this test
   for (let userId = 2; userId <= 10; userId++) {
-    await removeProgramAssignment(programId, userId, accessToken);
+    await removeProgramAssignment(programIdWesteros, userId, accessToken);
   }
 });
 
 test('Assign successfully roles to a user', async ({ programTeamPage }) => {
-  const programTitle = 'Cash program Westeros';
-
   await test.step('Select program and navigate to Manage team', async () => {
-    await programTeamPage.selectProgram(programTitle);
-    await programTeamPage.navigateToProgramSettingsPage('Users');
-    await programTeamPage.navigateToProgramSettingsPage('Program team');
+    await programTeamPage.goToSettingsSectionByProgramId({
+      programId: programIdWesteros,
+      section: ProgramSettingsRoutes.ProgramTeam,
+    });
   });
 
   await test.step('Validate available system users are visible', async () => {
