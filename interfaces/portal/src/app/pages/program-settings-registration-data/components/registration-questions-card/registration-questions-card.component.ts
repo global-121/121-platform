@@ -27,11 +27,17 @@ import { PermissionEnum } from '@121-service/src/user/enum/permission.enum';
 
 import { CardEditableComponent } from '~/components/card-editable/card-editable.component';
 import { InfoTooltipComponent } from '~/components/info-tooltip/info-tooltip.component';
+import {
+  NotificationBannerComponent,
+  NotificationBannerContent,
+} from '~/components/notification-banner/notification-banner.component';
+import { NotificationBannerIcon } from '~/components/notification-banner/notification-banner-icon.enum';
 import { ProgramApiService } from '~/domains/program/program.api.service';
 import { Attribute } from '~/domains/program/program.model';
 import { AuthService } from '~/services/auth.service';
 import { ToastService } from '~/services/toast.service';
 import { InfoTooltipTrackingName } from '~/services/tracking/tracking.enums';
+import { ColorVariant } from '~/utils/color-variant.enum';
 import { getLinguonym } from '~/utils/get-linguonym';
 import {
   getUILanguageFromLocale,
@@ -55,13 +61,14 @@ import { environment } from '~environment';
     TitleCasePipe,
     UpperCasePipe,
     TagModule,
+    NotificationBannerComponent,
   ],
   templateUrl: './registration-questions-card.component.html',
-  styles: ``,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RegistrationQuestionsCardComponent {
   readonly programId = input.required<number | string>();
+  readonly isKoboIntegrated = input.required<boolean>();
 
   readonly programApiService = inject(ProgramApiService);
   readonly authService = inject(AuthService);
@@ -248,6 +255,18 @@ export class RegistrationQuestionsCardComponent {
       message: $localize`The label that will be shown in the registration page table header and registration's profile. The labels can be edited by clicking on the pencil icon above.`,
       trackingName: InfoTooltipTrackingName.registrationQuestionLabel,
     },
+  };
+
+  readonly notificationBannerProps: {
+    content: NotificationBannerContent;
+    color: ColorVariant;
+  } = {
+    content: {
+      title: $localize`No registration form linked`,
+      description: $localize`Link a form to editing labels.`,
+      icon: NotificationBannerIcon.Warning,
+    },
+    color: ColorVariant.Orange,
   };
 
   private getLabelToShow({

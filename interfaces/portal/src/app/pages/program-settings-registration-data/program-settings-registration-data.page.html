@@ -67,9 +67,10 @@
     </app-kobo-integration-card>
   </p-card>
 
-  @if (isKoboIntegrated()) {
-    <app-registration-questions-card [programId]="programId()" />
-  }
+  <app-registration-questions-card
+    [isKoboIntegrated]="isKoboIntegrated()"
+    [programId]="programId()"
+  />
 
   <app-full-name-card [programId]="programId()" />
 
