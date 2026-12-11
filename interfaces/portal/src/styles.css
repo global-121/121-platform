@@ -60,6 +60,12 @@ html {
   font-size: 0.875rem; /* 14px, respects browser font-size preferences */
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 body {
   @apply bg-grey-100 font-body text-base text-black antialiased;
 }

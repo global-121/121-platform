@@ -1046,9 +1046,6 @@
       <trans-unit id="4624691512001831810" datatype="html">
         <source>Corporate code</source>
       </trans-unit>
-      <trans-unit id="4625810362559566622" datatype="html">
-        <source>FSP integration</source>
-      </trans-unit>
       <trans-unit id="4667279955724574149" datatype="html">
         <source>Export status &amp; data changes</source>
       </trans-unit>
@@ -1394,6 +1391,9 @@
       <trans-unit id="5923534039191412132" datatype="html">
         <source>Add users to your program team and assign roles to them.</source>
       </trans-unit>
+      <trans-unit id="5924743156606246650" datatype="html">
+        <source>Data mapping</source>
+      </trans-unit>
       <trans-unit id="5951235042771324221" datatype="html">
         <source>&quot;<x equiv-text="this.copyThis()" id="PH"/>&quot; copied to clipboard</source>
       </trans-unit>
@@ -1616,9 +1616,6 @@
       </trans-unit>
       <trans-unit id="6819146217568220494" datatype="html">
         <source>There are no payments for this program yet.</source>
-      </trans-unit>
-      <trans-unit id="6820887192467365708" datatype="html">
-        <source>Edit basic information</source>
       </trans-unit>
       <trans-unit id="6821230510150972530" datatype="html">
         <source>Choose the fields you want to use as duplication indicators. Go for unique identifiers like phone numbers, bank account numbers, or ID numbers. If any of these fields match across two or more registrations, those registrations will be marked as duplicates.</source>
@@ -2367,11 +2364,11 @@
       <trans-unit id="attribute-label-transferValue" datatype="html">
         <source>Transfer value</source>
       </trans-unit>
-      <trans-unit id="card-title-program-settings-basic-information" datatype="html">
-        <source>Basic information</source>
-      </trans-unit>
       <trans-unit id="card-title-program-settings-finance" datatype="html">
         <source>Finance</source>
+      </trans-unit>
+      <trans-unit id="card-title-program-settings-program-information-general" datatype="html">
+        <source>General</source>
       </trans-unit>
       <trans-unit id="change-status-decline-warning" datatype="html">
         <source>The action &quot;Decline&quot; can not be applied to registrations with the &quot;Declined&quot; or &quot;Completed&quot; status.</source>
@@ -2504,6 +2501,9 @@
       </trans-unit>
       <trans-unit id="duplicate-status-unique" datatype="html">
         <source>Unique</source>
+      </trans-unit>
+      <trans-unit id="edit-pencil-title-program-settings-program-information-general" datatype="html">
+        <source>Edit general information</source>
       </trans-unit>
       <trans-unit id="error-rate-limit" datatype="html">
         <source>Rate limit exceeded. Please try again later.</source>
@@ -2856,6 +2856,15 @@
       <trans-unit id="page-title-program-settings" datatype="html">
         <source>Settings</source>
       </trans-unit>
+      <trans-unit id="page-title-program-settings-data-mapping" datatype="html">
+        <source>Data mapping</source>
+      </trans-unit>
+      <trans-unit id="page-title-program-settings-data-mapping-deduplication" datatype="html">
+        <source>Deduplication</source>
+      </trans-unit>
+      <trans-unit id="page-title-program-settings-data-mapping-full-name" datatype="html">
+        <source>Full name</source>
+      </trans-unit>
       <trans-unit id="page-title-program-settings-fsps" datatype="html">
         <source>FSPs</source>
       </trans-unit>
@@ -2865,11 +2874,26 @@
       <trans-unit id="page-title-program-settings-payment-approval" datatype="html">
         <source>Payment approval</source>
       </trans-unit>
+      <trans-unit id="page-title-program-settings-program-information-finance" datatype="html">
+        <source>Finance</source>
+      </trans-unit>
+      <trans-unit id="page-title-program-settings-program-information-general" datatype="html">
+        <source>General</source>
+      </trans-unit>
+      <trans-unit id="page-title-program-settings-program-team" datatype="html">
+        <source>Program team</source>
+      </trans-unit>
       <trans-unit id="page-title-program-settings-registration-data" datatype="html">
         <source>Registration data</source>
       </trans-unit>
+      <trans-unit id="page-title-program-settings-registration-data-data-source" datatype="html">
+        <source>Data source</source>
+      </trans-unit>
+      <trans-unit id="page-title-program-settings-registration-data-question-labels" datatype="html">
+        <source>Question labels</source>
+      </trans-unit>
       <trans-unit id="page-title-program-settings-registration-integration" datatype="html">
-        <source>Registration integration</source>
+        <source>Data source</source>
       </trans-unit>
       <trans-unit id="page-title-program-settings-team" datatype="html">
         <source>Program team</source>
