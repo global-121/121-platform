@@ -55,7 +55,6 @@
     "@azure/msal-browser": "3.28.0",
     "@microsoft/applicationinsights-web": "^3.4.6",
     "@panzoom/panzoom": "^4.6.2",
-    "@primeuix/themes": "2.0.3",
     "@openng/icons": "^1.0.0",
     "@openng/optimus-ui": "^2.0.2",
     "@openng/optimus-ui-themes": "^2.0.2",
