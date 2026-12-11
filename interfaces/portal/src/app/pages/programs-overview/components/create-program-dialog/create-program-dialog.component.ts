@@ -22,8 +22,9 @@ import { FullscreenStepperDialogComponent } from '~/components/fullscreen-steppe
 import { ManualLinkComponent } from '~/components/manual-link/manual-link.component';
 import {
   NotificationBannerComponent,
-  NotificationBannerIcon,
+  NotificationBannerContent,
 } from '~/components/notification-banner/notification-banner.component';
+import { NotificationBannerIcon } from '~/components/notification-banner/notification-banner-icon.enum';
 import {
   ProgramBudgetFormGroup,
   ProgramFormBudgetComponent,
@@ -246,11 +247,14 @@ export class CreateProgramDialogComponent {
     },
   }));
 
-  notificationBannerProps = {
+  notificationBannerProps: {
+    content: NotificationBannerContent;
+    color: ColorVariant;
+  } = {
     color: ColorVariant.Blue,
     content: {
       title: $localize`You can update these details at any time in the program settings.`,
-      icon: 'alert' as NotificationBannerIcon,
+      icon: NotificationBannerIcon.Alert,
     },
   };
 

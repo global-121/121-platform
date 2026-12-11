@@ -25,8 +25,8 @@
   @if (notAllFspsIntegrated()) {
     <div class="mbe-6">
       <app-notification-banner
-        [color]="ColorVariant.Orange"
-        [content]="integrationRequiredBannerContent"
+        [color]="integrationRequiredBannerProps.color"
+        [content]="integrationRequiredBannerProps.content"
         data-testid="fsp-integration-required-banner"
       />
     </div>
