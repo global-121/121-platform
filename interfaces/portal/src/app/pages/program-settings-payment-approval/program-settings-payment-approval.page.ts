@@ -531,17 +531,11 @@ export class ProgramSettingsPaymentApprovalPageComponent implements ComponentCan
   }
 
   private uniqueThresholdAmountValidator(
-    control: AbstractControl,
+    control: AbstractControl<{ thresholdAmount?: null | number }[]>,
   ): null | ValidationErrors {
-    if (!(control instanceof FormArray)) {
-      return null;
-    }
-
-    const stepControls = control.controls as ApprovalStepFormGroup[];
-
-    const amounts = stepControls
-      .map((stepControl) => stepControl.controls.thresholdAmount.value)
-      .filter((value): value is number => value !== null);
+    const amounts = control.value
+      .map((step) => step.thresholdAmount)
+      .filter((value): value is number => typeof value === 'number');
 
     const uniqueAmounts = new Set(amounts);
 

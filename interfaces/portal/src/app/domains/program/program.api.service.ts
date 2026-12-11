@@ -601,7 +601,7 @@ export class ProgramApiService extends DomainApiService {
     attributesToUpdate,
   }: {
     programId: Signal<number | string>;
-    attributesToUpdate: UpdateProgramRegistrationAttributesBatchDto[];
+    attributesToUpdate: Dto<UpdateProgramRegistrationAttributesBatchDto>[];
   }) {
     return this.httpWrapperService.perform121ServiceRequest<Program>({
       method: 'PATCH',
