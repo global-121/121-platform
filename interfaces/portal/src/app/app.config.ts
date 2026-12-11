@@ -23,7 +23,6 @@ import {
   provideTanStackQuery,
   QueryClient,
 } from '@tanstack/angular-query-experimental';
-import { provideAngularSvgIcon } from 'angular-svg-icon';
 
 import { routes } from '~/app.routes';
 import AppTheme from '~/app.theme';
@@ -77,7 +76,6 @@ export const getAppConfig = (locale: Locale): ApplicationConfig => ({
     ),
     provideZonelessChangeDetection(),
     provideHttpClient(withInterceptorsFromDi()),
-    provideAngularSvgIcon(),
     provideOptimus({
       theme: {
         preset: AppTheme,
