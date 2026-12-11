@@ -1,116 +1,135 @@
-<app-card-editable
-  header="Registration questions"
-  i18n-header
-  editPencilTitle="Edit registration questions"
-  i18n-editPencilTitle
-  [canEdit]="canEditAttributes()"
-  [(isEditing)]="isEditing"
-  [formGroup]="formGroup"
-  [mutation]="updateAttributeLabelsMutation"
-  [mutationData]="{ formData: formGroup.getRawValue() }"
-  [dataTestId]="'registration-questions-card'"
->
-  <p
-    i18n
-    class="mbe-4"
+@if (isKoboIntegrated()) {
+  <app-card-editable
+    header="Question labels"
+    i18n-header
+    editPencilTitle="Edit question labels"
+    i18n-editPencilTitle
+    [canEdit]="canEditAttributes()"
+    [(isEditing)]="isEditing"
+    [formGroup]="formGroup"
+    [mutation]="updateAttributeLabelsMutation"
+    [mutationData]="{ formData: formGroup.getRawValue() }"
+    [dataTestId]="'registration-questions-card'"
   >
-    Below are the {{ programAttributes().length }} questions that will be
-    displayed in the data table and on the profile page.<br />
-  </p>
+    <p
+      i18n
+      class="mbe-4"
+    >
+      Below are the {{ programAttributes().length }} questions that will be
+      displayed in the data table and on the profile page.<br />
+    </p>
 
-  <p i18n>You can edit each column label to a shorter version.</p>
+    <p i18n>You can edit each column label to a shorter version.</p>
 
-  <p-tabs [(value)]="selectedTabLanguage">
-    <p-tablist>
-      @for (language of programLanguages(); track language) {
-        <p-tab
-          [value]="language"
-          data-testid="language-tab"
-        >
-          <p-tag
-            [value]="language | uppercase"
-            class="rounded-sm px-1 py-0.5 text-[0.6rem] text-white"
-            [class.bg-purple-700]="selectedTabLanguage() === language"
-            [class.bg-grey-700]="selectedTabLanguage() !== language"
-          />
-          {{ tabLabels().get(language) | titlecase }}
-        </p-tab>
-      }
-    </p-tablist>
-    <p-tabpanels class="p-0">
-      @for (language of programLanguages(); track language) {
-        <p-tabpanel [value]="language">
-          @if (!isSupportedUILanguage(selectedTabLanguage())) {
-            <div
-              class="mbs-2 mbe-5 flex items-center rounded-xl border border-orange-500 bg-orange-100 px-5 py-3 inline-full"
-            >
-              <i
-                class="pi pi-exclamation-circle me-2 text-xl text-orange-700"
-              ></i>
-              <span class="text-orange-700"
-                ><strong i18n>Unsupported language</strong></span
-              >
-              <span class="mx-1">-</span>
-              <span i18n>121 does not support this language currently.</span>
-              <app-info-tooltip
-                [infoTooltipData]="tooltipData.unsupportedLanguageWarning"
-              />
-            </div>
-          }
-          <p-table
-            [value]="programAttributes()"
-            data-testid="program-attributes-table"
+    <p-tabs [(value)]="selectedTabLanguage">
+      <p-tablist>
+        @for (language of programLanguages(); track language) {
+          <p-tab
+            [value]="language"
+            data-testid="language-tab"
           >
-            <ng-template #header>
-              <tr>
-                <th
-                  class="txt-body-s text-grey-700 font-semibold uppercase inline-1/2"
+            <p-tag
+              [value]="language | uppercase"
+              class="rounded-sm px-1 py-0.5 text-[0.6rem] text-white"
+              [class.bg-purple-700]="selectedTabLanguage() === language"
+              [class.bg-grey-700]="selectedTabLanguage() !== language"
+            />
+            {{ tabLabels().get(language) | titlecase }}
+          </p-tab>
+        }
+      </p-tablist>
+      <p-tabpanels class="p-0">
+        @for (language of programLanguages(); track language) {
+          <p-tabpanel [value]="language">
+            @if (!isSupportedUILanguage(selectedTabLanguage())) {
+              <div
+                class="mbs-2 mbe-5 flex items-center rounded-xl border border-orange-500 bg-orange-100 px-5 py-3 inline-full"
+              >
+                <i
+                  class="pi pi-exclamation-circle me-2 text-xl text-orange-700"
+                ></i>
+                <span class="text-orange-700"
+                  ><strong i18n>Unsupported language</strong></span
                 >
-                  <span i18n> Data column name</span>
-                  <app-info-tooltip
-                    [infoTooltipData]="
-                      tooltipData.registrationQuestionDataColumnName
-                    "
-                  />
-                </th>
-                <th
-                  class="txt-body-s text-grey-700 font-semibold uppercase inline-1/2"
-                >
-                  <span i18n>Question label</span>
-                  <app-info-tooltip
-                    [infoTooltipData]="tooltipData.registrationQuestionLabel"
-                  />
-                </th>
-              </tr>
-            </ng-template>
-            <ng-template
-              #body
-              let-attribute
+                <span class="mx-1">-</span>
+                <span i18n>121 does not support this language currently.</span>
+                <app-info-tooltip
+                  [infoTooltipData]="tooltipData.unsupportedLanguageWarning"
+                />
+              </div>
+            }
+            <p-table
+              [value]="programAttributes()"
+              data-testid="program-attributes-table"
             >
-              <tr [formGroupName]="attribute.name">
-                <td>{{ attribute.name }}</td>
-                <td>
-                  @if (isEditing()) {
-                    <input
-                      type="text"
-                      pInputText
-                      [formControlName]="language"
-                      [attr.data-testid]="`attribute-label-input-${language}-${attribute.name}`"
-                      class="inline-full"
+              <ng-template #header>
+                <tr>
+                  <th
+                    class="txt-body-s text-grey-700 font-semibold uppercase inline-1/2"
+                  >
+                    <span i18n> Data column name</span>
+                    <app-info-tooltip
+                      [infoTooltipData]="
+                        tooltipData.registrationQuestionDataColumnName
+                      "
                     />
-                  } @else {
-                    {{
-                      attributeLabels()
-                        .get(attribute.name)
-                        ?.get(selectedTabLanguage())
-                    }}
-                  }
-                </td>
-              </tr>
-            </ng-template>
-          </p-table>
-        </p-tabpanel>
-      }
-    </p-tabpanels>
-  </p-tabs>
-</app-card-editable>
+                  </th>
+                  <th
+                    class="txt-body-s text-grey-700 font-semibold uppercase inline-1/2"
+                  >
+                    <span i18n>Question label</span>
+                    <app-info-tooltip
+                      [infoTooltipData]="tooltipData.registrationQuestionLabel"
+                    />
+                  </th>
+                </tr>
+              </ng-template>
+              <ng-template
+                #body
+                let-attribute
+              >
+                <tr [formGroupName]="attribute.name">
+                  <td>{{ attribute.name }}</td>
+                  <td>
+                    @if (isEditing()) {
+                      <input
+                        type="text"
+                        pInputText
+                        [formControlName]="language"
+                        [attr.data-testid]="`attribute-label-input-${language}-${attribute.name}`"
+                        class="inline-full"
+                      />
+                    } @else {
+                      {{
+                        attributeLabels()
+                          .get(attribute.name)
+                          ?.get(selectedTabLanguage())
+                      }}
+                    }
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </p-tabpanel>
+        }
+      </p-tabpanels>
+    </p-tabs>
+  </app-card-editable>
+} @else {
+  <p-card>
+    <div class="mbe-1 flex items-center gap-x-2 min-block-9">
+      <h2 i18n>Question labels</h2>
+    </div>
+    <p
+      i18n
+      class="mbe-4"
+    >
+      Link a registration form to see its questions here. You can then shorten
+      each label for the registration table and the profile page.
+    </p>
+    <app-notification-banner
+      [content]="notificationBannerProps.content"
+      [color]="notificationBannerProps.color"
+    />
+  </p-card>
+}
