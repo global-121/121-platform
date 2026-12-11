@@ -47,10 +47,10 @@ type ProgramUserWithAccessGroupsLabel = {
   accessGroupsLabel: string;
 } & ProgramUserWithRolesLabel;
 
-const ADMIN_ROLE_NAME: string = DefaultUserRole.Admin;
+const DEVELOPMENT_ADMIN_ROLE_NAME: string = DefaultUserRole.DevelopmentAdmin;
 
 const ADMIN_ACCESS_TO_ALL_GROUPS_TOOLTIP: InfoTooltipData = {
-  message: $localize`The data access group for users with Admin role is always set to all data and can't be changed.`,
+  message: $localize`The data access group for users with Development Admin role is always set to all data and can't be changed.`,
   trackingName: InfoTooltipTrackingName.programTeamTableAccessGroupAdmin,
 };
 
@@ -282,7 +282,7 @@ export class ProgramSettingsTeamPageComponent {
     }
 
     const hasAdminRole = programUser.roles.some(
-      ({ role }) => role === ADMIN_ROLE_NAME,
+      ({ role }) => role === DEVELOPMENT_ADMIN_ROLE_NAME,
     );
 
     if (!hasAdminRole) {

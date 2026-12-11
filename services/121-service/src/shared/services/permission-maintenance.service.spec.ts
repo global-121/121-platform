@@ -4,8 +4,8 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { PostgresStatusCodes } from '@121-service/src/shared/enum/postgres-status-codes.enum';
 import { PermissionMaintenanceService } from '@121-service/src/shared/services/permission-maintenance.service';
 import {
-  DEFAULT_USER_ROLES,
-  DefaultUserRoleDefinition,
+    DEFAULT_USER_ROLES,
+    DefaultUserRoleDefinition,
 } from '@121-service/src/user/const/default-user-roles.const';
 import { PermissionEntity } from '@121-service/src/user/entities/permissions.entity';
 import { UserRoleEntity } from '@121-service/src/user/entities/user-role.entity';
@@ -142,20 +142,20 @@ describe('PermissionMaintenanceService', () => {
 
   it('creates a default role when it is missing', async () => {
     const existingPermissions = getAllSupportedPermissions();
-    const rolesWithoutAdmin = createDefaultRoleEntities().filter(
-      (role) => role.role !== DefaultUserRole.Admin,
+    const rolesWithoutDevelopmentAdmin = createDefaultRoleEntities().filter(
+      (role) => role.role !== DefaultUserRole.DevelopmentAdmin,
     );
 
     permissionRepository.find.mockResolvedValue(existingPermissions);
-    userRoleRepository.find.mockResolvedValue(rolesWithoutAdmin);
+    userRoleRepository.find.mockResolvedValue(rolesWithoutDevelopmentAdmin);
 
     await service.syncDefaultRoles();
 
     expect(userRoleRepository.save).toHaveBeenCalledTimes(1);
     const savedRole = userRoleRepository.save.mock
       .calls[0][0] as UserRoleEntity;
-    expect(savedRole.role).toBe(DefaultUserRole.Admin);
-    expect(savedRole.label).toBe('Admin');
+    expect(savedRole.role).toBe(DefaultUserRole.DevelopmentAdmin);
+    expect(savedRole.label).toBe('Development Admin');
     expect(savedRole.permissions).toHaveLength(
       Object.values(PermissionEnum).length,
     );
@@ -222,8 +222,8 @@ describe('PermissionMaintenanceService', () => {
     expect(userRoleRepository.save).toHaveBeenCalledTimes(1);
     expect(userRoleRepository.save).toHaveBeenCalledWith(
       expect.objectContaining({
-        role: DefaultUserRole.Admin,
-        label: 'Admin',
+        role: DefaultUserRole.DevelopmentAdmin,
+        label: 'Development Admin',
       }),
     );
   });
