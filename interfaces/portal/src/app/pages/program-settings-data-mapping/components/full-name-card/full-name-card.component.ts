@@ -23,7 +23,7 @@ import { DataListComponent } from '~/components/data-list/data-list.component';
 import { DataListItem } from '~/components/data-list/data-list-item.type';
 import { FormFieldWrapperComponent } from '~/components/form-field-wrapper/form-field-wrapper.component';
 import { ProgramApiService } from '~/domains/program/program.api.service';
-import { getNameFieldsInConventionOrder } from '~/pages/program-settings-registration-data/components/full-name-card/full-name-card.helper';
+import { getNameFieldsInConventionOrder } from '~/pages/program-settings-data-mapping/components/full-name-card/full-name-card.helper';
 import { AuthService } from '~/services/auth.service';
 import { ToastService } from '~/services/toast.service';
 import { TranslatableStringService } from '~/services/translatable-string.service';
