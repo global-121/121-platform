@@ -3,7 +3,11 @@ import { Routes } from '@angular/router';
 
 import { PermissionEnum } from '@121-service/src/user/enum/permission.enum';
 
-import { AppRoutes, ProgramMonitoringPaths } from '~/app-routes.const';
+import {
+  AppRoutes,
+  ProgramMonitoringPaths,
+  ProgramSettingsRoutes,
+} from '~/app-routes.const';
 import { authGuard } from '~/guards/auth.guard';
 import { authCapabilitiesGuard } from '~/guards/auth-capabilities.guard';
 import { foundResourceGuard } from '~/guards/found-resource.guard';
@@ -170,7 +174,7 @@ export const routes: Routes = [
         title: $localize`:@@page-title-program-settings:Settings`,
         children: [
           {
-            path: AppRoutes.programSettingsInformation,
+            path: ProgramSettingsRoutes.ProgramInformation,
             title:
               $localize`Program information` +
               ' | ' +
@@ -184,14 +188,13 @@ export const routes: Routes = [
                 permission: PermissionEnum.ProgramUPDATE,
                 fallbackRoute: [
                   AppRoutes.programSettings,
-                  AppRoutes.users,
-                  AppRoutes.programSettingsTeam,
+                  ProgramSettingsRoutes.ProgramTeam,
                 ],
               }),
             ],
           },
           {
-            path: AppRoutes.programSettingsFsps,
+            path: ProgramSettingsRoutes.Fsp,
             title:
               $localize`:@@page-title-program-settings-fsps:FSPs` +
               ' | ' +
@@ -214,7 +217,7 @@ export const routes: Routes = [
             ],
           },
           {
-            path: AppRoutes.programSettingsRegistrationData,
+            path: ProgramSettingsRoutes.RegistrationData,
             title:
               $localize`:@@page-title-program-settings-registration-data:Registration data` +
               ' | ' +
@@ -233,57 +236,64 @@ export const routes: Routes = [
             ],
           },
           {
-            path: AppRoutes.users,
+            path: ProgramSettingsRoutes.DataMapping,
+            title:
+              $localize`:@@page-title-program-settings-data-mapping:Data mapping` +
+              ' | ' +
+              $localize`:@@page-title-program-settings:Settings`,
+            loadComponent: () =>
+              import('~/pages/program-settings-data-mapping/program-settings-data-mapping.page').then(
+                (x) => x.ProgramSettingsDataMappingPageComponent,
+              ),
+            canActivate: [
+              programPermissionsGuard({
+                optionalPermissions: [
+                  PermissionEnum.ProgramKoboREAD,
+                  PermissionEnum.RegistrationREAD,
+                ],
+              }),
+            ],
+          },
+          {
+            path: ProgramSettingsRoutes.ProgramTeam,
+            title:
+              $localize`:@@page-title-program-settings-team:Program team` +
+              ' | ' +
+              $localize`:@@page-title-program-settings:Settings`,
+            loadComponent: () =>
+              import('~/pages/program-settings-team/program-settings-team.page').then(
+                (x) => x.ProgramSettingsTeamPageComponent,
+              ),
             canActivate: [
               programPermissionsGuard({
                 permission: PermissionEnum.AidWorkerProgramREAD,
               }),
             ],
-            children: [
-              {
-                path: ``,
-                pathMatch: 'full',
-                redirectTo: AppRoutes.programSettingsTeam,
-              },
-              {
-                path: AppRoutes.programSettingsTeam,
-                title:
-                  $localize`:@@page-title-program-settings-team:Program team` +
-                  ' | ' +
-                  $localize`:@@page-title-program-settings:Settings`,
-                loadComponent: () =>
-                  import('~/pages/program-settings-team/program-settings-team.page').then(
-                    (x) => x.ProgramSettingsTeamPageComponent,
-                  ),
-                canActivate: [
-                  programPermissionsGuard({
-                    permission: PermissionEnum.AidWorkerProgramREAD,
-                  }),
-                ],
-              },
-              {
-                path: AppRoutes.programSettingsPaymentApproval,
-                title:
-                  $localize`:@@page-title-program-settings-payment-approval:Payment approval` +
-                  ' | ' +
-                  $localize`:@@page-title-program-settings:Settings`,
-                loadComponent: () =>
-                  import('~/pages/program-settings-payment-approval/program-settings-payment-approval.page').then(
-                    (x) => x.ProgramSettingsPaymentApprovalPageComponent,
-                  ),
-                canActivate: [
-                  programPermissionsGuard({
-                    permission: PermissionEnum.ProgramApprovalThresholdsREAD,
-                  }),
-                ],
-                canDeactivate: [pendingChangesGuard],
-              },
+          },
+          {
+            path: ProgramSettingsRoutes.PaymentApproval,
+            title:
+              $localize`:@@page-title-program-settings-payment-approval:Payment approval` +
+              ' | ' +
+              $localize`:@@page-title-program-settings:Settings`,
+            loadComponent: () =>
+              import('~/pages/program-settings-payment-approval/program-settings-payment-approval.page').then(
+                (x) => x.ProgramSettingsPaymentApprovalPageComponent,
+              ),
+            canActivate: [
+              programPermissionsGuard({
+                permission: PermissionEnum.AidWorkerProgramREAD,
+              }),
+              programPermissionsGuard({
+                permission: PermissionEnum.ProgramApprovalThresholdsREAD,
+              }),
             ],
+            canDeactivate: [pendingChangesGuard],
           },
           {
             path: ``,
             pathMatch: 'full',
-            redirectTo: AppRoutes.programSettingsInformation,
+            redirectTo: ProgramSettingsRoutes.ProgramInformation,
           },
         ],
       },
