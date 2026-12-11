@@ -18,9 +18,9 @@
   @if (paymentStatus.data()?.inProgress) {
     <div class="mbe-6">
       <app-notification-banner
-        [color]="ColorVariant.Orange"
+        [color]="paymentInProgressBannerProps.color"
+        [content]="paymentInProgressBannerProps.content"
         data-testid="payment-in-progress-banner"
-        [content]="paymentInProgressBannerContent"
       />
     </div>
   }

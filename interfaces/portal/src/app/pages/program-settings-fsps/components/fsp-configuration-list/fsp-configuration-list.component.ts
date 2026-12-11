@@ -16,8 +16,9 @@ import { Fsps } from '@121-service/src/fsp-integrations/shared/enum/fsp-name.enu
 import { AppInfoCardComponent } from '~/components/info-card/info-card.component';
 import {
   NotificationBannerComponent,
-  NotificationBannerIcon,
+  NotificationBannerContent,
 } from '~/components/notification-banner/notification-banner.component';
+import { NotificationBannerIcon } from '~/components/notification-banner/notification-banner-icon.enum';
 import { SkeletonInlineComponent } from '~/components/skeleton-inline/skeleton-inline.component';
 import { injectFspConfigurations } from '~/domains/fsp-configuration/fsp-configuration.helper';
 import { FspConfiguration } from '~/domains/fsp-configuration/fsp-configuration.model';
@@ -59,11 +60,15 @@ export class FspConfigurationListComponent {
       [],
   );
 
-  readonly ColorVariant = ColorVariant;
-
-  readonly integrationRequiredBannerContent = {
-    title: $localize`Integration required`,
-    description: $localize`Integrate your FSPs before paying your registrations.`,
-    icon: 'alert' as NotificationBannerIcon,
+  readonly integrationRequiredBannerProps: {
+    content: NotificationBannerContent;
+    color: ColorVariant;
+  } = {
+    content: {
+      title: $localize`Integration required`,
+      description: $localize`Integrate your FSPs before paying your registrations.`,
+      icon: NotificationBannerIcon.Alert,
+    },
+    color: ColorVariant.Orange,
   };
 }
