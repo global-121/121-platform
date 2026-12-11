@@ -97,7 +97,7 @@ export class RegistrationApiService extends DomainApiService {
     data: UpdateRegistrationDto['data'];
     reason: string;
   }) {
-    const body: UpdateRegistrationDto = {
+    const body: Pick<UpdateRegistrationDto, 'data' | 'reason'> = {
       data,
       reason,
     };

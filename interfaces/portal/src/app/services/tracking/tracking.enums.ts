@@ -73,7 +73,6 @@ export enum TrackingAction {
   showContextMenu = 'show: Context Menu',
 
   showHenryDunant = 'show: Henry Dunant!',
-  showSnakeGameOver = 'show: Snake Game Over',
   submitLogInWithCode = 'submit: Log In With Code',
   submitLogInWithPassword = 'submit: Log In With Password',
   submitRequestCode = 'submit: Request Code',

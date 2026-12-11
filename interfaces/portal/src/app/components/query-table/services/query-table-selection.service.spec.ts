@@ -33,7 +33,7 @@ describe('QueryTableSelectionService', () => {
             selectionEventToActionData: vi
               .fn()
               .mockName('PaginateQueryService.selectionEventToActionData'),
-          } as MockedObject<PaginateQueryService>,
+          } satisfies Partial<MockedObject<PaginateQueryService>>,
         },
         {
           provide: ToastService,

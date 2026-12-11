@@ -1,6 +1,6 @@
 import { Signal, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
+import { Router } from '@angular/router';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -11,9 +11,6 @@ import {
 import { UnsavedChangesService } from '~/services/unsaved-changes.service';
 
 describe('pendingChangesGuard', () => {
-  const routeSnapshot = {} as ActivatedRouteSnapshot;
-  const stateSnapshot = {} as RouterStateSnapshot;
-
   let dialogServiceMock: Pick<UnsavedChangesService, 'confirm'>;
 
   const runGuard = async ({
@@ -25,10 +22,12 @@ describe('pendingChangesGuard', () => {
       canDeactivate: () => canDeactivateResult,
     };
 
+    const stateSnapshot = TestBed.inject(Router).routerState.snapshot;
+
     const guardResult = await TestBed.runInInjectionContext(() =>
       pendingChangesGuard(
         component,
-        routeSnapshot,
+        stateSnapshot.root,
         stateSnapshot,
         stateSnapshot,
       ),

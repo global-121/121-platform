@@ -21,14 +21,14 @@ import {
   Validators,
 } from '@angular/forms';
 
+import { ButtonModule } from '@openng/optimus-ui/button';
+import { InputNumberModule } from '@openng/optimus-ui/inputnumber';
+import { MultiSelectModule } from '@openng/optimus-ui/multiselect';
+import { TableModule } from '@openng/optimus-ui/table';
 import {
   injectMutation,
   injectQuery,
 } from '@tanstack/angular-query-experimental';
-import { ButtonModule } from 'primeng/button';
-import { InputNumberModule } from 'primeng/inputnumber';
-import { MultiSelectModule } from 'primeng/multiselect';
-import { TableModule } from 'primeng/table';
 
 import { CreateProgramApprovalThresholdDto } from '@121-service/src/programs/program-approval-thresholds/dtos/create-program-approval-threshold.dto';
 import { GetProgramApprovalThresholdResponseDto } from '@121-service/src/programs/program-approval-thresholds/dtos/get-program-approval-threshold-response.dto';
@@ -531,17 +531,11 @@ export class ProgramSettingsPaymentApprovalPageComponent implements ComponentCan
   }
 
   private uniqueThresholdAmountValidator(
-    control: AbstractControl,
+    control: AbstractControl<{ thresholdAmount?: null | number }[]>,
   ): null | ValidationErrors {
-    if (!(control instanceof FormArray)) {
-      return null;
-    }
-
-    const stepControls = control.controls as ApprovalStepFormGroup[];
-
-    const amounts = stepControls
-      .map((stepControl) => stepControl.controls.thresholdAmount.value)
-      .filter((value): value is number => value !== null);
+    const amounts = control.value
+      .map((step) => step.thresholdAmount)
+      .filter((value): value is number => typeof value === 'number');
 
     const uniqueAmounts = new Set(amounts);
 

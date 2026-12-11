@@ -10,15 +10,15 @@ import {
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 
+import { CardModule } from '@openng/optimus-ui/card';
+import { InputTextModule } from '@openng/optimus-ui/inputtext';
+import { TableModule } from '@openng/optimus-ui/table';
+import { TabsModule } from '@openng/optimus-ui/tabs';
+import { TagModule } from '@openng/optimus-ui/tag';
 import {
   injectMutation,
   injectQuery,
 } from '@tanstack/angular-query-experimental';
-import { CardModule } from 'primeng/card';
-import { InputTextModule } from 'primeng/inputtext';
-import { TableModule } from 'primeng/table';
-import { TabsModule } from 'primeng/tabs';
-import { TagModule } from 'primeng/tag';
 
 import { UpdateProgramRegistrationAttributesBatchDto } from '@121-service/src/programs/dto/program-registration-attribute.dto';
 import { RegistrationPreferredLanguage } from '@121-service/src/shared/enum/registration-preferred-language.enum';
@@ -32,6 +32,7 @@ import { Attribute } from '~/domains/program/program.model';
 import { AuthService } from '~/services/auth.service';
 import { ToastService } from '~/services/toast.service';
 import { InfoTooltipTrackingName } from '~/services/tracking/tracking.enums';
+import { Dto } from '~/utils/dto-type';
 import { getLinguonym } from '~/utils/get-linguonym';
 import {
   getUILanguageFromLocale,
@@ -114,7 +115,7 @@ export class RegistrationQuestionsCardComponent {
       }: {
         formData: ReturnType<formGroupRawValueType>;
       }) => {
-        const attributesToUpdate: UpdateProgramRegistrationAttributesBatchDto[] =
+        const attributesToUpdate: Dto<UpdateProgramRegistrationAttributesBatchDto>[] =
           [];
 
         for (const attributeName of Object.keys(formData)) {

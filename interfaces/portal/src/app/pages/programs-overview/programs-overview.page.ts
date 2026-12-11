@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
-import { ButtonModule } from 'primeng/button';
+import { ButtonModule } from '@openng/optimus-ui/button';
 
 import { CardGridComponent } from '~/components/card-grid/card-grid.component';
 import { AppInfoCardComponent } from '~/components/info-card/info-card.component';
@@ -21,7 +21,6 @@ import { RtlHelperService } from '~/services/rtl-helper.service';
     AppInfoCardComponent,
   ],
   templateUrl: './programs-overview.page.html',
-  styles: ``,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProgramsOverviewPageComponent {

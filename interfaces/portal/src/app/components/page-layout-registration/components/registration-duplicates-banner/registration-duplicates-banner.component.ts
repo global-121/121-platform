@@ -6,9 +6,8 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
+import { TooltipModule } from '@openng/optimus-ui/tooltip';
 import { injectQuery } from '@tanstack/angular-query-experimental';
-import { SvgIconComponent } from 'angular-svg-icon';
-import { TooltipModule } from 'primeng/tooltip';
 
 import { NotificationBannerComponent } from '~/components/notification-banner/notification-banner.component';
 import { RegistrationApiService } from '~/domains/registration/registration.api.service';
@@ -18,14 +17,8 @@ import { ColorVariant } from '~/utils/color-variant.enum';
 
 @Component({
   selector: 'app-registration-duplicates-banner',
-  imports: [
-    SvgIconComponent,
-    RouterLink,
-    TooltipModule,
-    NotificationBannerComponent,
-  ],
+  imports: [RouterLink, TooltipModule, NotificationBannerComponent],
   templateUrl: './registration-duplicates-banner.component.html',
-  styles: ``,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RegistrationDuplicatesBannerComponent {
