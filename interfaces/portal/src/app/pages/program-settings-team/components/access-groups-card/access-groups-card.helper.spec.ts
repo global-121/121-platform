@@ -6,7 +6,7 @@ import {
   canAddAccessGroupLevel,
   getAccessGroupAttributeNamesForSave,
   getAvailableAccessGroupAttributesByLevel,
-} from '~/pages/program-settings-registration-data/components/access-groups-card/access-groups-card.helper';
+} from '~/pages/program-settings-team/components/access-groups-card/access-groups-card.helper';
 
 const attributes = [
   { name: 'province', label: 'Province' },
