@@ -179,7 +179,8 @@ class RegistrationsPage extends BasePage {
     await this.table.waitForLoaded();
     const fullName = await this.table.getCell(0, 2);
     await expect(fullName).not.toBeEmpty();
-    return (await fullName.innerText()).trim();
+    const fullNameText = (await fullName.innerText()).trim();
+    return fullNameText;
   }
 
   async getColumnIndexByHeaderText(headerText: string): Promise<number> {

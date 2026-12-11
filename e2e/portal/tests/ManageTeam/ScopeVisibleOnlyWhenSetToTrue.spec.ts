@@ -1,3 +1,4 @@
+import { ProgramSettingsRoutes } from '@121-portal/app/app-routes.const';
 import { SeedScript } from '@121-service/src/scripts/enum/seed-script.enum';
 import { programIdPV } from '@121-service/test/registrations/pagination/pagination-data';
 
@@ -15,12 +16,18 @@ test('"Scope" column should only be loaded when "enableScope": is set to true un
   programTeamPage,
 }) => {
   await test.step('Navigate to Manage team in PV program and validate scope column is hidden per configuration', async () => {
-    await programTeamPage.goto('/program/2/settings/users/team');
+    await programTeamPage.goToSettingsSectionByProgramId({
+      programId: programIdPV,
+      section: ProgramSettingsRoutes.ProgramTeam,
+    });
     await programTeamPage.validateScopeColumnIsVisible();
   });
 
   await test.step('Navigate to Manage team in OCW program and validate scope column is hidden per configuration', async () => {
-    await programTeamPage.goto('/program/3/settings/users/team');
+    await programTeamPage.goToSettingsSectionByProgramId({
+      programId: 3,
+      section: ProgramSettingsRoutes.ProgramTeam,
+    });
     await programTeamPage.validateScopeColumnIsHidden();
   });
 });
