@@ -1,3 +1,4 @@
+import { ProgramSettingsRoutes } from '@121-portal/app/app-routes.const';
 import { SeedScript } from '@121-service/src/scripts/enum/seed-script.enum';
 import {
   programIdSafaricom,
@@ -17,7 +18,7 @@ test('View and edit duplication fields', async ({
     seedScript: SeedScript.safaricomProgram,
     registrations: registrationsSafaricom,
     programId: programIdSafaricom,
-    navigateToPage: `/program/${programIdSafaricom}/settings/registration-data`,
+    navigateToPage: `/program/${programIdSafaricom}/settings/${ProgramSettingsRoutes.DataMapping}`,
   });
 
   await test.step('View duplication fields', async () => {

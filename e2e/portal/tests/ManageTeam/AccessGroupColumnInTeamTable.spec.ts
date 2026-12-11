@@ -1,3 +1,4 @@
+import { ProgramSettingsRoutes } from '@121-portal/app/app-routes.const';
 import { env } from '@121-service/src/env';
 import { SeedScript } from '@121-service/src/scripts/enum/seed-script.enum';
 import { getAccessToken } from '@121-service/test/helpers/utility.helper';
@@ -11,9 +12,6 @@ import {
   accessGroupLevelAttributeNames,
   accessGroupLevelAttributes,
 } from '@121-e2e/portal/helpers/accessGroupLevelAttributes';
-
-const programTeamPagePathCbe = `/program/${programIdCbe}/settings/users/team`;
-const programTeamPagePathWesteros = `/program/${programIdWesteros}/settings/users/team`;
 
 const existingTeamMemberEmail =
   env.USERCONFIG_121_SERVICE_EMAIL_CVA_OFFICER ?? '';
@@ -53,9 +51,13 @@ test.beforeEach(
 
 test('Access group column shows "All" for a team member without access groups', async ({
   programTeamPage,
+  basePage,
 }) => {
   await test.step('Navigate to the program team page', async () => {
-    await programTeamPage.goto(programTeamPagePathCbe);
+    await basePage.goToSettingsSectionByProgramId({
+      programId: programIdCbe,
+      section: ProgramSettingsRoutes.ProgramTeam,
+    });
   });
 
   await test.step('Validate the access group column is visible', async () => {
@@ -72,9 +74,13 @@ test('Access group column shows "All" for a team member without access groups', 
 
 test('Access group column shows the access groups of a team member after updating them', async ({
   programTeamPage,
+  basePage,
 }) => {
   await test.step('Navigate to the program team page', async () => {
-    await programTeamPage.goto(programTeamPagePathCbe);
+    await basePage.goToSettingsSectionByProgramId({
+      programId: programIdCbe,
+      section: ProgramSettingsRoutes.ProgramTeam,
+    });
   });
 
   await test.step('Set access groups for the first two levels and validate the column', async () => {
@@ -122,9 +128,13 @@ test('Access group column shows the access groups of a team member after updatin
 
 test('Access group column can be filtered by the access groups of a team member', async ({
   programTeamPage,
+  basePage,
 }) => {
   await test.step('Navigate to the program team page', async () => {
-    await programTeamPage.goto(programTeamPagePathCbe);
+    await basePage.goToSettingsSectionByProgramId({
+      programId: programIdCbe,
+      section: ProgramSettingsRoutes.ProgramTeam,
+    });
   });
 
   await test.step('Set access groups for a team member', async () => {
@@ -150,9 +160,13 @@ test('Access group column can be filtered by the access groups of a team member'
 
 test('Access group column is hidden for a program without access group levels', async ({
   programTeamPage,
+  basePage,
 }) => {
   await test.step('Navigate to the program team page of a program without access group levels', async () => {
-    await programTeamPage.goto(programTeamPagePathWesteros);
+    await basePage.goToSettingsSectionByProgramId({
+      programId: programIdWesteros,
+      section: ProgramSettingsRoutes.ProgramTeam,
+    });
   });
 
   await test.step('Validate the access group column is hidden', async () => {

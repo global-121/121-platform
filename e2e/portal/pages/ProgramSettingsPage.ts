@@ -60,7 +60,7 @@ class ProgramSettingsPage extends BasePage {
   }
 
   async changeFspSelectionForProgram({ fspNames }: { fspNames: string[] }) {
-    await this.clickEditProgramInformationSectionByTitle('Finance');
+    await this.clickEditProgramInformationCardByTitle('Finance');
     await this.selectMultiselectOptions({
       dropdownTestId: 'fsp-multiselect',
       optionsToClick: fspNames,
@@ -76,11 +76,13 @@ class ProgramSettingsPage extends BasePage {
     await this.page.getByRole('link', { name: 'Program information' }).click();
   }
 
-  async clickEditProgramInformationSectionByTitle(
-    title: 'Basic information' | 'Finance',
-  ) {
+  async clickEditGeneralInformationCard() {
+    await this.clickEditProgramInformationCardByTitle('General');
+  }
+
+  async clickEditProgramInformationCardByTitle(title: 'General' | 'Finance') {
     const editLabelMap = {
-      'Basic information': 'Edit basic information',
+      General: 'Edit general information',
       Finance: 'Edit finance',
     };
 

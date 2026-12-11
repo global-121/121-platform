@@ -1,3 +1,4 @@
+import { ProgramSettingsRoutes } from '@121-portal/app/app-routes.const';
 import { Fsps } from '@121-service/src/fsp-integrations/shared/enum/fsp-name.enum';
 import { SeedScript } from '@121-service/src/scripts/enum/seed-script.enum';
 import { patchProgram } from '@121-service/test/helpers/program.helper';
@@ -23,7 +24,7 @@ test.beforeEach(async ({ resetDBAndSeedRegistrations }) => {
     seedScript: SeedScript.nlrcMultiple,
     programId: programIdPV,
     registrations: [registrationPV5],
-    navigateToPage: `/program/${programIdPV}/settings/registration-data`,
+    navigateToPage: `/program/${programIdPV}/settings/${ProgramSettingsRoutes.RegistrationData}`,
     enableScopeForProgramId: programIdPV,
   });
 });
