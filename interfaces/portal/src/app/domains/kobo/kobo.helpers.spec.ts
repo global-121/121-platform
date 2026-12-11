@@ -21,7 +21,7 @@ describe('isKoboIntegrated', () => {
   it('should return false when versionId is undefined', () => {
     const mockIntegration = {
       isSuccess: () => true,
-      data: () => ({ programId: 1 }) as KoboResponseDto,
+      data: () => ({ programId: 1 }) satisfies Partial<KoboResponseDto>,
     } as CreateQueryResult<KoboResponseDto>;
 
     expect(isKoboIntegrated(mockIntegration)).toBe(false);
@@ -30,7 +30,7 @@ describe('isKoboIntegrated', () => {
   it('should return false when versionId is empty string', () => {
     const mockIntegration = {
       isSuccess: () => true,
-      data: () => ({ versionId: '' }) as KoboResponseDto,
+      data: () => ({ versionId: '' }) satisfies Partial<KoboResponseDto>,
     } as CreateQueryResult<KoboResponseDto>;
 
     expect(isKoboIntegrated(mockIntegration)).toBe(false);
@@ -39,7 +39,7 @@ describe('isKoboIntegrated', () => {
   it('should return true when versionId has a value', () => {
     const mockIntegration = {
       isSuccess: () => true,
-      data: () => ({ versionId: 'v42' }) as KoboResponseDto,
+      data: () => ({ versionId: 'v42' }) satisfies Partial<KoboResponseDto>,
     } as CreateQueryResult<KoboResponseDto>;
 
     expect(isKoboIntegrated(mockIntegration)).toBe(true);
@@ -48,7 +48,7 @@ describe('isKoboIntegrated', () => {
   it('should return true when versionId has any non-empty string value', () => {
     const mockIntegration = {
       isSuccess: () => true,
-      data: () => ({ versionId: '8' }) as KoboResponseDto,
+      data: () => ({ versionId: '8' }) satisfies Partial<KoboResponseDto>,
     } as CreateQueryResult<KoboResponseDto>;
 
     expect(isKoboIntegrated(mockIntegration)).toBe(true);
