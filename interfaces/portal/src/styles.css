@@ -99,10 +99,6 @@ body {
   }
 }
 
-svg-icon svg {
-  fill: currentColor;
-}
-
 @layer tailwind-base {
   h1 {
     @apply txt-h-1 font-bold;
