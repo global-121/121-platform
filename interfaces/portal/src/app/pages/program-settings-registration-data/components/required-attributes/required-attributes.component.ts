@@ -139,10 +139,6 @@ export class RequiredAttributesComponent {
     ];
   });
 
-  readonly accordionValue = computed(() =>
-    this.isKoboIntegrated() ? undefined : 'integrated-fsps-accordion-panel',
-  );
-
   // ------ Translations and hints related to FSP fields in the registration form.
 
   readonly fspTranslations = computed(() => ({
