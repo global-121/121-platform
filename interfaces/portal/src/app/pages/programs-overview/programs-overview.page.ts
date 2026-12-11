@@ -21,7 +21,6 @@ import { RtlHelperService } from '~/services/rtl-helper.service';
     AppInfoCardComponent,
   ],
   templateUrl: './programs-overview.page.html',
-  styles: ``,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProgramsOverviewPageComponent {
