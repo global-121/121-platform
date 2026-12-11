@@ -38,8 +38,8 @@ import {
   ProgramUserWithRolesLabel,
 } from '~/domains/program/program.model';
 import { RoleApiService } from '~/domains/role/role.api.service';
-import { UserAccessGroupFormComponent } from '~/pages/program-settings-team/components/add-program-team-user-dialog/user-access-group-form.component';
-import { AccessGroupAttribute } from '~/pages/program-settings-team/program-settings-team.page';
+import { UserAccessGroupFormComponent } from '~/pages/program-settings-team/components/access-groups-form/user-access-group-form.component';
+import { AccessGroupAttribute } from '~/pages/program-settings-team/components/program-team/access-group-attribute.model';
 import { AuthService } from '~/services/auth.service';
 import { ToastService } from '~/services/toast.service';
 import {
@@ -57,7 +57,6 @@ const ACCESS_GROUP_LEVELS = Array.from(
 
 @Component({
   selector: 'app-add-program-team-user-dialog',
-  styles: ``,
   templateUrl: './add-program-team-user-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
