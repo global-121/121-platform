@@ -832,14 +832,14 @@ describe('UserService', () => {
       // Act & Assert
       await expect(
         service.addUserRole({
-          role: DefaultUserRole.Admin,
-          label: 'Admin',
+          role: DefaultUserRole.DevelopmentAdmin,
+          label: 'Development Admin',
           description: 'Description',
           permissions: [],
         }),
       ).rejects.toThrow(
         new HttpException(
-          `Role name '${DefaultUserRole.Admin}' is reserved for a default role`,
+          `Role name '${DefaultUserRole.DevelopmentAdmin}' is reserved for a default role`,
           HttpStatus.BAD_REQUEST,
         ),
       );
@@ -1124,13 +1124,13 @@ describe('UserService', () => {
       // Arrange
       jest.spyOn(userRoleRepository, 'findOneBy').mockResolvedValue({
         ...mockExistingRole,
-        role: DefaultUserRole.Admin,
+        role: DefaultUserRole.DevelopmentAdmin,
       } as UserRoleEntity);
 
       // Act & Assert
       await expect(service.deleteUserRole(userRoleId)).rejects.toThrow(
         new HttpException(
-          `Role '${DefaultUserRole.Admin}' is a default role and cannot be updated or deleted`,
+          `Role '${DefaultUserRole.DevelopmentAdmin}' is a default role and cannot be updated or deleted`,
           HttpStatus.BAD_REQUEST,
         ),
       );

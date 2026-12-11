@@ -1,5 +1,5 @@
 export enum DefaultUserRole {
-  Admin = 'admin',
+  DevelopmentAdmin = 'development-admin',
   ProgramAdmin = 'program-admin',
   View = 'view',
   ViewWithoutPII = 'view-without-PII',

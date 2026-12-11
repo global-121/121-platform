@@ -128,6 +128,9 @@
       <trans-unit id="1545261806462361427" datatype="html">
         <source>Value does not match the required pattern: <x equiv-text="attribute.pattern" id="PH"/></source>
       </trans-unit>
+      <trans-unit id="1563154291651666561" datatype="html">
+        <source>The data access group for users with Development Admin role is always set to all data and can&apos;t be changed.</source>
+      </trans-unit>
       <trans-unit id="1579692722565712588" datatype="html">
         <source>Okay</source>
       </trans-unit>
@@ -777,9 +780,6 @@
       </trans-unit>
       <trans-unit id="3869416404290728263" datatype="html">
         <source>Select at least one user.</source>
-      </trans-unit>
-      <trans-unit id="3870070853083483591" datatype="html">
-        <source>The data access group for users with Admin role is always set to all data and can&apos;t be changed.</source>
       </trans-unit>
       <trans-unit id="3871260480214506166" datatype="html">
         <source>Showing [first] to [last] of [totalRecords] records</source>
