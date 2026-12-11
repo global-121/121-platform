@@ -2,12 +2,10 @@
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "allowJs": false,
-    "baseUrl": "./",
+
     "checkJs": false,
-    "paths": {
-      "@121-service/*": ["../*"]
-    },
-    "types": ["node", "jest", "supertest", "Multer"]
+    "rootDir": "..",
+    "types": ["node", "jest", "supertest", "multer"]
   },
   "files": ["../node_modules/jest-extended/types/index.d.ts"],
   "exclude": ["../node_modules", "../dist", "../src/**/*"],
