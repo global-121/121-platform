@@ -231,6 +231,19 @@ export class ProgramSettingsMenuComponent {
   selectSection(sectionId: string | undefined) {
     this.activeSectionId.set(sectionId);
     this.ignoreScrollObserverUntilScrollEnds();
+    this.scrollToSection(sectionId);
+  }
+
+  // Same-URL navigation is ignored by the router, so repeated clicks need an explicit scroll
+  private scrollToSection(sectionId: string | undefined) {
+    if (!sectionId) {
+      return;
+    }
+    const element = document.getElementById(sectionId);
+    if (!element) {
+      return;
+    }
+    element.scrollIntoView();
   }
 
   private ignoreScrollObserverUntilScrollEnds() {
