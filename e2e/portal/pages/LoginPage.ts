@@ -66,8 +66,10 @@ class LoginPage extends BasePage {
       await super.goto('/login');
     }
 
-    await this.loginWithPasswordButton.click();
     await this.usernameInput.fill(username);
+    await this.loginWithPasswordButton.click();
+    await expect(this.passwordInput).toBeVisible();
+    await expect(this.usernameInput).toHaveValue(username);
     await this.passwordInput.fill(password);
     await this.loginButton.click();
 
