@@ -4,9 +4,11 @@
     class="block"
     [programId]="programId()"
   />
-  <app-program-team
-    id="program-team"
-    class="block"
-    [programId]="programId()"
-  />
+  @if (canReadProgramTeam()) {
+    <app-program-team
+      id="program-team"
+      class="block"
+      [programId]="programId()"
+    />
+  }
 </app-page-layout-program-settings>
