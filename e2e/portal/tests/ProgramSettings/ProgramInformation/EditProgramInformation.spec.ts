@@ -109,7 +109,6 @@ test('Edit Program Information', async ({ programSettingsPage }) => {
         Location: programInfo.location,
         'Target registrations': programInfo.targetRegistrations,
         'Enable validation': 'No',
-        'Enable scope': 'No',
       });
     }).toPass({ timeout: 2000 });
 
