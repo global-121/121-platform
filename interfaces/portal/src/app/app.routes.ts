@@ -266,7 +266,10 @@ export const routes: Routes = [
               ),
             canActivate: [
               programPermissionsGuard({
-                permission: PermissionEnum.AidWorkerProgramREAD,
+                optionalPermissions: [
+                  PermissionEnum.AidWorkerProgramREAD,
+                  PermissionEnum.ProgramREAD,
+                ],
               }),
             ],
           },
