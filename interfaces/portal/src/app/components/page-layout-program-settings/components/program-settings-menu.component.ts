@@ -166,7 +166,10 @@ export class ProgramSettingsMenuComponent {
         ],
         visible: this.authService.hasSomePermission({
           programId: this.programId(),
-          optionalPermissions: [PermissionEnum.AidWorkerProgramREAD],
+          optionalPermissions: [
+            PermissionEnum.AidWorkerProgramREAD,
+            PermissionEnum.ProgramREAD,
+          ],
         }),
         items: [
           {
@@ -180,6 +183,10 @@ export class ProgramSettingsMenuComponent {
           {
             id: 'program-team',
             label: $localize`:@@page-title-program-settings-team:Program team`,
+            visible: this.authService.hasPermission({
+              programId: this.programId(),
+              requiredPermission: PermissionEnum.AidWorkerProgramREAD,
+            }),
           },
         ],
       },
