@@ -26,6 +26,7 @@ on:
   push:
     branches:
       - main
+      - '**' # Explicitly allow to be triggered on all branches
     paths:
       - '.github/workflows/deploy_test_portal.yml'
       - 'interfaces/portal/**'
