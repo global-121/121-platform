@@ -59,7 +59,6 @@
     "@openng/optimus-ui": "^2.0.2",
     "@openng/optimus-ui-themes": "^2.0.2",
     "@tanstack/angular-query-experimental": "^5.107.2",
-    "angular-svg-icon": "^19.1.1",
     "chart.js": "^4.6.1",
     "chartjs-plugin-datalabels": "^2.2.0",
     "date-fns": "^4.4.0",
