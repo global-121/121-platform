@@ -508,7 +508,7 @@ export class ProgramApiService extends DomainApiService {
       return queryOptions({
         queryKey: [BASE_ENDPOINT, 'assignedPrograms', programIds],
         queryFn: async () => {
-          const programs = await Promise.all(
+          const programResults = await Promise.allSettled(
             programIds.map((programId) =>
               this.queryClient.query<Program>(
                 this.getProgram(signal(programId))(),
@@ -518,10 +518,14 @@ export class ProgramApiService extends DomainApiService {
 
           const result: Record<number, Program | undefined> = {};
 
-          return programs.reduce(
-            (acc, program) => ({ ...acc, [program.id]: program }),
-            result,
-          );
+          return programResults.reduce((acc, programResult) => {
+            if (programResult.status === 'rejected') {
+              return acc;
+            }
+
+            const program = programResult.value;
+            return { ...acc, [program.id]: program };
+          }, result);
         },
       });
     };
