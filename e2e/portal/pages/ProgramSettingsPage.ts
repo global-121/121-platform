@@ -121,7 +121,6 @@ class ProgramSettingsPage extends BasePage {
       Location: programData.location,
       'Target registrations': programData.targetRegistrations,
       'Enable validation': 'No',
-      'Enable scope': 'No',
     });
 
     const financeData = await this.financeDataList.getData();

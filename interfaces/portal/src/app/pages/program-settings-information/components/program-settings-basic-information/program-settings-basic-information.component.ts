@@ -158,6 +158,7 @@ export class ProgramSettingsBasicInformationComponent {
       this.trackSaveEventPayloads = [this.trackSaveEventInitialPayload];
     },
   }));
+
   readonly programBasicInformationData = computed(() => {
     const programData = this.program.data();
 
@@ -201,12 +202,6 @@ export class ProgramSettingsBasicInformationComponent {
         value: programData?.validation ?? false,
         type: 'boolean',
         infoTooltipData: PROGRAM_FORM_TOOLTIPS_CONFIG.validationProcess,
-      },
-      {
-        label: $localize`Enable scope`,
-        value: programData?.enableScope ?? false,
-        type: 'boolean',
-        infoTooltipData: PROGRAM_FORM_TOOLTIPS_CONFIG.enableScope,
       },
     ];
 
