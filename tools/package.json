@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@azure/identity": "^4.14.1",
-    "node-html-parser": "^9.0.4"
+    "node-html-parser": "^9.0.22"
   },
   "engines": {
     "node": ">=24",
