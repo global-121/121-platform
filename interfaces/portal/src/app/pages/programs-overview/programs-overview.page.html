@@ -27,7 +27,7 @@
     />
   } @else {
     <app-card-grid [loading]="assignedPrograms.isPending()">
-      @for (id of assignedProgramIdsSortedByStartDate(); track id) {
+      @for (id of assignedProgramIdsSortedByCreatedDate(); track id) {
         <li>
           <app-program-summary-card
             [id]="id"

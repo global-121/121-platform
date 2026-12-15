@@ -12,11 +12,11 @@ import { Program } from '~/domains/program/program.model';
 import { ProgramsOverviewPageComponent } from '~/pages/programs-overview/programs-overview.page';
 import { AuthService } from '~/services/auth.service';
 
-type ProgramWithStartDate = Pick<Program, 'id' | 'startDate'>;
+type ProgramWithDates = Pick<Program, 'created' | 'id' | 'startDate'>;
 
 describe('Programs overview order', () => {
   let assignedProgramIds: number[];
-  let getAssignedPrograms: () => Promise<Record<number, ProgramWithStartDate>>;
+  let getAssignedPrograms: () => Promise<Record<number, ProgramWithDates>>;
   let queryClient: QueryClient;
 
   beforeEach(() => {
@@ -69,37 +69,51 @@ describe('Programs overview order', () => {
     return fixture;
   };
 
-  it('shows the program with the latest start date first', async () => {
+  it('shows the most recently created program first, regardless of start date', async () => {
     // Arrange
     getAssignedPrograms = () =>
       Promise.resolve({
-        1: { id: 1, startDate: '2026-03-01T00:00:00.000Z' },
-        2: { id: 2, startDate: '2025-01-01T00:00:00.000Z' },
-        3: { id: 3, startDate: '2026-01-01T00:00:00.000Z' },
+        1: {
+          id: 1,
+          created: '2026-03-01T00:00:00.000Z',
+          startDate: '2025-01-01T00:00:00.000Z',
+        },
+        2: {
+          id: 2,
+          created: '2025-01-01T00:00:00.000Z',
+          startDate: '2026-03-01T00:00:00.000Z',
+        },
+        3: {
+          id: 3,
+          created: '2026-01-01T00:00:00.000Z',
+          startDate: undefined,
+        },
       });
     const fixture = await createFixture();
 
     // Act
     const programIds =
-      fixture.componentInstance.assignedProgramIdsSortedByStartDate();
+      fixture.componentInstance.assignedProgramIdsSortedByCreatedDate();
 
     // Assert
     expect(programIds).toEqual([1, 3, 2]);
   });
 
-  it('shows programs without a start date before the programs that have one', async () => {
+  it('keeps unavailable programs before programs with a creation date', async () => {
     // Arrange
     getAssignedPrograms = () =>
       Promise.resolve({
-        1: { id: 1, startDate: '2026-01-01T00:00:00.000Z' },
-        2: { id: 2, startDate: undefined },
-        3: { id: 3, startDate: undefined },
+        1: {
+          id: 1,
+          created: '2026-01-01T00:00:00.000Z',
+          startDate: undefined,
+        },
       });
     const fixture = await createFixture();
 
     // Act
     const programIds =
-      fixture.componentInstance.assignedProgramIdsSortedByStartDate();
+      fixture.componentInstance.assignedProgramIdsSortedByCreatedDate();
 
     // Assert
     expect(programIds).toEqual([2, 3, 1]);
@@ -112,7 +126,7 @@ describe('Programs overview order', () => {
 
     // Act
     const programIds =
-      fixture.componentInstance.assignedProgramIdsSortedByStartDate();
+      fixture.componentInstance.assignedProgramIdsSortedByCreatedDate();
 
     // Assert
     expect(programIds).toEqual([1, 2, 3]);

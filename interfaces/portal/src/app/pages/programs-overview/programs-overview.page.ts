@@ -19,14 +19,14 @@ import { ProgramSummaryCardComponent } from '~/pages/programs-overview/component
 import { AuthService } from '~/services/auth.service';
 import { RtlHelperService } from '~/services/rtl-helper.service';
 
-const START_TIMESTAMP_OF_PROGRAM_WITHOUT_START_DATE = Number.MAX_SAFE_INTEGER;
+const TIMESTAMP_OF_UNAVAILABLE_PROGRAM = Number.MAX_SAFE_INTEGER;
 
-const getStartTimestamp = ({ program }: { program?: Program }): number => {
-  if (!program?.startDate) {
-    return START_TIMESTAMP_OF_PROGRAM_WITHOUT_START_DATE;
+const getCreatedTimestamp = ({ program }: { program?: Program }): number => {
+  if (!program) {
+    return TIMESTAMP_OF_UNAVAILABLE_PROGRAM;
   }
 
-  return new Date(program.startDate).getTime();
+  return new Date(program.created).getTime();
 };
 
 @Component({
@@ -56,7 +56,7 @@ export class ProgramsOverviewPageComponent {
     this.programApiService.getAssignedPrograms(),
   );
 
-  public readonly assignedProgramIdsSortedByStartDate = computed(() => {
+  public readonly assignedProgramIdsSortedByCreatedDate = computed(() => {
     const assignedPrograms = this.assignedPrograms.data();
 
     if (!assignedPrograms) {
@@ -66,7 +66,7 @@ export class ProgramsOverviewPageComponent {
     return sort(
       this.assignedProgramIds,
       (programId) =>
-        getStartTimestamp({ program: assignedPrograms[programId] }),
+        getCreatedTimestamp({ program: assignedPrograms[programId] }),
       'desc',
     );
   });
