@@ -44,6 +44,7 @@ export enum TrackingAction {
   clickLogInWithCodeInsteadButton = 'click: Log In With Code Instead Button',
   clickLogInWithPasswordInsteadButton = 'click: Log In With Password Instead Button',
   clickManageTableButton = 'click: Manage Table Button',
+  clickManualLink = 'click: Manual Link',
   clickMoreActionsMenuButton = 'click: More-Actions-menu Button',
   clickOpenExplainer = 'click: Explainer',
   clickProceedButton = 'click: Proceed Button',
