@@ -18,6 +18,7 @@ import { RegistrationStatusEnum } from '@121-service/src/registration/enum/regis
 import { PermissionEnum } from '@121-service/src/user/enum/permission.enum';
 
 import { ManualLinkComponent } from '~/components/manual-link/manual-link.component';
+import ManualLinks from '~/components/manual-link/manual-links.enum';
 import { PageLayoutComponent } from '~/components/page-layout/page-layout.component';
 import { RegistrationsTableComponent } from '~/components/registrations-table/registrations-table.component';
 import { ProgramApiService } from '~/domains/program/program.api.service';
@@ -60,10 +61,10 @@ import { getOriginUrl } from '~/utils/url-helper';
   ],
   providers: [ToastService],
   templateUrl: './program-registrations.page.html',
-  styles: ``,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProgramRegistrationsPageComponent {
+  readonly ManualLinks = ManualLinks;
   readonly RegistrationStatusEnum = RegistrationStatusEnum;
   readonly REGISTRATION_STATUS_ICON = REGISTRATION_STATUS_ICON;
   readonly REGISTRATION_STATUS_VERB = REGISTRATION_STATUS_VERB;
