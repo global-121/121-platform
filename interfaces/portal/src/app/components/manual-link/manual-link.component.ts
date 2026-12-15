@@ -1,11 +1,31 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  LOCALE_ID,
+} from '@angular/core';
+
+import { UILanguage } from '@121-service/src/shared/enum/ui-language.enum';
+
+import ManualLinks from '~/components/manual-link/manual-links.enum';
+import { getUILanguageFromLocale, Locale } from '~/utils/locale';
+
+const MANUAL_BASE_URL = 'https://manual.121.global';
+const MANUAL_DEFAULT_LANGUAGE = UILanguage.en;
+const MANUAL_LANGUAGES = new Set<UILanguage>([
+  UILanguage.en,
+  UILanguage.fr,
+  UILanguage.nl,
+]);
 
 @Component({
   selector: 'app-manual-link',
   imports: [],
   template: `
     <a
-      href="https://manual.121.global/"
+      [href]="manualUrl()"
       target="_blank"
       title="Opens in a new window"
       i18n-title="@@generic-opens-in-new-window"
@@ -14,7 +34,21 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       <span class="p-button-icon pi pi-external-link ms-1 text-sm"></span
     ></a>
   `,
-  styles: ``,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ManualLinkComponent {}
+export class ManualLinkComponent {
+  private readonly locale = inject<Locale>(LOCALE_ID);
+
+  // Path within the manual, without language prefix, e.g. 'registration/registrations-page/'
+  readonly path = input.required<ManualLinks>();
+
+  readonly manualUrl = computed(() => {
+    const uiLanguage = getUILanguageFromLocale(this.locale);
+    const manualLanguage = MANUAL_LANGUAGES.has(uiLanguage)
+      ? uiLanguage
+      : MANUAL_DEFAULT_LANGUAGE;
+    const path = this.path().replace(/^\/+/, '');
+
+    return `${MANUAL_BASE_URL}/${manualLanguage}/${path}`;
+  });
+}
