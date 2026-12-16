@@ -2,13 +2,32 @@ import { HttpStatus, UnauthorizedException } from '@nestjs/common';
 import { HttpException } from '@nestjs/common/exceptions/http.exception';
 import { ModuleRef } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
+import { sign } from 'jsonwebtoken';
+import { passportJwtSecret } from 'jwks-rsa';
+import { generateKeyPairSync } from 'node:crypto';
 
+import { env } from '@121-service/src/env';
 import { AuthenticatedUserParameters } from '@121-service/src/guards/authenticated-user.decorator';
 import { AzureAdStrategy } from '@121-service/src/strategies/azure-ad.strategy';
 import { UserEntity } from '@121-service/src/user/entities/user.entity';
 import { PermissionEnum } from '@121-service/src/user/enum/permission.enum';
 import { UserService } from '@121-service/src/user/user.service';
 import { UserAccessGroupAssignmentsService } from '@121-service/src/user/user-access-group-assignments/user-access-group-assignments.service';
+
+jest.mock('jwks-rsa', () => ({ passportJwtSecret: jest.fn() }));
+jest.mock('@121-service/src/env', () => ({
+  env: {
+    ...jest.requireActual('@121-service/src/env').env,
+    AZURE_ENTRA_CLIENT_ID: undefined,
+  },
+}));
+
+const tenantId = '11111111-1111-4111-8111-111111111111';
+const tenantClaims = {
+  iss: `https://login.microsoftonline.com/${tenantId}/v2.0`,
+  tid: tenantId,
+  scp: 'User.read',
+};
 
 describe('AzureAdStrategy', () => {
   let strategy: AzureAdStrategy;
@@ -63,6 +82,7 @@ describe('AzureAdStrategy', () => {
       }) as UserEntity;
 
     const mockPayload = {
+      ...tenantClaims,
       unique_name: 'test@example.com',
       exp: Math.floor(Date.now() / 1000) + 3600,
       isOrganizationAdmin: false,
@@ -134,6 +154,7 @@ describe('AzureAdStrategy', () => {
 
       it('should process preferred_username when unique_name is not available', async () => {
         const payload = {
+          ...tenantClaims,
           preferred_username: 'test@example.com',
           exp: Math.floor(Date.now() / 1000) + 3600,
           isOrganizationAdmin: false,
@@ -145,6 +166,7 @@ describe('AzureAdStrategy', () => {
 
       it('should handle username with mail# prefix', async () => {
         const payload = {
+          ...tenantClaims,
           unique_name: 'mail#test@example.com',
           exp: Math.floor(Date.now() / 1000) + 3600,
           isOrganizationAdmin: false,
@@ -156,6 +178,7 @@ describe('AzureAdStrategy', () => {
 
       it('should convert username to lowercase', async () => {
         const payload = {
+          ...tenantClaims,
           unique_name: 'TEST@EXAMPLE.COM',
           exp: Math.floor(Date.now() / 1000) + 3600,
           isOrganizationAdmin: false,
@@ -477,6 +500,189 @@ describe('AzureAdStrategy', () => {
           ),
         );
       });
+    });
+  });
+
+  describe('token verification', () => {
+    const clientId = '22222222-2222-4222-8222-222222222222';
+    const knownKeyId = 'known-key';
+    const signingKeys = generateKeyPairSync('rsa', {
+      modulusLength: 2048,
+      publicKeyEncoding: { type: 'spki', format: 'pem' },
+      privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+    });
+    const otherSigningKeys = generateKeyPairSync('rsa', {
+      modulusLength: 2048,
+      publicKeyEncoding: { type: 'spki', format: 'pem' },
+      privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+    });
+    const nowInSeconds = Math.floor(Date.now() / 1000);
+    const validClaims = {
+      ...tenantClaims,
+      aud: clientId,
+      preferred_username: 'test@example.com',
+      exp: nowInSeconds + 3600,
+    };
+
+    const signToken = ({
+      claims = {},
+      privateKey = signingKeys.privateKey,
+      keyId = knownKeyId,
+    }: {
+      claims?: Record<string, unknown>;
+      privateKey?: string;
+      keyId?: string;
+    } = {}): string =>
+      sign({ ...validClaims, ...claims }, privateKey, {
+        algorithm: 'RS256',
+        keyid: keyId,
+      });
+
+    const createStrategy = async (): Promise<AzureAdStrategy> => {
+      const module = await Test.createTestingModule({
+        providers: [
+          AzureAdStrategy,
+          { provide: ModuleRef, useValue: { resolve: jest.fn() } },
+        ],
+      }).compile();
+      return module.get(AzureAdStrategy);
+    };
+
+    const isTokenAccepted = async ({
+      token,
+    }: {
+      token: string;
+    }): Promise<boolean> => {
+      const strategyUnderTest = await createStrategy();
+      return new Promise((resolve) => {
+        // Passport adds these callbacks to a strategy for every request
+        Object.assign(strategyUnderTest, {
+          success: () => resolve(true),
+          fail: () => resolve(false),
+          error: () => resolve(false),
+        });
+        strategyUnderTest.authenticate(
+          { headers: { authorization: `Bearer ${token}` } } as any,
+          {},
+        );
+      });
+    };
+
+    beforeEach(() => {
+      jest.replaceProperty(env, 'AZURE_ENTRA_CLIENT_ID', clientId);
+      jest
+        .mocked(passportJwtSecret)
+        .mockReturnValue((_request, rawJwtToken, done) => {
+          const [encodedHeader] = rawJwtToken.split('.');
+          const header = JSON.parse(
+            Buffer.from(encodedHeader, 'base64url').toString(),
+          );
+          done(
+            null,
+            header.kid === knownKeyId ? signingKeys.publicKey : undefined,
+          );
+        });
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('should accept a valid token of the configured application', async () => {
+      // Act
+      const isAccepted = await isTokenAccepted({ token: signToken() });
+
+      // Assert
+      expect(isAccepted).toBe(true);
+    });
+
+    it('should accept a token of another tenant when issuer and tenant match', async () => {
+      // Arrange
+      const otherTenantId = '33333333-3333-4333-8333-333333333333';
+      const token = signToken({
+        claims: {
+          iss: `https://sts.windows.net/${otherTenantId}/`,
+          tid: otherTenantId,
+        },
+      });
+
+      // Act
+      const isAccepted = await isTokenAccepted({ token });
+
+      // Assert
+      expect(isAccepted).toBe(true);
+    });
+
+    it.each([
+      {
+        scenario: 'an expired token',
+        createToken: () => signToken({ claims: { exp: nowInSeconds - 3600 } }),
+      },
+      {
+        scenario: 'a token for another audience',
+        createToken: () =>
+          signToken({ claims: { aud: 'api://another-application' } }),
+      },
+      {
+        scenario: 'a token signed with another key',
+        createToken: () =>
+          signToken({ privateKey: otherSigningKeys.privateKey }),
+      },
+      {
+        scenario: 'a token with an unknown key id',
+        createToken: () => signToken({ keyId: 'unknown-key' }),
+      },
+      {
+        scenario: 'an unsigned token',
+        createToken: () =>
+          sign(validClaims, '', { algorithm: 'none', keyid: knownKeyId }),
+      },
+      {
+        scenario: 'a token signed symmetrically with the public key',
+        createToken: () =>
+          sign(validClaims, signingKeys.publicKey, {
+            algorithm: 'HS256',
+            keyid: knownKeyId,
+          }),
+      },
+      {
+        scenario: 'a token without the required scope',
+        createToken: () => signToken({ claims: { scp: 'User.write' } }),
+      },
+      {
+        scenario: 'a token without scopes',
+        createToken: () => signToken({ claims: { scp: undefined } }),
+      },
+      {
+        scenario: 'a token issued by another tenant than its tenant id',
+        createToken: () =>
+          signToken({
+            claims: {
+              iss: 'https://login.microsoftonline.com/44444444-4444-4444-8444-444444444444/v2.0',
+            },
+          }),
+      },
+      {
+        scenario: 'a token without a tenant id',
+        createToken: () => signToken({ claims: { tid: undefined } }),
+      },
+    ])('should reject $scenario', async ({ createToken }) => {
+      // Act
+      const isAccepted = await isTokenAccepted({ token: createToken() });
+
+      // Assert
+      expect(isAccepted).toBe(false);
+    });
+
+    it('should reject a valid token when no client id is configured', async () => {
+      // Arrange
+      jest.replaceProperty(env, 'AZURE_ENTRA_CLIENT_ID', undefined);
+
+      // Act
+      const isAccepted = await isTokenAccepted({ token: signToken() });
+
+      // Assert
+      expect(isAccepted).toBe(false);
     });
   });
 });
