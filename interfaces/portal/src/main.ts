@@ -51,6 +51,9 @@ const main = async () => {
     case Locale.sk:
       await import('@angular/common/locales/global/sk');
       break;
+    case Locale.sv:
+      await import('@angular/common/locales/global/sv');
+      break;
   }
 
   await bootstrapApplication(
