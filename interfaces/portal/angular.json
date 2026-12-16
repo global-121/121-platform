@@ -91,7 +91,7 @@
                   "maximumError": "4kB"
                 }
               ],
-              "localize": ["ar", "en", "es", "fr", "nl", "sk"],
+              "localize": ["ar", "en", "es", "fr", "nl", "sk", "sv"],
               "outputHashing": "all",
               "extractLicenses": true,
               "optimization": {
@@ -141,6 +141,9 @@
             },
             "sk": {
               "localize": ["sk"]
+            },
+            "sv": {
+              "localize": ["sv"]
             }
           },
           "defaultConfiguration": "development"
@@ -168,6 +171,9 @@
             },
             "sk": {
               "buildTarget": "portal:build:development,sk"
+            },
+            "sv": {
+              "buildTarget": "portal:build:development,sv"
             }
           },
           "defaultConfiguration": "development"
