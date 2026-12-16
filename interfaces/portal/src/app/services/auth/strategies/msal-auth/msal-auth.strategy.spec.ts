@@ -22,6 +22,7 @@ import {
 import { MsalAuthStrategy } from '~/services/auth/strategies/msal-auth/msal-auth.strategy';
 import {
   getUserFromLocalStorage,
+  LOCAL_STORAGE_AUTH_USER_KEY,
   LocalStorageUser,
   setUserInLocalStorage,
 } from '~/utils/local-storage';
@@ -62,7 +63,7 @@ describe('MsalAuthStrategy', () => {
   let msalService: ReturnType<typeof createMsalServiceMock>;
   let interactionStatus$: Subject<InteractionStatus>;
   let subscriptions: Subscription[];
-  let router: { navigate: ReturnType<typeof vi.fn> };
+  let router: { navigate: ReturnType<typeof vi.fn>; url: string };
   let queryClient: { query: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
@@ -71,7 +72,7 @@ describe('MsalAuthStrategy', () => {
 
     msalService = createMsalServiceMock();
     interactionStatus$ = new Subject();
-    router = { navigate: vi.fn() };
+    router = { navigate: vi.fn(), url: NEXT_PAGE_URL };
     queryClient = { query: vi.fn() };
 
     TestBed.configureTestingModule({
@@ -321,6 +322,87 @@ describe('MsalAuthStrategy', () => {
         });
       });
       expect(getUserFromLocalStorage()).toBeNull();
+    });
+  });
+
+  describe('Logging out in another tab', () => {
+    const dispatchStorageEvent = ({
+      key,
+      newValue,
+    }: {
+      key: null | string;
+      newValue: null | string;
+    }) => {
+      window.dispatchEvent(new StorageEvent('storage', { key, newValue }));
+    };
+
+    it('should navigate to the login page with the current page as return URL when the stored user is removed', () => {
+      // Arrange
+      startSubscriptions();
+
+      // Act
+      dispatchStorageEvent({
+        key: LOCAL_STORAGE_AUTH_USER_KEY,
+        newValue: null,
+      });
+
+      // Assert
+      expect(router.navigate).toHaveBeenCalledWith(['/', AppRoutes.login], {
+        queryParams: { returnUrl: NEXT_PAGE_URL },
+      });
+    });
+
+    it('should navigate to the login page when all storage is cleared', () => {
+      // Arrange
+      startSubscriptions();
+
+      // Act
+      dispatchStorageEvent({ key: null, newValue: null });
+
+      // Assert
+      expect(router.navigate).toHaveBeenCalledWith(['/', AppRoutes.login], {
+        queryParams: { returnUrl: NEXT_PAGE_URL },
+      });
+    });
+
+    it('should not navigate when a user is stored', () => {
+      // Arrange
+      startSubscriptions();
+
+      // Act
+      dispatchStorageEvent({
+        key: LOCAL_STORAGE_AUTH_USER_KEY,
+        newValue: JSON.stringify(localStorageUser),
+      });
+
+      // Assert
+      expect(router.navigate).not.toHaveBeenCalled();
+    });
+
+    it('should not navigate when something else is removed from storage', () => {
+      // Arrange
+      startSubscriptions();
+
+      // Act
+      dispatchStorageEvent({ key: 'something-else', newValue: null });
+
+      // Assert
+      expect(router.navigate).not.toHaveBeenCalled();
+    });
+
+    it('should not navigate when the login page is already shown', () => {
+      // Arrange
+      router.url = `/${AppRoutes.login}?returnUrl=%2Fprograms`;
+      startSubscriptions();
+
+      // Act
+      dispatchStorageEvent({
+        key: LOCAL_STORAGE_AUTH_USER_KEY,
+        newValue: null,
+      });
+
+      // Assert
+      expect(router.navigate).not.toHaveBeenCalled();
     });
   });
 

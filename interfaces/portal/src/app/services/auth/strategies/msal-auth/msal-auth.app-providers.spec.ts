@@ -9,13 +9,23 @@ import {
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { MsalBroadcastService, MsalService } from '@azure/msal-angular';
+import {
+  MSAL_INSTANCE,
+  MsalBroadcastService,
+  MsalService,
+} from '@azure/msal-angular';
 import { AccountInfo, InteractionStatus } from '@azure/msal-browser';
 import { of } from 'rxjs';
 import { withoutTrailingSlash } from 'ufo';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getMsalAuthAppProviders } from '~/services/auth/strategies/msal-auth/msal-auth.app-providers';
+import {
+  MSAL_POPUP_RELAY_PATH,
+  MSAL_POPUP_RELAY_PROTOCOL_VERSION,
+  MSAL_REDIRECT_BRIDGE_PATH,
+} from '~/services/auth/strategies/msal-auth/msal-auth.const';
+import { getOriginUrl } from '~/utils/url-helper';
 import { environment } from '~environment';
 
 const API_URL = withoutTrailingSlash(environment.url_121_service_api);
@@ -158,5 +168,52 @@ describe('MSAL interceptor with the portal configuration', () => {
     const { request } = httpTestingController.expectOne(url);
     expect(request.headers.has(AUTHORIZATION_HEADER)).toBe(false);
     expect(msalService.acquireTokenSilent).not.toHaveBeenCalled();
+  });
+});
+
+describe('MSAL instance with the portal configuration', () => {
+  const getAuthConfiguration = () => {
+    TestBed.configureTestingModule({
+      providers: [...getMsalAuthAppProviders()],
+    });
+
+    return TestBed.inject(MSAL_INSTANCE).getConfiguration().auth;
+  };
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('should send Microsoft back to the redirect bridge page', () => {
+    // Act
+    const authConfiguration = getAuthConfiguration();
+
+    // Assert
+    expect(authConfiguration.redirectUri).toBe(
+      `${getOriginUrl()}/${MSAL_REDIRECT_BRIDGE_PATH}`,
+    );
+  });
+
+  it('should not use the popup relay page when not iframed', () => {
+    // Act
+    const authConfiguration = getAuthConfiguration();
+
+    // Assert
+    expect(authConfiguration.popupRelayUri).toBe('');
+  });
+
+  it('should use the popup relay page with the authenticated protocol when iframed', () => {
+    // Arrange
+    // `window.top` cannot be replaced, so being iframed is simulated by making `window.self` differ from it.
+    vi.stubGlobal('self', {});
+
+    // Act
+    const authConfiguration = getAuthConfiguration();
+
+    // Assert
+    expect(authConfiguration).toMatchObject({
+      popupRelayUri: `${getOriginUrl()}/${MSAL_POPUP_RELAY_PATH}`,
+      popupRelayProtocolVersion: MSAL_POPUP_RELAY_PROTOCOL_VERSION,
+    });
   });
 });

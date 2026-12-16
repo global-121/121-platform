@@ -7,4 +7,15 @@ export default defineConfig({
   ...baseConfig,
   testIgnore: [],
   testMatch: '**/SingleSignOn/**/*.spec.ts',
+  use: {
+    ...baseConfig.use,
+    launchOptions: {
+      ...baseConfig.use?.launchOptions,
+      args: [
+        ...(baseConfig.use?.launchOptions?.args ?? []),
+        // The embedded tests load the local Portal in an iframe on a faked public website, which the browser otherwise blocks
+        '--disable-features=LocalNetworkAccessChecks',
+      ],
+    },
+  },
 });

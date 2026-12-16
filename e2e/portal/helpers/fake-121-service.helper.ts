@@ -6,7 +6,7 @@ import { UserData } from '@121-service/src/user/user.interface';
 // the real 121-service rejects the access token of a fake identity provider.
 
 const API_URL_PATTERN = '**/api/**';
-const CURRENT_USER_PATH = '/api/users/current';
+export const CURRENT_USER_PATH = '/api/users/current';
 const UNAUTHORIZED_STATUS_CODE = 401;
 
 interface RecordedRequest {
@@ -69,3 +69,12 @@ export const fake121Service = async ({
 
   return recordedRequests;
 };
+
+export const singleSignOnUser = {
+  id: 1,
+  username: 'single-sign-on-user@example.org',
+  permissions: {},
+  isAdmin: true,
+  isEntraUser: true,
+  isOrganizationAdmin: true,
+} as const satisfies UserData;
