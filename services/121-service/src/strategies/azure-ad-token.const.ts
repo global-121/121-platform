@@ -1,0 +1,1 @@
+export const AZURE_AD_SIGNING_ALGORITHM = 'RS256';
