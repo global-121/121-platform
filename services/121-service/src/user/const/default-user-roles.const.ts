@@ -14,8 +14,8 @@ const DEFAULT_USER_ROLE_CONTENT: Record<
   DefaultUserRole,
   DefaultUserRoleContent
 > = {
-  [DefaultUserRole.Admin]: {
-    label: 'Admin',
+  [DefaultUserRole.DevelopmentAdmin]: {
+    label: 'Development Admin',
     permissions: Object.values(PermissionEnum),
   },
   [DefaultUserRole.ProgramAdmin]: {
