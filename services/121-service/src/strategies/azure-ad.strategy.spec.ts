@@ -2,19 +2,21 @@ import { HttpStatus, UnauthorizedException } from '@nestjs/common';
 import { HttpException } from '@nestjs/common/exceptions/http.exception';
 import { ModuleRef } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
-import { sign } from 'jsonwebtoken';
-import { passportJwtSecret } from 'jwks-rsa';
+import { Algorithm, sign } from 'jsonwebtoken';
 import { generateKeyPairSync } from 'node:crypto';
 
 import { env } from '@121-service/src/env';
 import { AuthenticatedUserParameters } from '@121-service/src/guards/authenticated-user.decorator';
 import { AzureAdStrategy } from '@121-service/src/strategies/azure-ad.strategy';
+import { createAzureAdSigningKeyProvider } from '@121-service/src/strategies/azure-ad-signing-keys';
 import { UserEntity } from '@121-service/src/user/entities/user.entity';
 import { PermissionEnum } from '@121-service/src/user/enum/permission.enum';
 import { UserService } from '@121-service/src/user/user.service';
 import { UserAccessGroupAssignmentsService } from '@121-service/src/user/user-access-group-assignments/user-access-group-assignments.service';
 
-jest.mock('jwks-rsa', () => ({ passportJwtSecret: jest.fn() }));
+jest.mock('@121-service/src/strategies/azure-ad-signing-keys', () => ({
+  createAzureAdSigningKeyProvider: jest.fn(),
+}));
 jest.mock('@121-service/src/env', () => ({
   env: {
     ...jest.requireActual('@121-service/src/env').env,
@@ -517,6 +519,7 @@ describe('AzureAdStrategy', () => {
       privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
     });
     const nowInSeconds = Math.floor(Date.now() / 1000);
+    const clockToleranceInSeconds = 300;
     const validClaims = {
       ...tenantClaims,
       aud: clientId,
@@ -528,13 +531,15 @@ describe('AzureAdStrategy', () => {
       claims = {},
       privateKey = signingKeys.privateKey,
       keyId = knownKeyId,
+      algorithm = 'RS256',
     }: {
       claims?: Record<string, unknown>;
       privateKey?: string;
       keyId?: string;
+      algorithm?: Algorithm;
     } = {}): string =>
       sign({ ...validClaims, ...claims }, privateKey, {
-        algorithm: 'RS256',
+        algorithm,
         keyid: keyId,
       });
 
@@ -571,7 +576,7 @@ describe('AzureAdStrategy', () => {
     beforeEach(() => {
       jest.replaceProperty(env, 'AZURE_ENTRA_CLIENT_ID', clientId);
       jest
-        .mocked(passportJwtSecret)
+        .mocked(createAzureAdSigningKeyProvider)
         .mockReturnValue((_request, rawJwtToken, done) => {
           const [encodedHeader] = rawJwtToken.split('.');
           const header = JSON.parse(
@@ -613,7 +618,50 @@ describe('AzureAdStrategy', () => {
       expect(isAccepted).toBe(true);
     });
 
+    it('should accept a token with the service principal name of the application as audience', async () => {
+      // Arrange
+      const token = signToken({ claims: { aud: `spn:${clientId}` } });
+
+      // Act
+      const isAccepted = await isTokenAccepted({ token });
+
+      // Assert
+      expect(isAccepted).toBe(true);
+    });
+
+    it('should accept a token that expired within the clock tolerance', async () => {
+      // Arrange
+      jest.spyOn(Date, 'now').mockReturnValue(nowInSeconds * 1000);
+      const token = signToken({
+        claims: { exp: nowInSeconds - clockToleranceInSeconds + 1 },
+      });
+
+      // Act
+      const isAccepted = await isTokenAccepted({ token });
+
+      // Assert
+      expect(isAccepted).toBe(true);
+    });
+
+    it('should reject a token that expired exactly the clock tolerance ago', async () => {
+      // Arrange
+      jest.spyOn(Date, 'now').mockReturnValue(nowInSeconds * 1000);
+      const token = signToken({
+        claims: { exp: nowInSeconds - clockToleranceInSeconds },
+      });
+
+      // Act
+      const isAccepted = await isTokenAccepted({ token });
+
+      // Assert
+      expect(isAccepted).toBe(false);
+    });
+
     it.each([
+      {
+        scenario: 'a token signed with another RSA algorithm',
+        createToken: () => signToken({ algorithm: 'RS512' }),
+      },
       {
         scenario: 'an expired token',
         createToken: () => signToken({ claims: { exp: nowInSeconds - 3600 } }),

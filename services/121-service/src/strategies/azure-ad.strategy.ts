@@ -7,11 +7,12 @@ import {
 import { HttpException } from '@nestjs/common/exceptions/http.exception';
 import { ContextIdFactory, ModuleRef } from '@nestjs/core';
 import { PassportStrategy } from '@nestjs/passport';
-import { passportJwtSecret } from 'jwks-rsa';
 import { ExtractJwt, SecretOrKeyProvider, Strategy } from 'passport-jwt';
 
 import { env } from '@121-service/src/env';
 import { AuthenticatedUserParameters } from '@121-service/src/guards/authenticated-user.decorator';
+import { createAzureAdSigningKeyProvider } from '@121-service/src/strategies/azure-ad-signing-keys';
+import { AZURE_AD_SIGNING_ALGORITHM } from '@121-service/src/strategies/azure-ad-token.const';
 import {
   hasRequiredScope,
   isIssuedByTenantOfToken,
@@ -22,7 +23,6 @@ import { UserAccessGroupAssignmentsService } from '@121-service/src/user/user-ac
 
 const ENTRA_SIGNING_KEYS_URL =
   'https://login.microsoftonline.com/common/discovery/v2.0/keys';
-const SIGNING_KEYS_REQUESTS_PER_MINUTE = 10;
 const CLOCK_TOLERANCE_IN_SECONDS = 300;
 
 const rejectEveryToken: SecretOrKeyProvider = (
@@ -44,11 +44,8 @@ function getTokenVerificationOptions(): {
   }
 
   return {
-    secretOrKeyProvider: passportJwtSecret({
-      jwksUri: ENTRA_SIGNING_KEYS_URL,
-      cache: true,
-      rateLimit: true,
-      jwksRequestsPerMinute: SIGNING_KEYS_REQUESTS_PER_MINUTE,
+    secretOrKeyProvider: createAzureAdSigningKeyProvider({
+      signingKeysUrl: new URL(ENTRA_SIGNING_KEYS_URL),
     }),
     audience: [clientId, `spn:${clientId}`],
   };
@@ -65,7 +62,7 @@ export class AzureAdStrategy
     super({
       ...getTokenVerificationOptions(),
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
-      algorithms: ['RS256'],
+      algorithms: [AZURE_AD_SIGNING_ALGORITHM],
       jsonWebTokenOptions: { clockTolerance: CLOCK_TOLERANCE_IN_SECONDS },
       passReqToCallback: true,
     });
