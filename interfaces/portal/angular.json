@@ -57,6 +57,21 @@
                 "input": "src/assets/",
                 "output": "/assets/"
               },
+              {
+                "glob": "*.{html,js}",
+                "input": "src/auth/",
+                "output": "/auth/"
+              },
+              {
+                "glob": "msal-redirect-bridge.min.js",
+                "input": "node_modules/@azure/msal-browser/lib/redirect-bridge/",
+                "output": "/auth/"
+              },
+              {
+                "glob": "msal-popup-relay.min.js",
+                "input": "node_modules/@azure/msal-browser/lib/popup-relay/",
+                "output": "/auth/"
+              },
               "src/favicon.ico"
             ],
             "styles": ["src/fonts.css", "src/styles.css"],

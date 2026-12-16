@@ -4,11 +4,15 @@ import { Router } from '@angular/router';
 import { MsalBroadcastService, MsalService } from '@azure/msal-angular';
 import {
   AuthenticationResult,
+  EndSessionPopupRequest,
+  EndSessionRequest,
   EventMessage,
+  InteractionStatus,
   PopupRequest,
   RedirectRequest,
 } from '@azure/msal-browser';
 import { QueryClient } from '@tanstack/angular-query-experimental';
+import { filter, fromEvent } from 'rxjs';
 
 import { AppRoutes } from '~/app-routes.const';
 import { UserApiService } from '~/domains/user/user.api.service';
@@ -16,9 +20,19 @@ import { User } from '~/domains/user/user.model';
 import { AUTH_ERROR_IN_STATE_KEY } from '~/services/auth/auth.constants';
 import { IAuthStrategy } from '~/services/auth/auth-strategy.interface';
 import { getMsalAuthAppProviders } from '~/services/auth/strategies/msal-auth/msal-auth.app-providers';
+import {
+  MSAL_API_SCOPE_NAME,
+  MSAL_HANDLE_REDIRECT_OPTIONS,
+  MSAL_REDIRECT_BRIDGE_PATH,
+} from '~/services/auth/strategies/msal-auth/msal-auth.const';
 import { MsalAuthLoginComponent } from '~/services/auth/strategies/msal-auth/msal-auth.login.component';
 import { isIframed } from '~/utils/is-iframed';
-import { LocalStorageUser, setUserInLocalStorage } from '~/utils/local-storage';
+import {
+  getUserFromLocalStorage,
+  LOCAL_STORAGE_AUTH_USER_KEY,
+  LocalStorageUser,
+  setUserInLocalStorage,
+} from '~/utils/local-storage';
 import { getOriginUrl } from '~/utils/url-helper';
 import { environment } from '~environment';
 
@@ -37,13 +51,25 @@ export class MsalAuthStrategy implements IAuthStrategy {
   private readonly userApiService = inject(UserApiService);
   private queryClient = inject(QueryClient);
 
-  constructor() {
-    this.msalService.initialize();
-  }
+  // MSAL only knows its accounts reliably once it is initialized and has finished handling a redirect.
+  private isInteractionSettled = false;
 
   public initializeSubscriptions() {
     return [
-      this.msalService.handleRedirectObservable().subscribe(), // Subscribing to handleRedirectObservable before any other functions both initializes the application and ensures redirects are handled
+      this.msalService
+        .handleRedirectObservable(MSAL_HANDLE_REDIRECT_OPTIONS)
+        .subscribe(), // Subscribing to handleRedirectObservable before any other functions both initializes the application and ensures redirects are handled
+      this.msalBroadcastService.inProgress$
+        .pipe(filter((status) => status === InteractionStatus.None))
+        .subscribe(() => {
+          this.isInteractionSettled = true;
+        }),
+      // The browser only sends storage events to the other tabs of the Portal
+      fromEvent<StorageEvent>(window, 'storage')
+        .pipe(filter((event) => this.isStoredUserRemoved(event)))
+        .subscribe(() => {
+          void this.redirectToLoginAfterLogoutInOtherTab();
+        }),
       this.msalBroadcastService.msalSubject$.subscribe(
         (result: EventMessage) => {
           console.log('🚀 ~ MsalAuthStrategy ~ .subscribe ~ result:', result);
@@ -52,9 +78,34 @@ export class MsalAuthStrategy implements IAuthStrategy {
     ];
   }
 
+  private isStoredUserRemoved(event: StorageEvent): boolean {
+    const isAllStorageCleared = event.key === null;
+    const isStoredUserChanged = event.key === LOCAL_STORAGE_AUTH_USER_KEY;
+
+    if (!isAllStorageCleared && !isStoredUserChanged) {
+      return false;
+    }
+
+    return event.newValue === null;
+  }
+
+  private async redirectToLoginAfterLogoutInOtherTab(): Promise<void> {
+    const currentUrl = this.router.url;
+
+    if (currentUrl.startsWith(`/${AppRoutes.login}`)) {
+      return;
+    }
+
+    await this.router.navigate(['/', AppRoutes.login], {
+      queryParams: { returnUrl: currentUrl },
+    });
+  }
+
   public async login(credentials: { username: string }) {
     const loginRequest: PopupRequest | RedirectRequest = {
-      scopes: [`api://${environment.azure_ad_client_id}/User.read`],
+      scopes: [
+        `api://${environment.azure_ad_client_id}/${MSAL_API_SCOPE_NAME}`,
+      ],
       loginHint: credentials.username,
     };
 
@@ -79,7 +130,11 @@ export class MsalAuthStrategy implements IAuthStrategy {
     }
 
     // Redirect scenario
-    this.msalService.loginRedirect(loginRequest);
+    this.msalService.loginRedirect({
+      ...loginRequest,
+      // The redirect bridge sends the user back to this page, which fetches the user and navigates on
+      redirectStartPage: `${getOriginUrl()}/${AppRoutes.authCallback}`,
+    });
 
     // The user is being fetched & set in msal-auth.callback.component
     return new Promise<User>((_resolve, reject) => {
@@ -94,25 +149,35 @@ export class MsalAuthStrategy implements IAuthStrategy {
       return;
     }
 
-    const currentUser = this.msalService.instance.getAccountByUsername(
-      user.username,
-    );
+    const currentUser = this.msalService.instance.getAccount({
+      username: user.username,
+    });
 
     if (!currentUser) {
       return this.router.navigate(['/', AppRoutes.login]);
     }
 
-    const logoutRequest: Record<string, unknown> = {
-      account: currentUser,
-      authority: `${environment.azure_ad_url}/${currentUser.tenantId}`,
-      mainWindowRedirectUri: `${getOriginUrl()}/${AppRoutes.login}`,
-      postLogoutRedirectUri: `${getOriginUrl()}/${AppRoutes.login}`,
-    };
+    const loginUrl = `${getOriginUrl()}/${AppRoutes.login}`;
+    const authority = `${environment.azure_ad_url}/${currentUser.tenantId}`;
+
     if (isIframed()) {
-      this.msalService.logoutPopup(logoutRequest);
-    } else {
-      this.msalService.logoutRedirect(logoutRequest);
+      const logoutPopupRequest: EndSessionPopupRequest = {
+        account: currentUser,
+        authority,
+        mainWindowRedirectUri: loginUrl,
+        // The popup must end on the redirect bridge, which reports back and closes it
+        postLogoutRedirectUri: `${getOriginUrl()}/${MSAL_REDIRECT_BRIDGE_PATH}`,
+      };
+      this.msalService.logoutPopup(logoutPopupRequest);
+      return;
     }
+
+    const logoutRedirectRequest: EndSessionRequest = {
+      account: currentUser,
+      authority,
+      postLogoutRedirectUri: loginUrl,
+    };
+    this.msalService.logoutRedirect(logoutRedirectRequest);
     return;
   }
 
@@ -127,9 +192,24 @@ export class MsalAuthStrategy implements IAuthStrategy {
     return false;
   }
 
+  // MSAL refreshes tokens itself, so the session only counts as expired
+  // when the portal still has a stored user but MSAL has no account left
+  // (browser restarted). Logging out in another tab removes the stored user,
+  // which is handled by the storage event in initializeSubscriptions.
   public getTimeUntilExpiration(): number {
-    // MSAL handles token refresh automatically, so we never need to force logout
-    return Infinity;
+    if (!this.isInteractionSettled) {
+      return Infinity;
+    }
+
+    if (!getUserFromLocalStorage()) {
+      return Infinity;
+    }
+
+    if (this.msalService.instance.getAllAccounts().length > 0) {
+      return Infinity;
+    }
+
+    return 0;
   }
 
   public handleAuthCallback(nextPageUrl: string) {
@@ -139,7 +219,7 @@ export class MsalAuthStrategy implements IAuthStrategy {
     }
 
     const subscription = this.msalService
-      .handleRedirectObservable()
+      .handleRedirectObservable(MSAL_HANDLE_REDIRECT_OPTIONS)
       .subscribe((data: AuthenticationResult | null) => {
         if (!data) {
           return;

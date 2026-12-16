@@ -8,6 +8,7 @@ loadEnvFile(path.resolve(__dirname, '../services/.env'));
 export default defineConfig({
   tsconfig: './tsconfig.json',
   testDir: './portal/tests',
+  testIgnore: '**/SingleSignOn/**', // These need a Portal built with single sign-on enabled, see: playwright.single-sign-on.config.ts
   snapshotPathTemplate: '{testDir}/__screenshots__/{testFilePath}/{arg}{ext}',
   fullyParallel: false,
   // eslint-disable-next-line n/no-process-env -- This environment variable `CI` is NOT used in the 121-service, thus not managed via the env.ts file.
