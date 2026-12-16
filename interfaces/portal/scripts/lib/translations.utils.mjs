@@ -7,8 +7,8 @@ export const getRequiredTranslations = () => {
   const localesConfigValue = process.env.NG_LOCALES || ALL_AVAILABLE_LOCALES;
   return localesConfigValue
     .split(',')
-    .map((lang) => lang.trim())
-    .filter((lang) => lang !== '' && lang !== 'en' && lang !== 'en-GB');
+    .filter((lang) => lang !== '' && lang !== 'en' && lang !== 'en-GB')
+    .map((lang) => lang.trim());
 };
 
 /**
