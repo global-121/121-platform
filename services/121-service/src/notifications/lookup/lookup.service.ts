@@ -18,6 +18,14 @@ export class LookupService {
     phoneNumber: string,
     throwNoException?: boolean,
   ): Promise<string | undefined> {
+    if (!/\d/.test(phoneNumber)) {
+      console.warn('Phone number incorrect. Twilio lookup skipped.');
+      if (throwNoException) {
+        return;
+      }
+      throw new HttpException('Phone number incorrect', HttpStatus.BAD_REQUEST);
+    }
+
     if (env.TWILIO_MODE === TwilioMode.disabled) {
       return this.sanitizePhoneNrExtra(phoneNumber).replace(/\D/g, '');
     }
