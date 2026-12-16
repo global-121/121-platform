@@ -28,6 +28,48 @@
       "statusCode": 302
     },
     {
+      "route": "/ar/auth/*",
+      "headers": {
+        "Cache-Control": "no-store",
+        "Cross-Origin-Opener-Policy": "unsafe-none"
+      }
+    },
+    {
+      "route": "/en-GB/auth/*",
+      "headers": {
+        "Cache-Control": "no-store",
+        "Cross-Origin-Opener-Policy": "unsafe-none"
+      }
+    },
+    {
+      "route": "/es/auth/*",
+      "headers": {
+        "Cache-Control": "no-store",
+        "Cross-Origin-Opener-Policy": "unsafe-none"
+      }
+    },
+    {
+      "route": "/fr/auth/*",
+      "headers": {
+        "Cache-Control": "no-store",
+        "Cross-Origin-Opener-Policy": "unsafe-none"
+      }
+    },
+    {
+      "route": "/nl/auth/*",
+      "headers": {
+        "Cache-Control": "no-store",
+        "Cross-Origin-Opener-Policy": "unsafe-none"
+      }
+    },
+    {
+      "route": "/sk/auth/*",
+      "headers": {
+        "Cache-Control": "no-store",
+        "Cross-Origin-Opener-Policy": "unsafe-none"
+      }
+    },
+    {
       "route": "*.{js,json,css,jpg,jpeg,png,svg,ico,webmanifest,tff,woff,woff2}",
       "headers": {
         "Cache-Control": "immutable, no-transform, max-age=31536000"

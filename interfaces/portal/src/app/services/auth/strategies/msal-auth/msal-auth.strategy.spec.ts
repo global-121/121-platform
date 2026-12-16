@@ -2,19 +2,28 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 
 import { MsalBroadcastService, MsalService } from '@azure/msal-angular';
-import { AccountInfo, AuthenticationResult } from '@azure/msal-browser';
+import {
+  AccountInfo,
+  AuthenticationResult,
+  InteractionStatus,
+} from '@azure/msal-browser';
 import { QueryClient } from '@tanstack/angular-query-experimental';
-import { Subject } from 'rxjs';
+import { Subject, Subscription } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AppRoutes } from '~/app-routes.const';
 import { UserApiService } from '~/domains/user/user.api.service';
 import { User } from '~/domains/user/user.model';
 import { AUTH_ERROR_IN_STATE_KEY } from '~/services/auth/auth.constants';
+import {
+  MSAL_HANDLE_REDIRECT_OPTIONS,
+  MSAL_REDIRECT_BRIDGE_PATH,
+} from '~/services/auth/strategies/msal-auth/msal-auth.const';
 import { MsalAuthStrategy } from '~/services/auth/strategies/msal-auth/msal-auth.strategy';
 import {
   getUserFromLocalStorage,
   LocalStorageUser,
+  setUserInLocalStorage,
 } from '~/utils/local-storage';
 import { getOriginUrl } from '~/utils/url-helper';
 import { environment } from '~environment';
@@ -23,6 +32,8 @@ const USERNAME = 'test@example.com';
 const NEXT_PAGE_URL = '/programs';
 const API_SCOPES = [`api://${environment.azure_ad_client_id}/User.read`];
 const LOGIN_URL = `${getOriginUrl()}/${AppRoutes.login}`;
+const AUTH_CALLBACK_URL = `${getOriginUrl()}/${AppRoutes.authCallback}`;
+const REDIRECT_BRIDGE_URL = `${getOriginUrl()}/${MSAL_REDIRECT_BRIDGE_PATH}`;
 
 const currentUser = { username: USERNAME, isEntraUser: true } as User;
 const localStorageUser = { username: USERNAME } as LocalStorageUser;
@@ -35,27 +46,31 @@ const setIsIframed = ({ isIframed }: { isIframed: boolean }) => {
 };
 
 const createMsalServiceMock = () => ({
-  initialize: vi.fn(),
   handleRedirectObservable: vi.fn(),
   loginRedirect: vi.fn(),
   loginPopup: vi.fn(),
   logoutRedirect: vi.fn(),
   logoutPopup: vi.fn(),
   instance: {
-    getAccountByUsername: vi.fn(),
+    getAccount: vi.fn(),
+    getAllAccounts: vi.fn(),
   },
 });
 
 describe('MsalAuthStrategy', () => {
   let strategy: MsalAuthStrategy;
   let msalService: ReturnType<typeof createMsalServiceMock>;
+  let interactionStatus$: Subject<InteractionStatus>;
+  let subscriptions: Subscription[];
   let router: { navigate: ReturnType<typeof vi.fn> };
   let queryClient: { query: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
     localStorage.clear();
+    subscriptions = [];
 
     msalService = createMsalServiceMock();
+    interactionStatus$ = new Subject();
     router = { navigate: vi.fn() };
     queryClient = { query: vi.fn() };
 
@@ -65,7 +80,10 @@ describe('MsalAuthStrategy', () => {
         { provide: MsalService, useValue: msalService },
         {
           provide: MsalBroadcastService,
-          useValue: { msalSubject$: new Subject() },
+          useValue: {
+            msalSubject$: new Subject(),
+            inProgress$: interactionStatus$,
+          },
         },
         { provide: Router, useValue: router },
         {
@@ -79,13 +97,21 @@ describe('MsalAuthStrategy', () => {
     strategy = TestBed.inject(MsalAuthStrategy);
   });
 
+  const startSubscriptions = () => {
+    msalService.handleRedirectObservable.mockReturnValue(new Subject());
+    subscriptions = strategy.initializeSubscriptions();
+  };
+
   afterEach(() => {
+    for (const subscription of subscriptions) {
+      subscription.unsubscribe();
+    }
     vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
   describe('Logging in', () => {
-    it('should start a redirect login with the API scope and the username as login hint when not iframed', () => {
+    it('should start a redirect login that returns to the authentication callback page when not iframed', () => {
       // Arrange
       setIsIframed({ isIframed: false });
       // The redirect login rejects after a timeout, which must not fire after this test
@@ -96,7 +122,11 @@ describe('MsalAuthStrategy', () => {
 
       // Assert
       expect(msalService.loginRedirect).toHaveBeenCalledWith(
-        expect.objectContaining({ scopes: API_SCOPES, loginHint: USERNAME }),
+        expect.objectContaining({
+          scopes: API_SCOPES,
+          loginHint: USERNAME,
+          redirectStartPage: AUTH_CALLBACK_URL,
+        }),
       );
       expect(msalService.loginPopup).not.toHaveBeenCalled();
     });
@@ -160,7 +190,7 @@ describe('MsalAuthStrategy', () => {
 
     it('should navigate to the login page without logging out of MSAL when MSAL has no account for the user', async () => {
       // Arrange
-      msalService.instance.getAccountByUsername.mockReturnValue(null);
+      msalService.instance.getAccount.mockReturnValue(null);
 
       // Act
       await strategy.logout(localStorageUser);
@@ -174,7 +204,7 @@ describe('MsalAuthStrategy', () => {
     it('should log out with a redirect to the login page when not iframed', async () => {
       // Arrange
       setIsIframed({ isIframed: false });
-      msalService.instance.getAccountByUsername.mockReturnValue(account);
+      msalService.instance.getAccount.mockReturnValue(account);
 
       // Act
       await strategy.logout(localStorageUser);
@@ -190,10 +220,10 @@ describe('MsalAuthStrategy', () => {
       expect(msalService.logoutPopup).not.toHaveBeenCalled();
     });
 
-    it('should log out with a popup and send the main window to the login page when iframed', async () => {
+    it('should log out with a popup that ends on the redirect bridge and send the main window to the login page when iframed', async () => {
       // Arrange
       setIsIframed({ isIframed: true });
-      msalService.instance.getAccountByUsername.mockReturnValue(account);
+      msalService.instance.getAccount.mockReturnValue(account);
 
       // Act
       await strategy.logout(localStorageUser);
@@ -204,6 +234,7 @@ describe('MsalAuthStrategy', () => {
           account,
           authority: `${environment.azure_ad_url}/${account.tenantId}`,
           mainWindowRedirectUri: LOGIN_URL,
+          postLogoutRedirectUri: REDIRECT_BRIDGE_URL,
         }),
       );
       expect(msalService.logoutRedirect).not.toHaveBeenCalled();
@@ -258,6 +289,9 @@ describe('MsalAuthStrategy', () => {
       redirectResult$.next(authenticationResult);
 
       // Assert
+      expect(msalService.handleRedirectObservable).toHaveBeenCalledWith(
+        MSAL_HANDLE_REDIRECT_OPTIONS,
+      );
       await vi.waitFor(() => {
         expect(router.navigate).toHaveBeenCalledWith([NEXT_PAGE_URL], {
           state: undefined,
@@ -299,12 +333,59 @@ describe('MsalAuthStrategy', () => {
       expect(isUserExpired).toBe(false);
     });
 
-    it('should never report a time until expiration', () => {
+    it('should not report an expiration while MSAL is still handling an interaction', () => {
+      // Arrange
+      setUserInLocalStorage(currentUser);
+      msalService.instance.getAllAccounts.mockReturnValue([]);
+      startSubscriptions();
+      interactionStatus$.next(InteractionStatus.HandleRedirect);
+
       // Act
       const timeUntilExpiration = strategy.getTimeUntilExpiration();
 
       // Assert
       expect(timeUntilExpiration).toBe(Infinity);
+    });
+
+    it('should not report an expiration when no user is stored', () => {
+      // Arrange
+      msalService.instance.getAllAccounts.mockReturnValue([]);
+      startSubscriptions();
+      interactionStatus$.next(InteractionStatus.None);
+
+      // Act
+      const timeUntilExpiration = strategy.getTimeUntilExpiration();
+
+      // Assert
+      expect(timeUntilExpiration).toBe(Infinity);
+    });
+
+    it('should not report an expiration when MSAL has an account for the stored user', () => {
+      // Arrange
+      setUserInLocalStorage(currentUser);
+      msalService.instance.getAllAccounts.mockReturnValue([account]);
+      startSubscriptions();
+      interactionStatus$.next(InteractionStatus.None);
+
+      // Act
+      const timeUntilExpiration = strategy.getTimeUntilExpiration();
+
+      // Assert
+      expect(timeUntilExpiration).toBe(Infinity);
+    });
+
+    it('should report the session as expired when a user is stored but MSAL has no account', () => {
+      // Arrange
+      setUserInLocalStorage(currentUser);
+      msalService.instance.getAllAccounts.mockReturnValue([]);
+      startSubscriptions();
+      interactionStatus$.next(InteractionStatus.None);
+
+      // Act
+      const timeUntilExpiration = strategy.getTimeUntilExpiration();
+
+      // Assert
+      expect(timeUntilExpiration).toBe(0);
     });
 
     it('should reject changing the password', async () => {

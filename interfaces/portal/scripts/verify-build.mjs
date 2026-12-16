@@ -1,5 +1,5 @@
 import { notEqual, ok } from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -66,3 +66,22 @@ test(
 );
 
 /////////////////////////////////////////////////////////////////////////////
+
+// See: src/auth/README.md
+// A missing file does not fail the build, but does break logging in with SSO.
+test('Static pages for SSO are included in the build', () => {
+  const ssoStaticFiles = [
+    'bridge.html',
+    'bridge.js',
+    'msal-popup-relay.min.js',
+    'msal-redirect-bridge.min.js',
+    'relay.html',
+    'relay.js',
+  ];
+
+  ssoStaticFiles.forEach((fileName) => {
+    const filePath = join(import.meta.dirname, '../www/en-GB/auth/', fileName);
+
+    ok(existsSync(filePath), `File not found in the build: ${filePath}`);
+  });
+});
