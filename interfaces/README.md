@@ -95,3 +95,20 @@ Following the configuration of the 121 Demo environment, the following CSP is se
      ```
 
      Or without the `phonenumber`-parameter, to simulate a 'clean' starting point.
+
+#### Single sign-on (SSO) using Azure Entra
+
+When SSO using Azure Entra will be used, the Portal needs two static pages, next to the application itself. See: [`portal/src/auth/`](./portal/src/auth/README.md).
+
+- `/<locale>/auth/bridge.html` is where Microsoft sends the user back to after signing in or out.
+- `/<locale>/auth/relay.html` is used for the pop-up when the Portal is loaded in an `<iframe>` (Twilio Flex, AWS Connect).
+
+Their requirements are set in [`staticwebapp.config.base.json`](./portal/staticwebapp.config.base.json), with one route per locale:
+
+- They are served as files, not rewritten to the Portal's `index.html`.
+- They are never cached (`Cache-Control: no-store`).
+- They can communicate with the window that opened them (`Cross-Origin-Opener-Policy: unsafe-none`).
+
+The URL of the bridge page has to be registered as a redirect URI (platform "Single-page application") in the Azure Entra app registration of each instance, as an exact match: `https://<portal host>/<default locale>/auth/bridge.html`.
+
+The deployed result can be checked with: `npm run verify:deployment-configuration -- --url=<portal URL>`

@@ -12,12 +12,13 @@ import { TestBed } from '@angular/core/testing';
 import { MsalBroadcastService, MsalService } from '@azure/msal-angular';
 import { AccountInfo, InteractionStatus } from '@azure/msal-browser';
 import { of } from 'rxjs';
+import { withoutTrailingSlash } from 'ufo';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getMsalAuthAppProviders } from '~/services/auth/strategies/msal-auth/msal-auth.app-providers';
 import { environment } from '~environment';
 
-const API_URL = environment.url_121_service_api;
+const API_URL = withoutTrailingSlash(environment.url_121_service_api);
 const API_SCOPES = [`api://${environment.azure_ad_client_id}/User.read`];
 const ACCESS_TOKEN = 'test-token';
 const AUTHORIZATION_HEADER = 'Authorization';
@@ -68,6 +69,7 @@ describe('MSAL interceptor with the portal configuration', () => {
 
   afterEach(() => {
     httpTestingController.verify();
+    vi.restoreAllMocks();
   });
 
   it('should add an access token for the API scope to a request to the 121-service', () => {
@@ -107,6 +109,23 @@ describe('MSAL interceptor with the portal configuration', () => {
 
     // Act
     httpClient.post(url, {}).subscribe();
+
+    // Assert
+    const { request } = httpTestingController.expectOne(url);
+    expect(request.headers.get(AUTHORIZATION_HEADER)).toBe(
+      `Bearer ${ACCESS_TOKEN}`,
+    );
+  });
+
+  it('should add an access token to a request to the 121-service when the configured API URL ends with a slash', () => {
+    // Arrange
+    vi.spyOn(environment, 'url_121_service_api', 'get').mockReturnValue(
+      `${API_URL}/`,
+    );
+    const url = `${API_URL}/programs`;
+
+    // Act
+    httpClient.get(url).subscribe();
 
     // Assert
     const { request } = httpTestingController.expectOne(url);

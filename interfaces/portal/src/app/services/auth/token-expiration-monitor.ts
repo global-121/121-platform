@@ -10,7 +10,8 @@ import { interval, Subscription } from 'rxjs';
  *   returns early when `getTimeUntilExpiration` returns `Infinity`, avoiding duplicate callbacks.
  * - **Strategy-agnostic**: Delegates expiration logic to the caller via `getTimeUntilExpiration`.
  *   - BasicAuth: Returns actual time until token expires (reads from localStorage).
- *   - MSAL: Returns `Infinity` because MSAL handles token refresh automatically.
+ *   - MSAL: Returns `Infinity` because MSAL handles token refresh automatically, except when
+ *     the portal still has a stored user while MSAL has no account left; then it returns `0`.
  *
  * @remarks
  * The monitor never stops once started. This is intentional to keep the implementation simple
