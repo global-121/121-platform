@@ -12,7 +12,7 @@ import {
   RedirectRequest,
 } from '@azure/msal-browser';
 import { QueryClient } from '@tanstack/angular-query-experimental';
-import { filter } from 'rxjs';
+import { filter, fromEvent } from 'rxjs';
 
 import { AppRoutes } from '~/app-routes.const';
 import { UserApiService } from '~/domains/user/user.api.service';
@@ -29,6 +29,7 @@ import { MsalAuthLoginComponent } from '~/services/auth/strategies/msal-auth/msa
 import { isIframed } from '~/utils/is-iframed';
 import {
   getUserFromLocalStorage,
+  LOCAL_STORAGE_AUTH_USER_KEY,
   LocalStorageUser,
   setUserInLocalStorage,
 } from '~/utils/local-storage';
@@ -63,12 +64,41 @@ export class MsalAuthStrategy implements IAuthStrategy {
         .subscribe(() => {
           this.isInteractionSettled = true;
         }),
+      // The browser only sends storage events to the other tabs of the Portal
+      fromEvent<StorageEvent>(window, 'storage')
+        .pipe(filter((event) => this.isStoredUserRemoved(event)))
+        .subscribe(() => {
+          void this.redirectToLoginAfterLogoutInOtherTab();
+        }),
       this.msalBroadcastService.msalSubject$.subscribe(
         (result: EventMessage) => {
           console.log('🚀 ~ MsalAuthStrategy ~ .subscribe ~ result:', result);
         },
       ),
     ];
+  }
+
+  private isStoredUserRemoved(event: StorageEvent): boolean {
+    const isAllStorageCleared = event.key === null;
+    const isStoredUserChanged = event.key === LOCAL_STORAGE_AUTH_USER_KEY;
+
+    if (!isAllStorageCleared && !isStoredUserChanged) {
+      return false;
+    }
+
+    return event.newValue === null;
+  }
+
+  private async redirectToLoginAfterLogoutInOtherTab(): Promise<void> {
+    const currentUrl = this.router.url;
+
+    if (currentUrl.startsWith(`/${AppRoutes.login}`)) {
+      return;
+    }
+
+    await this.router.navigate(['/', AppRoutes.login], {
+      queryParams: { returnUrl: currentUrl },
+    });
   }
 
   public async login(credentials: { username: string }) {
@@ -164,7 +194,8 @@ export class MsalAuthStrategy implements IAuthStrategy {
 
   // MSAL refreshes tokens itself, so the session only counts as expired
   // when the portal still has a stored user but MSAL has no account left
-  // (browser restarted, or logged out in another tab).
+  // (browser restarted). Logging out in another tab removes the stored user,
+  // which is handled by the storage event in initializeSubscriptions.
   public getTimeUntilExpiration(): number {
     if (!this.isInteractionSettled) {
       return Infinity;

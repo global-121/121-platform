@@ -146,15 +146,25 @@ const answerLogoutRequest = async ({
 }: {
   route: Route;
 }): Promise<void> => {
-  const postLogoutRedirectUri = new URL(route.request().url()).searchParams.get(
-    'post_logout_redirect_uri',
-  );
+  const parameters = new URL(route.request().url()).searchParams;
+  const postLogoutRedirectUri = parameters.get('post_logout_redirect_uri');
+  const state = parameters.get('state');
 
   if (!postLogoutRedirectUri) {
     throw new Error('Logout request without post_logout_redirect_uri');
   }
 
-  await redirectBrowserTo({ route, url: postLogoutRedirectUri });
+  if (!state) {
+    await redirectBrowserTo({ route, url: postLogoutRedirectUri });
+    return;
+  }
+
+  const response = new URLSearchParams({ state });
+
+  await redirectBrowserTo({
+    route,
+    url: `${postLogoutRedirectUri}?${response.toString()}`,
+  });
 };
 
 export const fakeIdentityProvider = async ({

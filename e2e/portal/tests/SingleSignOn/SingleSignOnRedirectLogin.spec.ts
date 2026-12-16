@@ -1,8 +1,10 @@
 import { expect, Page, test } from '@playwright/test';
 
-import { UserData } from '@121-service/src/user/user.interface';
-
-import { fake121Service } from '@121-e2e/portal/helpers/fake-121-service.helper';
+import {
+  CURRENT_USER_PATH,
+  fake121Service,
+  singleSignOnUser,
+} from '@121-e2e/portal/helpers/fake-121-service.helper';
 import {
   FAKE_ACCESS_TOKEN,
   fakeIdentityProvider,
@@ -12,20 +14,10 @@ import LoginPage from '@121-e2e/portal/pages/LoginPage';
 
 // These tests need a Portal that is built with single sign-on enabled, see: e2e/README.md
 
-const USERNAME = 'single-sign-on-user@example.org';
+const USERNAME = singleSignOnUser.username;
 const PORTAL_USER_LOCAL_STORAGE_KEY = 'logged-in-user-portalicious';
 const HOME_PAGE_URL = /\/en-GB\/programs$/;
 const LOGIN_PAGE_URL = /\/en-GB\/login/;
-const AUTH_CALLBACK_PAGE_URL = /\/en-GB\/auth-callback$/;
-
-const currentUser: UserData = {
-  id: 1,
-  username: USERNAME,
-  permissions: {},
-  isAdmin: true,
-  isEntraUser: true,
-  isOrganizationAdmin: true,
-};
 
 const logIn = async ({
   page,
@@ -58,7 +50,10 @@ test.describe('Log in with single sign-on as a user that is known in the 121-ser
 
   test.beforeEach(async ({ context }) => {
     await fakeIdentityProvider({ context, username: USERNAME });
-    apiRequests = await fake121Service({ context, currentUser });
+    apiRequests = await fake121Service({
+      context,
+      currentUser: singleSignOnUser,
+    });
   });
 
   test('Log in from the login page ends on the home page', async ({ page }) => {
@@ -158,6 +153,37 @@ test.describe('Log in with single sign-on as a user that is known in the 121-ser
     });
   });
 
+  test('Log out in one tab sends another tab to the login page', async ({
+    context,
+    page,
+  }) => {
+    const otherTab = await context.newPage();
+
+    await test.step('Log in with an e-mail address', async () => {
+      await logIn({ page });
+      await expect(page).toHaveURL(HOME_PAGE_URL);
+    });
+
+    await test.step('Open the Portal in another tab', async () => {
+      const basePage = new BasePage(otherTab);
+
+      await otherTab.goto('/en-GB/programs');
+      await expect(basePage.accountDropdown).toBeVisible();
+    });
+
+    await test.step('Log out in the first tab', async () => {
+      const basePage = new BasePage(page);
+
+      await basePage.selectAccountOption('Logout');
+    });
+
+    await test.step('Validate the other tab is sent to the login page with a return URL', async () => {
+      await expect(otherTab).toHaveURL(
+        /\/en-GB\/login\?returnUrl=%2Fprograms$/,
+      );
+    });
+  });
+
   test('Log out ends on the login page', async ({ page }) => {
     await test.step('Log in with an e-mail address', async () => {
       await logIn({ page });
@@ -181,9 +207,11 @@ test.describe('Log in with single sign-on as a user that is known in the 121-ser
 });
 
 test.describe('Log in with single sign-on as a user that is unknown in the 121-service', () => {
+  let apiRequests: Awaited<ReturnType<typeof fake121Service>>;
+
   test.beforeEach(async ({ context }) => {
     await fakeIdentityProvider({ context, username: USERNAME });
-    await fake121Service({ context, currentUser: null });
+    apiRequests = await fake121Service({ context, currentUser: null });
   });
 
   test('Log in ends on the login page without a logged-in user', async ({
@@ -196,7 +224,10 @@ test.describe('Log in with single sign-on as a user that is unknown in the 121-s
     await test.step('Validate the user is back on the login page and not logged in', async () => {
       const loginPage = new LoginPage(page);
 
-      await page.waitForURL(AUTH_CALLBACK_PAGE_URL);
+      // The login page is also where the test starts, so first wait until the 121-service rejected the user
+      await expect
+        .poll(() => apiRequests.map((apiRequest) => apiRequest.path))
+        .toContain(CURRENT_USER_PATH);
       await expect(page).toHaveURL(LOGIN_PAGE_URL);
       await expect(loginPage.loginButton).toBeVisible();
       expect(await getPortalUser({ page })).toBeNull();

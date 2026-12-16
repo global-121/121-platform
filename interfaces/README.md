@@ -109,6 +109,9 @@ Their requirements are set in [`staticwebapp.config.base.json`](./portal/staticw
 - They are never cached (`Cache-Control: no-store`).
 - They can communicate with the window that opened them (`Cross-Origin-Opener-Policy: unsafe-none`).
 
-The URL of the bridge page has to be registered as a redirect URI (platform "Single-page application") in the Azure Entra app registration of each instance, as an exact match: `https://<portal host>/<default locale>/auth/bridge.html`.
+Two URLs have to be registered as redirect URIs (platform "Single-page application") in the Azure Entra app registration of each instance, as exact matches:
+
+- `https://<portal host>/<default locale>/auth/bridge.html`, for signing in.
+- `https://<portal host>/<default locale>/login`, for signing out. Without it, users stay on Microsoft's sign-out page instead of returning to the Portal.
 
 The deployed result can be checked with: `npm run verify:deployment-configuration -- --url=<portal URL>`
