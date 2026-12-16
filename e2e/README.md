@@ -11,6 +11,7 @@
   - [Set necessary Environment-variables](#set-necessary-environment-variables)
 - [Running tests](#running-tests)
   - [Using the command-line](#using-the-command-line)
+  - [Single sign-on tests](#single-sign-on-tests)
   - [Flaky tests](#flaky-tests)
   - [Using the VS Code-extension](#using-the-vs-code-extension)
 - [Fixtures](#fixtures)
@@ -74,6 +75,30 @@ Extra options:
 - To run only specific test files, you can can run `npm test <substringMatchingFilename>`
 - To update snapshot files: `npm run test:update-snapshots`
 - To combine the 2 options above: `npm run test:update-snapshots:specific <substringMatchingFilename>`
+
+### Single sign-on tests
+
+The tests in [`portal/tests/SingleSignOn/`](./portal/tests/SingleSignOn/) run the real single sign-on code of the Portal against a faked identity provider and a faked 121-service. They do not need Azure Entra or the local services, but they do need a Portal that is built with single sign-on enabled. That is a build-time setting, so they are not part of `npm test` and have their own configuration.
+
+Build and serve the Portal with single sign-on enabled, from the `./interfaces/portal`-folder. The IDs can be any GUID:
+
+```shell
+NG_PRODUCTION=true \
+NG_URL_121_SERVICE_API=http://localhost:3000/api \
+USE_SSO_AZURE_ENTRA=true \
+AZURE_ENTRA_CLIENT_ID=11111111-1111-4111-8111-111111111111 \
+AZURE_ENTRA_TENANT_ID=22222222-2222-4222-8222-222222222222 \
+AZURE_ENTRA_URL=https://login.microsoftonline.com \
+npm run start:debug-production
+```
+
+Then run, from the `./e2e`-folder:
+
+```shell
+npm run test:single-sign-on
+```
+
+Afterwards, rebuild the Portal without these variables before running the other tests.
 
 ### Flaky tests
 
