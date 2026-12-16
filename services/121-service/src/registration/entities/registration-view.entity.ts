@@ -105,6 +105,8 @@ import { nullableNumericColumnTransformer } from '@121-service/src/utils/nullabl
               'd1."programRegistrationAttributeId" = pra.id',
             )
             .andWhere("d1.value != ''")
+            // Logically redundant, but lets Postgres skip empty values in the d2 index lookup instead of filtering them afterwards
+            .andWhere("d2.value != ''")
             .andWhere('pra."duplicateCheck" = true').andWhere(`
               NOT EXISTS (
                 SELECT 1
