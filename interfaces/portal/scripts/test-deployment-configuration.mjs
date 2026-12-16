@@ -2,7 +2,7 @@
  * See the "Deployment"-section of the interfaces/README.md-file for more information.
  */
 
-import { doesNotMatch, match, ok } from 'node:assert/strict';
+import { deepStrictEqual, doesNotMatch, match, ok } from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -10,6 +10,7 @@ import test from 'node:test';
 import { hasExactToken } from './lib/csp.utils.mjs';
 import { getOriginsFromUrlList, shouldBeEnabled } from './lib/env.utils.mjs';
 import { parseMatomoConnectionString } from './lib/matomo.utils.mjs';
+import { getRequiredTranslations } from './lib/translations.utils.mjs';
 
 const swaConfig = JSON.parse(
   readFileSync(
@@ -19,6 +20,22 @@ const swaConfig = JSON.parse(
 );
 
 const csp = swaConfig.globalHeaders['Content-Security-Policy'];
+
+test('Deployment-configuration contains localized rewrite-routes', () => {
+  const locales = ['en-GB', ...new Set(getRequiredTranslations())];
+
+  for (const locale of locales) {
+    const expectedRoute = `/${locale}/*`;
+    const route = swaConfig.routes.find(
+      ({ route: configuredRoute }) => configuredRoute === expectedRoute,
+    );
+
+    deepStrictEqual(route, {
+      rewrite: `/${locale}/index.html`,
+      route: expectedRoute,
+    });
+  }
+});
 
 test('Deployment-configuration contains a Content-Security-Policy', () => {
   ok(swaConfig.globalHeaders, 'Contains configuration for global HTTP Headers');
