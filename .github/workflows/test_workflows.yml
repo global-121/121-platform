@@ -9,6 +9,8 @@ on:
   pull_request:
     paths:
       - '.github/actions/**'
+      - '.github/agents/external-integrations-reviewer.agent.md'
+      - '.github/aw/actions-lock.json'
       - '.github/workflows/**'
 
 concurrency:
@@ -30,10 +32,25 @@ jobs:
       - name: Lint GitHub Action workflows
         uses: raven-actions/actionlint@3d39aea434753780c3b3d4a1a31c854b4dbf49d7
         with:
+          # gh-aw validates its own generated syntax (such as `copilot-requests`).
+          files: '.github/workflows/**/*.yml,.github/workflows/**/*.yaml,!.github/workflows/external-integration-review.lock.yml'
           group-result: false
           shellcheck: true
           pyflakes: false
           flags: '-ignore SC2086'
+
+      - name: Install GitHub Agentic Workflows CLI
+        uses: github/gh-aw/actions/setup-cli@399a445fe2d8926c616b54b1b82a16b5b2be4445 # v1.2.2
+        with:
+          version: v1.2.2
+
+      - name: Validate the generated external integration review workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh aw compile external-integration-review --no-check-update
+          git diff --exit-code -- .github/workflows/external-integration-review.lock.yml .github/aw/actions-lock.json
+          gh aw lint .github/workflows/external-integration-review.lock.yml --shellcheck
 
       - name: Lint .env files
         uses: dotenv-linter/action-dotenv-linter@afde61cfda2ecffe7bea35837b6f20b956c88689
