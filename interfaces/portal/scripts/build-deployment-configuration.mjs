@@ -7,6 +7,7 @@ import { join } from 'node:path';
 
 import { getOriginsFromUrlList, shouldBeEnabled } from './lib/env.utils.mjs';
 import { parseMatomoConnectionString } from './lib/matomo.utils.mjs';
+import { getRequiredTranslations } from './lib/translations.utils.mjs';
 
 // Set up specifics
 const sourcePath = join(
@@ -22,6 +23,22 @@ if (!existsSync(sourcePath) || !swaConfig) {
   console.error(`Source-file not found or readable: ${sourcePath}`);
   process.exit(1);
 }
+
+const translatedLocales = [...new Set(getRequiredTranslations())];
+swaConfig.routes = swaConfig.routes.flatMap((rule) => {
+  if (rule.route !== '/en-GB/*') {
+    return [rule];
+  }
+
+  return [
+    rule,
+    ...translatedLocales.map((locale) => ({
+      ...rule,
+      route: rule.route.replace('en-GB', locale),
+      rewrite: rule.rewrite.replace('en-GB', locale),
+    })),
+  ];
+});
 
 if (!swaConfig.globalHeaders) {
   swaConfig.globalHeaders = {};
