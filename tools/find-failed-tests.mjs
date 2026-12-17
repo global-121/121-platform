@@ -9,7 +9,8 @@
  * Usage:
  *   node find-failed-tests.mjs --workflow=<test_service_api.yml|test_e2e_portal.yml>
  *     [--repo global-121/121-platform]
- *     [--limit 100]
+ *     [--limit 50]
+ *     [--days 31]
  *     [--branch main]
  *     [--merge-queue-only]
  *     [--output report-failed-tests-<API|E2E>.json]
@@ -65,7 +66,11 @@ const { values: args } = parseArgs({
     },
     limit: {
       type: 'string',
-      default: '100',
+      default: '50',
+    },
+    days: {
+      type: 'string',
+      default: '31',
     },
     branch: {
       type: 'string',
@@ -95,8 +100,14 @@ if (!workflowConfig) {
 const repo = args.repo;
 const workflow = args.workflow;
 const runLimit = Number(args.limit);
+const maximumRunAgeInDays = Number(args.days);
 const concurrency = Number(args.concurrency);
 const outputPath = args.output ?? workflowConfig.outputPath;
+
+if (!Number.isInteger(maximumRunAgeInDays) || maximumRunAgeInDays < 0) {
+  console.error('--days must be a non-negative integer.');
+  process.exit(1);
+}
 
 async function ghCLI({ ghArgs, returnParsedJson = false }) {
   const { stdout } = await execFileAsync('gh', ghArgs, GH_EXEC_OPTIONS);
@@ -113,6 +124,7 @@ async function listCompletedRuns() {
     `--repo=${repo}`,
     `--workflow=${workflow}`,
     `--limit=${runLimit}`,
+    '--status=failure',
     '--json',
     'databaseId,conclusion,status,createdAt,headBranch,event,headSha,url',
   ];
@@ -122,9 +134,13 @@ async function listCompletedRuns() {
   }
 
   const runs = await ghCLI({ ghArgs: listArgs, returnParsedJson: true });
+  const oldestRunCreatedAt = new Date();
+  oldestRunCreatedAt.setDate(
+    oldestRunCreatedAt.getDate() - maximumRunAgeInDays,
+  );
+
   return runs.filter((run) => {
-    // NOTE: Filtering here, client-side because the GitHub API does not return recent runs when using the flag `--status=failed` consistently.
-    if (run.status !== 'completed' || run.conclusion !== 'failure') {
+    if (new Date(run.createdAt) < oldestRunCreatedAt) {
       return false;
     }
 
