@@ -256,6 +256,7 @@ export class RegistrationsTableColumnService {
           header:
             this.translatableStringService.translate(foundAttribute.label) ??
             foundAttribute.name,
+          debugSubHeader: `${foundAttribute.type} / ${foundAttribute.koboInferredType ?? 'null'}`,
           type: this.mapAttributeTypeToQueryTableColumnType(foundAttribute),
           options:
             foundAttribute.options?.map((option) => ({
