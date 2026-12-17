@@ -116,6 +116,8 @@ export class SeedMultipleNLRCMockData implements InterfaceScript<SeedMultipleNLR
     // 7. Final clean-up: update sequence numbers and introduce duplicates
     await this.seedMockHelper.updateSequenceNumbers();
 
+    await this.seedMockHelper.refreshQueryPlannerStatistics();
+
     console.log('**SEEDING MULTIPLE NLRC MOCK DATA COMPLETED**');
   }
 
