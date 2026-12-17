@@ -28,6 +28,7 @@ export enum Locale {
   fr = UILanguage.fr,
   nl = UILanguage.nl,
   sk = UILanguage.sk,
+  sv = UILanguage.sv,
   /* eslint-enable @typescript-eslint/prefer-literal-enum-member -- emphasize the relationship between this enum and UILanguage */
 }
 
@@ -38,6 +39,7 @@ const localeToUILanguageMap: Record<Locale, UILanguage> = {
   [Locale.fr]: UILanguage.fr,
   [Locale.nl]: UILanguage.nl,
   [Locale.sk]: UILanguage.sk,
+  [Locale.sv]: UILanguage.sv,
 };
 
 export const getLocaleLabel = (locale: Locale): string => {

@@ -44,7 +44,7 @@ Both reports use the same script (`find-failed-tests.mjs`), with the flag: `--wo
 Scan failed runs and reports failed API/integration-tests.
 
 ```shell
-npm run find-failed-tests:API --  --limit 50 --merge-queue-only
+npm run find-failed-tests:API -- --merge-queue-only
 ```
 
 Top 10:
@@ -58,7 +58,7 @@ jq -r '.tests[:10][] | [.failureCount, .totalRunsScanned, .testId] | @tsv' repor
 Scan failed runs and reports failed E2E-tests.
 
 ```shell
-npm run find-failed-tests:E2E --  --limit 50 --merge-queue-only
+npm run find-failed-tests:E2E -- --merge-queue-only
 ```
 
 Top 10:

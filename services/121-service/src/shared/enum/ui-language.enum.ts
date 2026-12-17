@@ -10,4 +10,5 @@ export enum UILanguage {
   es = 'es',
   fr = 'fr',
   sk = 'sk',
+  sv = 'sv',
 }
