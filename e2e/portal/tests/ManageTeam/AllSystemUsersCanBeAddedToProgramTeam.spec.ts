@@ -1,3 +1,4 @@
+import { ProgramSettingsRoutes } from '@121-portal/app/app-routes.const';
 import { SeedScript } from '@121-service/src/scripts/enum/seed-script.enum';
 import {
   getAccessToken,
@@ -18,7 +19,7 @@ const expectedAvailablesystemUsers = [
   'finance-officer@example.org',
   'view-no-pii@example.org',
 ];
-const programId = 2;
+const programIdWesteros = 2;
 
 test.beforeEach(async ({ resetDBAndSeedRegistrations }) => {
   await resetDBAndSeedRegistrations({
@@ -29,22 +30,24 @@ test.beforeEach(async ({ resetDBAndSeedRegistrations }) => {
   const accessToken = await getAccessToken();
   // remove assignments of all users except admin again, to create the context for this test
   for (let userId = 2; userId <= 10; userId++) {
-    await removeProgramAssignment(programId, userId, accessToken);
+    await removeProgramAssignment(programIdWesteros, userId, accessToken);
   }
 });
 
 test('All system-users are available to be added to a "program team"', async ({
   programTeamPage,
 }) => {
-  const programTitle = 'Cash program Westeros';
   await test.step('Select program and navigate to Manage team', async () => {
-    await programTeamPage.selectProgram(programTitle);
-    await programTeamPage.navigateToProgramSettingsPage('Users');
-    await programTeamPage.navigateToProgramSettingsPage('Program team');
+    await programTeamPage.goToSettingsSectionByProgramId({
+      programId: programIdWesteros,
+      section: ProgramSettingsRoutes.ProgramTeam,
+    });
   });
+
   await test.step('Validate assigned users are visible', async () => {
     await programTeamPage.validateAssignedTeamMembers(expectedAssignedUsers);
   });
+
   await test.step('Validate available system users are visible', async () => {
     await programTeamPage.openAddUserForm();
     await programTeamPage.validateAvailableSystemUsers(

@@ -21,6 +21,7 @@
     "typeRoots": ["./node_modules/@types"],
     "paths": {
       "@121-service/*": ["./../services/121-service/*"],
+      "@121-portal/*": ["./../interfaces/portal/src/*"],
       "@121-e2e/*": ["./*"],
       "typeorm/*": ["./../services/121-service/node_modules/typeorm/*"]
     }

@@ -40,7 +40,7 @@ const accessGroupLevelLabels = accessGroupLevelsFromBroadestToNarrowest.map(
 
 test('Configure access group levels and remove a middle level', async ({
   page,
-  programSettingsRegistrationDataPage,
+  programTeamPage,
   onlyResetAndSeedRegistrations,
   login,
 }) => {
@@ -62,43 +62,41 @@ test('Configure access group levels and remove a middle level', async ({
     await login();
   });
 
-  await test.step('Go to the registration data settings page', async () => {
+  await test.step('Go to the program team settings page', async () => {
     // Arrange
-    await programSettingsRegistrationDataPage.goto(
-      `/program/${programId}/settings/registration-data`,
-    );
+    await programTeamPage.goto(`/program/${programId}/settings/program-team`);
   });
 
   await test.step('Show the empty state when no access group levels are configured', async () => {
     // Assert
-    await expect(
-      programSettingsRegistrationDataPage.accessGroupsCard,
-    ).toContainText('Level 1: Select field by clicking on "Edit"');
+    await expect(programTeamPage.accessGroupsCard).toContainText(
+      'Level 1: Select field by clicking on "Edit"',
+    );
   });
 
   await test.step('Select a registration field for each access group level', async () => {
     // Arrange
-    await programSettingsRegistrationDataPage.accessGroupsCardEditButton.click();
+    await programTeamPage.accessGroupsCardEditButton.click();
     for (
       let levelCount = 1;
       levelCount < accessGroupLevelLabels.length;
       levelCount++
     ) {
-      await programSettingsRegistrationDataPage.addAccessGroupLevelButton.click();
+      await programTeamPage.addAccessGroupLevelButton.click();
     }
 
     // Act
     for (const [levelIndex, label] of accessGroupLevelLabels.entries()) {
-      await programSettingsRegistrationDataPage.selectAccessGroupLevel({
+      await programTeamPage.selectAccessGroupLevel({
         levelNumber: levelIndex + 1,
         label,
       });
     }
 
-    await programSettingsRegistrationDataPage.accessGroupsCardSaveButton.click();
+    await programTeamPage.accessGroupsCardSaveButton.click();
 
     // Assert
-    await programSettingsRegistrationDataPage.validateToastMessageAndClose(
+    await programTeamPage.validateToastMessageAndClose(
       'Access groups saved successfully.',
     );
   });
@@ -108,9 +106,7 @@ test('Configure access group levels and remove a middle level', async ({
     await page.reload();
 
     // Assert
-    await expect(
-      programSettingsRegistrationDataPage.configuredAccessGroupLevels,
-    ).toHaveText(
+    await expect(programTeamPage.configuredAccessGroupLevels).toHaveText(
       accessGroupLevelLabels.map(
         (label, levelIndex) =>
           new RegExp(`Level ${levelIndex + 1}:\\s*${label}`),
@@ -120,16 +116,16 @@ test('Configure access group levels and remove a middle level', async ({
 
   await test.step('Remove the middle access group level', async () => {
     // Arrange
-    await programSettingsRegistrationDataPage.accessGroupsCardEditButton.click();
+    await programTeamPage.accessGroupsCardEditButton.click();
 
     // Act
-    await programSettingsRegistrationDataPage.removeAccessGroupLevel({
+    await programTeamPage.removeAccessGroupLevel({
       levelNumber: 2,
     });
-    await programSettingsRegistrationDataPage.accessGroupsCardSaveButton.click();
+    await programTeamPage.accessGroupsCardSaveButton.click();
 
     // Assert
-    await programSettingsRegistrationDataPage.validateToastMessageAndClose(
+    await programTeamPage.validateToastMessageAndClose(
       'Access groups saved successfully.',
     );
   });
@@ -139,8 +135,9 @@ test('Configure access group levels and remove a middle level', async ({
     await page.reload();
 
     // Assert
-    await expect(
-      programSettingsRegistrationDataPage.configuredAccessGroupLevels,
-    ).toHaveText([/Level 1:\s*County/, /Level 2:\s*Ward/]);
+    await expect(programTeamPage.configuredAccessGroupLevels).toHaveText([
+      /Level 1:\s*County/,
+      /Level 2:\s*Ward/,
+    ]);
   });
 });

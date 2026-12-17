@@ -1,8 +1,11 @@
 <app-page-layout-program-settings [programId]="programId()">
-  <p-card class="mbe-4">
+  <p-card
+    id="data-source"
+    class="mbe-4"
+  >
     <div class="mbe-1 flex items-center gap-x-2 min-block-9">
       <h2 i18n="@@page-title-program-settings-registration-integration">
-        Registration integration
+        Data source
       </h2>
     </div>
     <div class="mbe-6">
@@ -33,8 +36,8 @@
       @if (this.fspConfigurationCount() === 0) {
         <div class="my-4">
           <app-notification-banner
-            [color]="ColorVariant.Orange"
-            [content]="noFspConfigurationsBannerContent"
+            [color]="noFspConfigurationsBannerProps.color"
+            [content]="noFspConfigurationsBannerProps.content"
           ></app-notification-banner>
         </div>
       }
@@ -67,13 +70,10 @@
     </app-kobo-integration-card>
   </p-card>
 
-  @if (isKoboIntegrated()) {
-    <app-registration-questions-card [programId]="programId()" />
-  }
-
-  <app-full-name-card [programId]="programId()" />
-
-  <app-access-groups-card [programId]="programId()" />
-
-  <app-deduplication-card [programId]="programId()"></app-deduplication-card>
+  <app-registration-questions-card
+    [isKoboIntegrated]="isKoboIntegrated()"
+    [programId]="programId()"
+    id="question-labels"
+    class="block"
+  />
 </app-page-layout-program-settings>
