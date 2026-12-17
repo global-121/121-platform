@@ -258,6 +258,9 @@
       <trans-unit id="19569847887954644" datatype="html">
         <source>Included registrations</source>
       </trans-unit>
+      <trans-unit id="1968968829997176941" datatype="html">
+        <source>There is a maximum of 1000 records and 1 MB per import. If you have more registrations to import or a larger file, please split them into multiple files. The import takes about 1 minute per 100 records.</source>
+      </trans-unit>
       <trans-unit id="1989930177949251804" datatype="html">
         <source>Your registration form must include the following required fields based on the program&apos;s FSPs:</source>
       </trans-unit>

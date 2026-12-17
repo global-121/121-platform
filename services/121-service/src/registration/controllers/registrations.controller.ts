@@ -66,6 +66,7 @@ import {
   REGISTRATION_BULK_PATCH_CSV_FILE_UPLOAD_LIMITS,
   REGISTRATION_IMPORT_CSV_FILE_UPLOAD_LIMITS,
 } from '@121-service/src/shared/file-upload-limits';
+import { MAX_REGISTRATION_BULK_PATCH_ROWS_PER_UPLOAD } from '@121-service/src/shared/file-upload-row-limits';
 import { ScopedUserRequest } from '@121-service/src/shared/scoped-user-request';
 import { PermissionEnum } from '@121-service/src/user/enum/permission.enum';
 import { FinancialAttributes } from '@121-service/src/user/enum/registration-financial-attributes.const';
@@ -180,7 +181,7 @@ export class RegistrationsController {
     permissions: [PermissionEnum.RegistrationBulkUPDATE],
   })
   @ApiOperation({
-    summary: `Bulk update registration using a CSV file. The columns in the CSV file should contain at least referenceId and the columns you want to update. If you leave a cell empty the corresponding registration data will be update with an empty string. Max file length is 100k rows. We do not support updating phone numbers or referenceId.`,
+    summary: `Bulk update registration using a CSV file. The columns in the CSV file should contain at least referenceId and the columns you want to update. If you leave a cell empty the corresponding registration data will be updated with an empty string. Maximum file length is ${MAX_REGISTRATION_BULK_PATCH_ROWS_PER_UPLOAD.toLocaleString('en-US')} rows. We do not support updating phone numbers or referenceId.`,
   })
   @ApiParam({ name: 'programId', required: true, type: 'integer' })
   @Patch('programs/:programId/registrations')
