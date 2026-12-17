@@ -58,6 +58,10 @@
       "rewrite": "/sk/index.html"
     },
     {
+      "route": "/sv/*",
+      "rewrite": "/sv/index.html"
+    },
+    {
       "route": "/index.html",
       "redirect": "/en-GB/index.html"
     }

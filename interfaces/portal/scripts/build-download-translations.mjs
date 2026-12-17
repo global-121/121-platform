@@ -67,7 +67,7 @@ try {
       original_filenames: false,
     },
     processDownloadFileParams: {
-      asyncDownload: false, // Disabled although recommended by Lokalise. It doesn't work reliable enough.
+      asyncDownload: true,
     },
   });
   console.info(`Download done ✅`);
