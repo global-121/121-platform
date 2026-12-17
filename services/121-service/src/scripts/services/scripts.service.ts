@@ -116,5 +116,6 @@ export class ScriptsService {
     if (!skipIntroduceDuplicates) {
       await this.seedMockHelper.introduceDuplicates();
     }
+    await this.seedMockHelper.refreshQueryPlannerStatistics();
   }
 }
