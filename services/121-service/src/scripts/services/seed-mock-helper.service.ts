@@ -136,10 +136,6 @@ export class SeedMockHelperService {
     await this.mockDataFactory.introduceDuplicates();
   }
 
-  public async refreshQueryPlannerStatistics(): Promise<void> {
-    await this.mockDataFactory.refreshQueryPlannerStatistics();
-  }
-
   public async importRegistrations(
     programId: number,
     registrations: object[],
