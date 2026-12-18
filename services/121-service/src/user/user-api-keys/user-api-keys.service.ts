@@ -5,7 +5,10 @@ import { DeleteApiKeyParams } from '@121-service/src/user/user-api-keys/interfac
 import { GenerateApiKeyResult } from '@121-service/src/user/user-api-keys/interfaces/generate-api-key-result.interface';
 import { GetUserIdByApiKeyParams } from '@121-service/src/user/user-api-keys/interfaces/get-user-id-by-api-key-params.interface';
 import { GetUserIdByApiKeyResult } from '@121-service/src/user/user-api-keys/interfaces/get-user-id-by-api-key-result.interface';
-import { API_KEY_BYTE_LENGTH } from '@121-service/src/user/user-api-keys/user-api-key.const';
+import {
+  API_KEY_BYTE_LENGTH,
+  API_KEY_PATTERN,
+} from '@121-service/src/user/user-api-keys/user-api-key.const';
 import { UserApiKeyRepository } from '@121-service/src/user/user-api-keys/user-api-key.repository';
 
 @Injectable()
@@ -32,6 +35,10 @@ export class UserApiKeysService {
   public async getUserIdByApiKey({
     apiKey,
   }: GetUserIdByApiKeyParams): Promise<GetUserIdByApiKeyResult | undefined> {
+    if (!API_KEY_PATTERN.test(apiKey)) {
+      return;
+    }
+
     const userApiKey = await this.userApiKeyRepository.getByApiKey({
       apiKey: this.hashApiKey({ apiKey }),
     });

@@ -1,6 +1,7 @@
 import { applyDecorators, HttpStatus, SetMetadata } from '@nestjs/common';
-import { ApiResponse } from '@nestjs/swagger';
+import { ApiResponse, ApiSecurity } from '@nestjs/swagger';
 
+import { API_KEY_HEADER_NAME } from '@121-service/src/strategies/api-key-header-name.const';
 import { PermissionEnum } from '@121-service/src/user/enum/permission.enum';
 
 export interface AuthenticatedUserParameters {
@@ -27,6 +28,7 @@ export const AuthenticatedUser = (parameters?: AuthenticatedUserParameters) => {
       ...parameters,
       isGuarded: true,
     }),
+    ApiSecurity(API_KEY_HEADER_NAME),
     ApiResponse({
       status: HttpStatus.FORBIDDEN,
       description: `User does not have the required permission(s) to access this endpoint. \n (${permissionsDescription})`,

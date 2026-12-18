@@ -19,6 +19,7 @@ import {
 import { env } from '@121-service/src/env';
 import { INTERFACE_NAME_HEADER } from '@121-service/src/shared/enum/interface-names.enum';
 import { AzureLogService } from '@121-service/src/shared/services/azure-log.service';
+import { API_KEY_HEADER_NAME } from '@121-service/src/strategies/api-key-header-name.const';
 import { getModuleDependencyEdges } from '@121-service/src/utils/module-dependency-graph.helper';
 import { ValidationPipeOptions } from '@121-service/src/validation-options/validation-pipe-options.const';
 
@@ -147,6 +148,10 @@ async function bootstrap(): Promise<void> {
     .setTitle(APP_TITLE)
     .setVersion(APP_VERSION)
     .addServer(env.EXTERNAL_121_SERVICE_URL)
+    .addApiKey(
+      { type: 'apiKey', name: API_KEY_HEADER_NAME, in: 'header' },
+      API_KEY_HEADER_NAME,
+    )
     .build();
 
   const document = SwaggerModule.createDocument(app, options);
