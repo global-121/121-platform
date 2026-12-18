@@ -15,6 +15,7 @@ import {
   getProgramAccessOfUser,
   throwIfNotAuthorizedForEndpoint,
 } from '@121-service/src/strategies/endpoint-access.helper';
+import { UserType } from '@121-service/src/user/enum/user-type-enum';
 import { UserRequestData } from '@121-service/src/user/user.interface';
 import { UserAccess, UserService } from '@121-service/src/user/user.service';
 import { UserAccessGroupAssignmentsService } from '@121-service/src/user/user-access-group-assignments/user-access-group-assignments.service';
@@ -102,6 +103,9 @@ export class AzureAdStrategy
       user = await this.userService.findUserAccessByUsernameOrThrow({
         username,
       });
+      if (user.userType !== UserType.aidWorker) {
+        throw new UnauthorizedException();
+      }
 
       if (!user.isEntraUser) {
         await this.userService.updateUser({

@@ -5,7 +5,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Request } from 'express';
 import * as jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
-import { Equal, In, Repository } from 'typeorm';
+import { Equal, FindOptionsWhere, In, Repository } from 'typeorm';
 
 import { IS_DEVELOPMENT } from '@121-service/src/config';
 import { DEFAULT_DISPLAY_NAME } from '@121-service/src/emails/emails.const';
@@ -931,14 +931,40 @@ export class UserService {
   }: {
     username: string;
   }) {
-    const user = await this.userRepository.findOne({
+    const user = await this.getUserAccess({
       where: { username: Equal(username) },
+    });
+
+    if (!user) {
+      const errors = { User: ' not found' };
+      throw new HttpException({ errors }, HttpStatus.NOT_FOUND);
+    }
+
+    return user;
+  }
+
+  public async getUserAccessById({
+    userId,
+  }: {
+    userId: number;
+  }): Promise<UserAccess | null> {
+    return await this.getUserAccess({ where: { id: Equal(userId) } });
+  }
+
+  private async getUserAccess({
+    where,
+  }: {
+    where: FindOptionsWhere<UserEntity>;
+  }) {
+    return await this.userRepository.findOne({
+      where,
       relations: {
         programAssignments: { accessGroups: { accessGroupLevel: true } },
       },
       select: {
         id: true,
         username: true,
+        userType: true,
         admin: true,
         isOrganizationAdmin: true,
         isEntraUser: true,
@@ -958,13 +984,6 @@ export class UserService {
         },
       },
     });
-
-    if (!user) {
-      const errors = { User: ' not found' };
-      throw new HttpException({ errors }, HttpStatus.NOT_FOUND);
-    }
-
-    return user;
   }
 
   public async getUserRoByUsernameOrThrow(

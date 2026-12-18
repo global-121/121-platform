@@ -20,7 +20,7 @@ export interface UserRO {
 export interface UserRequestData {
   id: number;
   username: string | null;
-  exp: number;
+  exp?: number;
   admin: boolean;
   scope: string;
   accessGroups: AssignedAccessGroupResult[];
