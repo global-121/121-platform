@@ -72,7 +72,7 @@ describe('UserApiKeysService', () => {
   describe('when getting a user id by API key', () => {
     it('looks up the hash of the key and returns the user id', async () => {
       // Arrange
-      const apiKey = 'test-api-key';
+      const { apiKey } = service.generateApiKey();
       userApiKeyRepository.getByApiKey.mockResolvedValue({
         userId: 3,
       } as UserApiKeyEntity);
@@ -92,12 +92,21 @@ describe('UserApiKeysService', () => {
       userApiKeyRepository.getByApiKey.mockResolvedValue(null);
 
       // Act
+      const result = await service.getUserIdByApiKey(service.generateApiKey());
+
+      // Assert
+      expect(result).toBeUndefined();
+    });
+
+    it('returns undefined without a lookup when the key does not have the format of an API key', async () => {
+      // Act
       const result = await service.getUserIdByApiKey({
-        apiKey: 'unknown-api-key',
+        apiKey: 'not-an-api-key',
       });
 
       // Assert
       expect(result).toBeUndefined();
+      expect(userApiKeyRepository.getByApiKey).not.toHaveBeenCalled();
     });
   });
 });

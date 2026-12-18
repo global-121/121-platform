@@ -1,4 +1,9 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import {
+  HttpException,
+  HttpStatus,
+  Injectable,
+  OnModuleInit,
+} from '@nestjs/common';
 import { ContextIdFactory, ModuleRef } from '@nestjs/core';
 import { PassportStrategy } from '@nestjs/passport';
 import { Strategy } from 'passport-jwt';
@@ -14,6 +19,7 @@ import {
   getProgramAccessOfUser,
   throwIfNotAuthorizedForEndpoint,
 } from '@121-service/src/strategies/endpoint-access.helper';
+import { UserType } from '@121-service/src/user/enum/user-type-enum';
 import { UserRequestData } from '@121-service/src/user/user.interface';
 import { UserService } from '@121-service/src/user/user.service';
 import { UserAccessGroupAssignmentsService } from '@121-service/src/user/user-access-group-assignments/user-access-group-assignments.service';
@@ -88,6 +94,9 @@ export class CookieJwtStrategy
     const user = await this.userService.findUserAccessByUsernameOrThrow({
       username,
     });
+    if (user.userType !== UserType.aidWorker) {
+      throw new HttpException('Unauthorized', HttpStatus.UNAUTHORIZED);
+    }
 
     const userToken: UserRequestData = {
       id: payload.id,

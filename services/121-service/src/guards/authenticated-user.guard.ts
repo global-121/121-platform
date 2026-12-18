@@ -7,7 +7,7 @@ import { AuthenticatedUserParameters } from '@121-service/src/guards/authenticat
 
 @Injectable()
 export class AuthenticatedUserGuard
-  extends AuthGuard(['cookie-jwt', 'azure-ad'])
+  extends AuthGuard(['api-key', 'cookie-jwt', 'azure-ad'])
   implements CanActivate
 {
   public constructor(private readonly reflector: Reflector) {
