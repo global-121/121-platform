@@ -1,5 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import { inject, Injectable, Signal, signal } from '@angular/core';
+import { inject, Injectable, LOCALE_ID, Signal, signal } from '@angular/core';
 
 import {
   QueryClient,
@@ -38,7 +38,7 @@ import {
 } from '~/services/registration-attribute.service';
 import { InfoTooltipTrackingName } from '~/services/tracking/tracking.enums';
 import { TranslatableStringService } from '~/services/translatable-string.service';
-import { getUserPreferredUILanguage } from '~/utils/locale';
+import { getStoredLocale, loadLocaleData, Locale } from '~/utils/locale';
 
 const FILTERABLE_ATTRIBUTES_LABELS: Record<string, string> = {
   paymentCount: $localize`:@@payment-count:Number of payments`,
@@ -65,6 +65,7 @@ type FilterableGroup = Required<Program>['filterableAttributes'][number];
   providedIn: 'root',
 })
 export class RegistrationsTableColumnService {
+  private readonly locale = inject<Locale>(LOCALE_ID);
   private readonly queryClient = inject(QueryClient);
 
   private readonly programApiService = inject(ProgramApiService);
@@ -109,7 +110,15 @@ export class RegistrationsTableColumnService {
             ...scopeColumns,
             ...programSpecificColumns,
           ];
-          return this.processColumns({ columns: allColumns, program });
+          const currencyLocale = getStoredLocale() ?? this.locale;
+          if (currencyLocale !== this.locale) {
+            await loadLocaleData({ locale: currencyLocale });
+          }
+          return this.processColumns({
+            columns: allColumns,
+            program,
+            currencyLocale,
+          });
         },
       });
   }
@@ -286,9 +295,11 @@ export class RegistrationsTableColumnService {
   private processColumns({
     columns,
     program,
+    currencyLocale,
   }: {
     columns: QueryTableColumn<Registration>[];
     program: Program;
+    currencyLocale: Locale;
   }): QueryTableColumn<Registration>[] {
     return columns
       .map((column) => {
@@ -314,7 +325,7 @@ export class RegistrationsTableColumnService {
 
             if (column.field === 'transferValue') {
               return (
-                new CurrencyPipe(getUserPreferredUILanguage()).transform(
+                new CurrencyPipe(currencyLocale).transform(
                   registration.transferValue,
                   program.currency,
                   'symbol-narrow',
