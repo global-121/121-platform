@@ -5,6 +5,7 @@ import { Test } from '@nestjs/testing';
 
 import { AuthenticatedUserParameters } from '@121-service/src/guards/authenticated-user.decorator';
 import { CookieJwtStrategy } from '@121-service/src/strategies/cookie-jwt.strategy';
+import { UserType } from '@121-service/src/user/enum/user-type-enum';
 import { UserRequestData } from '@121-service/src/user/user.interface';
 import { UserAccess, UserService } from '@121-service/src/user/user.service';
 import { UserAccessGroupAssignmentsService } from '@121-service/src/user/user-access-group-assignments/user-access-group-assignments.service';
@@ -22,7 +23,11 @@ describe('CookieJwtStrategy', () => {
     isOrganizationAdmin: false,
   } as UserRequestData;
 
-  const user = { id: 1, programAssignments: [] } as unknown as UserAccess;
+  const user = {
+    id: 1,
+    userType: UserType.aidWorker,
+    programAssignments: [],
+  } as unknown as UserAccess;
 
   const createRequest = ({
     params,
@@ -129,5 +134,18 @@ describe('CookieJwtStrategy', () => {
     await expect(
       strategy.validate(createRequest({ params: {} }), payload),
     ).rejects.toBeHttpExceptionWithStatus(HttpStatus.NOT_FOUND);
+  });
+
+  it('should reject a machine user, which can only authenticate with an API key', async () => {
+    // Arrange
+    userService.findUserAccessByUsernameOrThrow.mockResolvedValue({
+      ...user,
+      userType: UserType.machine,
+    });
+
+    // Act & Assert
+    await expect(
+      strategy.validate(createRequest({ params: {} }), payload),
+    ).rejects.toBeHttpExceptionWithStatus(HttpStatus.UNAUTHORIZED);
   });
 });
