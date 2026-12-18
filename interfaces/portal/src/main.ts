@@ -9,7 +9,7 @@ import { registerChartDefaults } from '~/utils/chart';
 import {
   changeLocale,
   getLocaleForInitialization,
-  Locale,
+  loadLocaleData,
 } from '~/utils/locale';
 import { environment } from '~environment';
 
@@ -32,29 +32,7 @@ const main = async () => {
     return;
   }
 
-  switch (localeInitialization.locale) {
-    case Locale.ar:
-      await import('@angular/common/locales/global/ar');
-      break;
-    case Locale.en:
-      await import('@angular/common/locales/global/en-GB');
-      break;
-    case Locale.es:
-      await import('@angular/common/locales/global/es');
-      break;
-    case Locale.fr:
-      await import('@angular/common/locales/global/fr');
-      break;
-    case Locale.nl:
-      await import('@angular/common/locales/global/nl');
-      break;
-    case Locale.sk:
-      await import('@angular/common/locales/global/sk');
-      break;
-    case Locale.sv:
-      await import('@angular/common/locales/global/sv');
-      break;
-  }
+  await loadLocaleData({ locale: localeInitialization.locale });
 
   await bootstrapApplication(
     AppComponent,
