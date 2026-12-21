@@ -8,7 +8,6 @@ import { GetProgramApprovalThresholdResponseDto } from '@121-service/src/program
 import { ProgramApprovalThresholdEntity } from '@121-service/src/programs/program-approval-thresholds/program-approval-threshold.entity';
 import { ProgramApprovalThresholdMapper } from '@121-service/src/programs/program-approval-thresholds/program-approval-threshold.mapper';
 import { ProgramApprovalThresholdRepository } from '@121-service/src/programs/program-approval-thresholds/program-approval-threshold.repository';
-import { UserType } from '@121-service/src/user/enum/user-type-enum';
 
 @Injectable()
 export class ProgramApprovalThresholdsService {
@@ -34,7 +33,6 @@ export class ProgramApprovalThresholdsService {
         },
         relations: {
           accessGroups: true,
-          user: true,
         },
       });
 
@@ -77,10 +75,6 @@ export class ProgramApprovalThresholdsService {
     this.validateApproverUserIdsExist(thresholds, aidworkerAssignments);
     this.validateApproversHaveNoScope(thresholds, aidworkerAssignments);
     this.validateApproversHaveNoAccessGroups({
-      thresholds,
-      aidworkerAssignments,
-    });
-    this.validateApproversAreNoMachineUsers({
       thresholds,
       aidworkerAssignments,
     });
@@ -215,34 +209,6 @@ export class ProgramApprovalThresholdsService {
 
     throw new HttpException(
       `Only users without access groups can be made approvers. The following user IDs have access groups and cannot be approvers: ${approverUserIdsWithAccessGroups.join(', ')}`,
-      HttpStatus.BAD_REQUEST,
-    );
-  }
-
-  // Approval is the check by a person on a payment, which an integration should not be able to do
-  private validateApproversAreNoMachineUsers({
-    thresholds,
-    aidworkerAssignments,
-  }: {
-    thresholds: CreateProgramApprovalThresholdDto[];
-    aidworkerAssignments: ProgramAidworkerAssignmentEntity[];
-  }): void {
-    const approverUserIds = new Set(
-      thresholds.flatMap((threshold) => threshold.userIds),
-    );
-    const machineUserIds = aidworkerAssignments
-      .filter(
-        (assignment) =>
-          approverUserIds.has(assignment.userId) &&
-          assignment.user.userType === UserType.machine,
-      )
-      .map((assignment) => assignment.userId);
-    if (machineUserIds.length === 0) {
-      return;
-    }
-
-    throw new HttpException(
-      `Machine users cannot be made approvers. The following user IDs are machine users: ${machineUserIds.join(', ')}`,
       HttpStatus.BAD_REQUEST,
     );
   }
