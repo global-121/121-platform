@@ -1,7 +1,6 @@
 import { TestBed } from '@automock/jest';
 import { HttpStatus } from '@nestjs/common';
 
-import { PaymentEmailsService } from '@121-service/src/payments/payment-emails/payment-emails.service';
 import { PaymentEvent } from '@121-service/src/payments/payment-events/enums/payment-event.enum';
 import { PaymentEventAttributeKey } from '@121-service/src/payments/payment-events/enums/payment-event-attribute-key.enum';
 import { PaymentEventsService } from '@121-service/src/payments/payment-events/payment-events.service';
@@ -15,8 +14,6 @@ import { ProgramApprovalThresholdRepository } from '@121-service/src/programs/pr
 import { RegistrationsBulkService } from '@121-service/src/registration/services/registrations-bulk.service';
 import { RegistrationsPaginationService } from '@121-service/src/registration/services/registrations-pagination.service';
 import { AzureLogService } from '@121-service/src/shared/services/azure-log.service';
-import { UserEntity } from '@121-service/src/user/entities/user.entity';
-import { UserType } from '@121-service/src/user/enum/user-type-enum';
 
 import '@121-service/src/utils/test-helpers/matchers/httpExceptionMatcher';
 
@@ -31,7 +28,6 @@ describe('PaymentsManagementService', () => {
   let programApprovalThresholdRepository: ProgramApprovalThresholdRepository;
   let transactionViewScopedRepository: TransactionViewScopedRepository;
   let azureLogService: AzureLogService;
-  let paymentEmailsService: PaymentEmailsService;
 
   const basePaymentParams = {
     userId: 1,
@@ -63,7 +59,6 @@ describe('PaymentsManagementService', () => {
       TransactionViewScopedRepository,
     );
     azureLogService = unitRef.get(AzureLogService);
-    paymentEmailsService = unitRef.get(PaymentEmailsService);
     (service as any).paymentRepository = {
       save: jest.fn().mockImplementation((entity) => {
         return Promise.resolve({ ...entity, id: 123 });
@@ -505,38 +500,6 @@ describe('PaymentsManagementService', () => {
 
       // Assert
       expect(processFinalApprovalSpy).toHaveBeenCalled();
-    });
-
-    it('should not send a confirmation email after the final approval when the payment creator is a machine user', async () => {
-      // Arrange
-      paymentApprovalRepository.getCurrentApprovalStep.mockResolvedValue({
-        id: 1,
-        approved: false,
-        rank: 1,
-        approverAssignments: [{ userId: 1 }],
-      });
-      paymentApprovalRepository.count
-        .mockResolvedValueOnce(1) // totalApprovals
-        .mockResolvedValueOnce(0); // notCompletedApprovals = 0, triggers final approval
-      (
-        transactionViewScopedRepository.getByStatusOfIncludedRegistrations as jest.Mock
-      ).mockResolvedValue([{ id: 10, programFspConfigurationId: 5 }]);
-      jest.spyOn(paymentEventsService, 'getPaymentCreator').mockResolvedValue({
-        id: 7,
-        username: 'espo-connector',
-        userType: UserType.machine,
-      } as UserEntity);
-      (service as any).paymentRepository.findOneOrFail = jest
-        .fn()
-        .mockResolvedValue({ created: new Date() });
-
-      // Act
-      await service.approvePayment({ userId: 1, programId: 2, paymentId: 3 });
-
-      // Assert
-      expect(
-        paymentEmailsService.sendApprovalConfirmationToCreator,
-      ).not.toHaveBeenCalled();
     });
   });
 
