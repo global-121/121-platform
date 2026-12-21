@@ -25,7 +25,6 @@ import { ValueExtractor } from '@121-service/src/registration-events/utils/regis
 import { ScopedRepository } from '@121-service/src/scoped.repository';
 import { ScopedUserRequest } from '@121-service/src/shared/scoped-user-request';
 import { PaginateQueryLimitRequired } from '@121-service/src/shared/types/paginate-query-limit-required.type';
-import { UserType } from '@121-service/src/user/enum/user-type-enum';
 import { UserService } from '@121-service/src/user/user.service';
 import { getScopedRepositoryProviderName } from '@121-service/src/utils/scope/createScopedRepositoryProvider.helper';
 
@@ -224,7 +223,7 @@ export class RegistrationEventsService {
     let userIdToStore: number | undefined = undefined;
     if (requestUserId) {
       const user = await this.userService.findById(requestUserId);
-      if (user && user.userType === UserType.aidWorker) {
+      if (user) {
         userIdToStore = requestUserId;
       }
     }
