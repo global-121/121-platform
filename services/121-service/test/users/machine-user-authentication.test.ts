@@ -85,27 +85,57 @@ describe('/ Machine user authentication with an API key', () => {
       expect(response.status).toBe(HttpStatus.OK);
     });
 
-    it.each([
-      { description: 'a program it is not assigned to', path: `/programs/${programIdOCW}` },
-      { description: 'an endpoint without a program', path: '/users/current' },
-    ])('forbids access to $description', async ({ path }) => {
+    it('forbids access to a program it is not assigned to', async () => {
       // Act
-      const response = await getWithApiKey({ path });
+      const response = await getWithApiKey({
+        path: `/programs/${programIdOCW}`,
+      });
 
       // Assert
       expect(response.status).toBe(HttpStatus.FORBIDDEN);
     });
   });
 
-  it('forbids a machine user to create machine users, which requires an admin', async () => {
-    // Act
-    const response = await getServer()
-      .post('/users/machine-users')
-      .set(API_KEY_HEADER_NAME, apiKey)
-      .send({ username: 'created-by-machine-user' });
+  describe('on an endpoint that does not accept an API key', () => {
+    const endpointsThatDoNotAcceptApiKeys = [
+      {
+        description: 'without a program',
+        createRequest: () => getServer().get('/users/current'),
+        statusForAdmin: HttpStatus.OK,
+      },
+      {
+        description: 'that requires an admin',
+        createRequest: () =>
+          getServer()
+            .post('/users/machine-users')
+            .send({ username: 'created-by-admin-with-api-key' }),
+        statusForAdmin: HttpStatus.CREATED,
+      },
+    ];
 
-    // Assert
-    expect(response.status).toBe(HttpStatus.FORBIDDEN);
+    it.each(endpointsThatDoNotAcceptApiKeys)(
+      'does not authenticate with only an API key, on an endpoint $description',
+      async ({ createRequest }) => {
+        // Act
+        const response = await createRequest().set(API_KEY_HEADER_NAME, apiKey);
+
+        // Assert
+        expect(response.status).toBe(HttpStatus.UNAUTHORIZED);
+      },
+    );
+
+    it.each(endpointsThatDoNotAcceptApiKeys)(
+      'authenticates with the cookie of a logged-in admin that also sends an API key, on an endpoint $description',
+      async ({ createRequest, statusForAdmin }) => {
+        // Act
+        const response = await createRequest()
+          .set('Cookie', [adminAccessToken])
+          .set(API_KEY_HEADER_NAME, apiKey);
+
+        // Assert
+        expect(response.status).toBe(statusForAdmin);
+      },
+    );
   });
 
   it('records the machine user as the actor of a registration change made with its API key', async () => {
