@@ -4,7 +4,7 @@ import { AuthenticatedUserParameters } from '@121-service/src/guards/authenticat
 import { throwIfNotAuthorizedForEndpoint } from '@121-service/src/strategies/endpoint-access.helper';
 import { PermissionEnum } from '@121-service/src/user/enum/permission.enum';
 
-describe('throwIfNotAuthorizedForEndpoint', () => {
+describe('Authorizing access to an endpoint', () => {
   const userService = { canActivate: jest.fn() };
 
   const authorize = async ({
