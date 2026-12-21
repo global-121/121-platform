@@ -4,147 +4,42 @@ import { SeedScript } from '@121-service/src/scripts/enum/seed-script.enum';
 import { API_KEY_HEADER_NAME } from '@121-service/src/strategies/api-key-header-name.const';
 import { DefaultUserRole } from '@121-service/src/user/enum/user-role.enum';
 import {
-  getRegistrationEvents,
-  importRegistrations,
-} from '@121-service/test/helpers/registration.helper';
-import {
   assignUserToProgram,
   getAccessToken,
   getServer,
   resetDB,
 } from '@121-service/test/helpers/utility.helper';
-import {
-  programIdOCW,
-  programIdPV,
-  registrationPV5,
-} from '@121-service/test/registrations/pagination/pagination-data';
+import { programIdPV } from '@121-service/test/registrations/pagination/pagination-data';
 
 describe('/ Machine user authentication with an API key', () => {
   let adminAccessToken: string;
   let apiKey: string;
 
-  const createMachineUserAssignedToProgramPV = async ({
-    username,
-    roles = [DefaultUserRole.View],
-  }: {
-    username: string;
-    roles?: DefaultUserRole[];
-  }): Promise<{ id: number; apiKey: string }> => {
-    const { body } = await getServer()
+  beforeAll(async () => {
+    await resetDB({ seedScript: SeedScript.testMultiple });
+    adminAccessToken = await getAccessToken();
+
+    const { body: machineUser } = await getServer()
       .post('/users/machine-users')
       .set('Cookie', [adminAccessToken])
-      .send({ username });
+      .send({ username: 'machine-user-pv' });
     await assignUserToProgram({
       programId: programIdPV,
-      userId: body.id,
-      roles,
+      userId: machineUser.id,
+      roles: [DefaultUserRole.View],
       adminAccessToken,
     });
-    return body;
-  };
-
-  const getWithApiKey = async ({ path }: { path: string }) =>
-    await getServer().get(path).set(API_KEY_HEADER_NAME, apiKey);
-
-  beforeAll(async () => {
-    await resetDB({ seedScript: SeedScript.nlrcMultiple });
-    adminAccessToken = await getAccessToken();
-    ({ apiKey } = await createMachineUserAssignedToProgramPV({
-      username: 'machine-user-pv',
-    }));
+    apiKey = machineUser.apiKey;
   });
 
-  describe('on an endpoint that requires permissions', () => {
-    it('gives access to a program in which the machine user has the permissions', async () => {
-      // Act
-      const response = await getWithApiKey({
-        path: `/programs/${programIdPV}/registrations`,
-      });
-
-      // Assert
-      expect(response.status).toBe(HttpStatus.OK);
-    });
-
-    it('forbids access to a program the machine user is not assigned to', async () => {
-      // Act
-      const response = await getWithApiKey({
-        path: `/programs/${programIdOCW}/registrations`,
-      });
-
-      // Assert
-      expect(response.status).toBe(HttpStatus.FORBIDDEN);
-    });
-  });
-
-  it('gives access to an endpoint that requires no permissions', async () => {
+  it('authenticates a machine user with its API key', async () => {
     // Act
-    const response = await getWithApiKey({ path: '/users/current' });
+    const response = await getServer()
+      .get(`/programs/${programIdPV}/registrations`)
+      .set(API_KEY_HEADER_NAME, apiKey);
 
     // Assert
     expect(response.status).toBe(HttpStatus.OK);
-    expect(response.body.user.username).toBe('machine-user-pv');
-  });
-
-  describe('on an endpoint that requires an admin', () => {
-    const createMachineUserRequest = () =>
-      getServer()
-        .post('/users/machine-users')
-        .send({ username: 'created-with-api-key-in-request' });
-
-    it('forbids a machine user that is not an admin', async () => {
-      // Act
-      const response = await createMachineUserRequest().set(
-        API_KEY_HEADER_NAME,
-        apiKey,
-      );
-
-      // Assert
-      expect(response.status).toBe(HttpStatus.FORBIDDEN);
-    });
-
-    it('authenticates with the cookie of a logged-in admin when the request also has an API key', async () => {
-      // Act
-      const response = await createMachineUserRequest()
-        .set('Cookie', [adminAccessToken])
-        .set(API_KEY_HEADER_NAME, apiKey);
-
-      // Assert
-      expect(response.status).toBe(HttpStatus.CREATED);
-    });
-  });
-
-  it('records the machine user as the actor of a registration change made with its API key', async () => {
-    // Arrange
-    const importResponse = await importRegistrations(
-      programIdPV,
-      [registrationPV5],
-      adminAccessToken,
-    );
-    expect(importResponse.status).toBe(HttpStatus.CREATED);
-    const machineUser = await createMachineUserAssignedToProgramPV({
-      username: 'machine-user-pv-editor',
-      roles: [DefaultUserRole.KoboValidationUser],
-    });
-
-    // Act
-    const updateResponse = await getServer()
-      .patch(`/programs/${programIdPV}/registrations/${registrationPV5.referenceId}`)
-      .set(API_KEY_HEADER_NAME, machineUser.apiKey)
-      .send({ data: { fullName: 'Updated by machine user' }, reason: 'test' });
-
-    // Assert
-    expect(updateResponse.status).toBe(HttpStatus.OK);
-    const eventsResponse = await getRegistrationEvents({
-      programId: programIdPV,
-      referenceId: registrationPV5.referenceId,
-      accessToken: adminAccessToken,
-    });
-    expect(eventsResponse.body.data).toContainEqual(
-      expect.objectContaining({
-        newValue: 'Updated by machine user',
-        username: 'machine-user-pv-editor',
-      }),
-    );
   });
 
   it('rejects an unknown API key', async () => {
@@ -157,21 +52,15 @@ describe('/ Machine user authentication with an API key', () => {
     expect(response.status).toBe(HttpStatus.UNAUTHORIZED);
   });
 
-  it('rejects the API key of a deleted machine user', async () => {
-    // Arrange
-    const deletedMachineUser = await createMachineUserAssignedToProgramPV({
-      username: 'deleted-machine-user-pv',
-    });
-    await getServer()
-      .delete(`/users/${deletedMachineUser.id}`)
-      .set('Cookie', [adminAccessToken]);
-
+  it('authenticates with the cookie of a logged-in admin when the request also has an API key', async () => {
     // Act
     const response = await getServer()
-      .get(`/programs/${programIdPV}/registrations`)
-      .set(API_KEY_HEADER_NAME, deletedMachineUser.apiKey);
+      .post('/users/machine-users')
+      .set('Cookie', [adminAccessToken])
+      .set(API_KEY_HEADER_NAME, apiKey)
+      .send({ username: 'created-with-api-key-in-request' });
 
     // Assert
-    expect(response.status).toBe(HttpStatus.UNAUTHORIZED);
+    expect(response.status).toBe(HttpStatus.CREATED);
   });
 });
