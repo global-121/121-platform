@@ -6,6 +6,7 @@ import { RegistrationsService } from '@121-service/src/registration/services/reg
 import { RegistrationsUpdateJobDto } from '@121-service/src/registrations-update-jobs/dto/registrations-update-job.dto';
 import { RegistrationsUpdateJobEmailsService } from '@121-service/src/registrations-update-jobs/registrations-update-job-emails/registrations-update-job-emails.service';
 import { RegistrationsUpdateJobsService } from '@121-service/src/registrations-update-jobs/registrations-update-jobs.service';
+import { UserType } from '@121-service/src/user/enum/user-type-enum';
 import { UserService } from '@121-service/src/user/user.service';
 
 class RegistrationsServiceMock {
@@ -28,11 +29,13 @@ describe('RegistrationsUpdateJobsService', () => {
   let service: RegistrationsUpdateJobsService;
   let registrationsService: RegistrationsServiceMock;
   let registrationsUpdateJobEmailsService: RegistrationsUpdateJobEmailsServiceMock;
+  let userService: UserServiceMock;
 
   beforeEach(async () => {
     registrationsService = new RegistrationsServiceMock();
     registrationsUpdateJobEmailsService =
       new RegistrationsUpdateJobEmailsServiceMock();
+    userService = new UserServiceMock();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -42,7 +45,7 @@ describe('RegistrationsUpdateJobsService', () => {
           provide: RegistrationsUpdateJobEmailsService,
           useValue: registrationsUpdateJobEmailsService,
         },
-        { provide: UserService, useClass: UserServiceMock },
+        { provide: UserService, useValue: userService },
       ],
     }).compile();
 
@@ -119,5 +122,31 @@ describe('RegistrationsUpdateJobsService', () => {
       'reg-2',
       'HttpException: Update failed, reason: "bad, input" for reg-2',
     ]);
+  });
+
+  it('should not send an email to a machine user, which has no email address', async () => {
+    // Arrange
+    userService.findById.mockResolvedValue({
+      id: 7,
+      username: 'espo-connector',
+      userType: UserType.machine,
+    });
+    const job: RegistrationsUpdateJobDto = {
+      programId: 123,
+      reason: 'Updating registrations',
+      data: [{ referenceId: 'reg-1', customAttribute: 'value1' }],
+      request: { userId: 7 },
+    };
+    registrationsService.validateInputAndUpdateRegistration.mockRejectedValue(
+      new HttpException('Update failed', HttpStatus.BAD_REQUEST),
+    );
+
+    // Act & Assert
+    await expect(
+      service.processRegistrationsUpdateJob(job),
+    ).resolves.toBeUndefined();
+    expect(
+      registrationsUpdateJobEmailsService.sendImportValidationFailed,
+    ).not.toHaveBeenCalled();
   });
 });

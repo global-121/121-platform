@@ -68,8 +68,7 @@ export class ApiKeyStrategy
     const isAssignedToProgram = user.programAssignments.some(
       (programAssignment) => programAssignment.programId === Number(programId),
     );
-    // Endpoints without required permissions check access themselves, which is only safe for a program the machine user is assigned to
-    if (!authParams.permissions && !isAssignedToProgram) {
+    if (!isAssignedToProgram) {
       throw new HttpException('Forbidden', HttpStatus.FORBIDDEN);
     }
 

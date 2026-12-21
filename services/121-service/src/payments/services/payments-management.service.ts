@@ -29,6 +29,7 @@ import { RegistrationsBulkService } from '@121-service/src/registration/services
 import { RegistrationsPaginationService } from '@121-service/src/registration/services/registrations-pagination.service';
 import { ScopedQueryBuilder } from '@121-service/src/scoped.repository';
 import { AzureLogService } from '@121-service/src/shared/services/azure-log.service';
+import { UserType } from '@121-service/src/user/enum/user-type-enum';
 
 @Injectable()
 export class PaymentsManagementService {
@@ -690,6 +691,10 @@ export class PaymentsManagementService {
         ),
         true,
       );
+      return;
+    }
+
+    if (paymentCreator.userType === UserType.machine) {
       return;
     }
 
