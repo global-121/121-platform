@@ -70,6 +70,13 @@
       }
     },
     {
+      "route": "/sv/auth/*",
+      "headers": {
+        "Cache-Control": "no-store",
+        "Cross-Origin-Opener-Policy": "unsafe-none"
+      }
+    },
+    {
       "route": "*.{js,json,css,jpg,jpeg,png,svg,ico,webmanifest,tff,woff,woff2}",
       "headers": {
         "Cache-Control": "immutable, no-transform, max-age=31536000"
