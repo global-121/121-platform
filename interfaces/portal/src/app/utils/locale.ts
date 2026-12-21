@@ -72,46 +72,6 @@ export const getUILanguageFromLocale = (locale: Locale): UILanguage =>
 const isValidLocale = (locale: string): locale is Locale =>
   isStringEnumValue(Locale, locale);
 
-export const getStoredLocale = (): Locale | undefined => {
-  const locale = localStorage.getItem(LOCAL_STORAGE_LOCALE_KEY);
-
-  if (locale === UILanguage.en) {
-    return Locale.en;
-  }
-
-  if (locale && isValidLocale(locale)) {
-    return locale;
-  }
-
-  return undefined;
-};
-
-export const loadLocaleData = async ({ locale }: { locale: Locale }) => {
-  switch (locale) {
-    case Locale.ar:
-      await import('@angular/common/locales/global/ar');
-      break;
-    case Locale.en:
-      await import('@angular/common/locales/global/en-GB');
-      break;
-    case Locale.es:
-      await import('@angular/common/locales/global/es');
-      break;
-    case Locale.fr:
-      await import('@angular/common/locales/global/fr');
-      break;
-    case Locale.nl:
-      await import('@angular/common/locales/global/nl');
-      break;
-    case Locale.sk:
-      await import('@angular/common/locales/global/sk');
-      break;
-    case Locale.sv:
-      await import('@angular/common/locales/global/sv');
-      break;
-  }
-};
-
 export const getLocaleForInitialization = ({
   defaultLocale,
   urlLocale,
