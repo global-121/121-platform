@@ -26,23 +26,18 @@ export class ApiKeyStrategy
   implements OnModuleInit
 {
   private userService: UserService;
-  private userAccessGroupAssignmentsService: UserAccessGroupAssignmentsService;
-  private userApiKeysService: UserApiKeysService;
 
-  constructor(private moduleRef: ModuleRef) {
+  constructor(
+    private readonly moduleRef: ModuleRef,
+    private readonly userAccessGroupAssignmentsService: UserAccessGroupAssignmentsService,
+    private readonly userApiKeysService: UserApiKeysService,
+  ) {
     super({ headerName: API_KEY_HEADER_NAME });
   }
 
   async onModuleInit(): Promise<void> {
     const contextId = ContextIdFactory.create();
     this.userService = await this.moduleRef.resolve(UserService, contextId, {
-      strict: false,
-    });
-    this.userAccessGroupAssignmentsService = this.moduleRef.get(
-      UserAccessGroupAssignmentsService,
-      { strict: false },
-    );
-    this.userApiKeysService = this.moduleRef.get(UserApiKeysService, {
       strict: false,
     });
   }

@@ -7,6 +7,8 @@ import { ApiKeyStrategy } from '@121-service/src/strategies/api-key.strategy';
 import { PermissionEnum } from '@121-service/src/user/enum/permission.enum';
 import { UserType } from '@121-service/src/user/enum/user-type-enum';
 import { UserAccess } from '@121-service/src/user/user.service';
+import { UserAccessGroupAssignmentsService } from '@121-service/src/user/user-access-group-assignments/user-access-group-assignments.service';
+import { UserApiKeysService } from '@121-service/src/user/user-api-keys/user-api-keys.service';
 
 describe('ApiKeyStrategy', () => {
   const apiKey = 'api-key';
@@ -61,15 +63,16 @@ describe('ApiKeyStrategy', () => {
     const module = await Test.createTestingModule({
       providers: [
         ApiKeyStrategy,
-        { provide: ModuleRef, useValue: { resolve: jest.fn(), get: jest.fn() } },
+        { provide: ModuleRef, useValue: { resolve: jest.fn() } },
+        {
+          provide: UserAccessGroupAssignmentsService,
+          useValue: { getAccessGroupsForUser: jest.fn().mockReturnValue([]) },
+        },
+        { provide: UserApiKeysService, useValue: userApiKeysService },
       ],
     }).compile();
     strategy = module.get(ApiKeyStrategy);
     strategy['userService'] = userService as never;
-    strategy['userApiKeysService'] = userApiKeysService as never;
-    strategy['userAccessGroupAssignmentsService'] = {
-      getAccessGroupsForUser: jest.fn().mockReturnValue([]),
-    } as never;
   });
 
   describe('when the API key does not belong to a machine user', () => {
