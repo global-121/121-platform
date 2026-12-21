@@ -120,6 +120,16 @@ describe('ApiKeyStrategy', () => {
         status: HttpStatus.FORBIDDEN,
       });
     });
+
+    it('forbids a machine user that got the permissions after its program assignments were loaded', async () => {
+      // Arrange
+      userService.canActivate.mockResolvedValue(true);
+
+      // Act & Assert
+      await expect(
+        authenticate({ authParams, programId: '4' }),
+      ).rejects.toMatchObject({ status: HttpStatus.FORBIDDEN });
+    });
   });
 
   it.each([{ isAdmin: true }, { isOrganizationAdmin: true }])(
