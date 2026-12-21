@@ -4,7 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import * as bodyParser from 'body-parser';
 import cookieParser from 'cookie-parser';
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import fs, { writeFileSync } from 'node:fs';
 
 import { ApplicationModule } from '@121-service/src/app.module';
@@ -22,6 +22,7 @@ import { AzureLogService } from '@121-service/src/shared/services/azure-log.serv
 import { getModuleDependencyEdges } from '@121-service/src/utils/module-dependency-graph.helper';
 import { ValidationPipeOptions } from '@121-service/src/validation-options/validation-pipe-options.const';
 
+import 'express'; // Load Express through the CommonJS instrumentation hook before Nest creates its router.
 import 'multer'; // This is import is required to prevent typing error on the MulterModule
 
 const TELEMETRY_SHUTDOWN_TIMEOUT_MS = 5_000;

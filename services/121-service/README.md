@@ -46,6 +46,19 @@ The compiled [telemetry bootstrap](./src/telemetry-bootstrap.ts) is preloaded in
 It initializes Microsoft's OpenTelemetry distribution only when the validated `APPLICATIONINSIGHTS_CONNECTION_STRING` is configured.
 Automatic instrumentation and the service's custom logs and events are exported to the associated Application Insights resource.
 
+For matched routes, Application Insights uses the HTTP method and Express route template for both `name` and `operation_Name` (for example, `GET /api/health/health`).
+Route parameters stay as placeholders, and query strings are excluded from the name. Unmatched requests can still have a method-only name.
+The `x-121-interface` request header is recorded separately as `customDimensions.interface`.
+
+To check request names in the Application Insights resource, open **Logs** and run:
+
+```kusto
+requests
+| where timestamp > ago(30m)
+| project timestamp, name, operation_Name, interfaceName = customDimensions.interface, resultCode, url
+| order by timestamp desc
+```
+
 To verify ingestion in Application Insights, open **Logs** and query recent traces:
 
 ```kusto
