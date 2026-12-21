@@ -45,14 +45,23 @@ export class ApiKeyStrategy
   async validate(
     request: AuthenticatingUserRequest,
     apiKey: string,
-  ): Promise<UserRequestData> {
-    // Throwing (instead of returning no user) prevents that a request with an invalid API key is authenticated by another strategy
-    const user = await this.getMachineUserOrThrow({ apiKey });
-
+  ): Promise<UserRequestData | null> {
     const authParams = request.authenticationParameters;
     const programId = request.params.programId;
 
-    // A machine user is never an admin or organization admin, regardless of what is stored for the user
+    // An API key is only accepted for a program, and a machine user is never an admin or organization admin.
+    // On other endpoints this strategy does not apply, so another strategy can authenticate the request, e.g. with a cookie.
+    if (
+      !programId ||
+      authParams.isAdmin ||
+      authParams.isOrganizationAdmin
+    ) {
+      return null;
+    }
+
+    // Throwing (instead of returning no user) prevents that a request with an invalid API key is authenticated by another strategy
+    const user = await this.getMachineUserOrThrow({ apiKey });
+
     await throwIfNotAuthorizedForEndpoint({
       authParams,
       programId,
