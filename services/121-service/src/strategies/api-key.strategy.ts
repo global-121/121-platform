@@ -45,44 +45,25 @@ export class ApiKeyStrategy
   async validate(
     request: AuthenticatingUserRequest,
     apiKey: string,
-  ): Promise<UserRequestData | null> {
-    const authParams = request.authenticationParameters;
-    const programId = request.params.programId;
-
-    // An API key is only accepted for a program, and a machine user is never an admin or organization admin.
-    // On other endpoints this strategy does not apply, so another strategy can authenticate the request, e.g. with a cookie.
-    if (
-      !programId ||
-      authParams.isAdmin ||
-      authParams.isOrganizationAdmin
-    ) {
-      return null;
-    }
-
-    // Throwing (instead of returning no user) prevents that a request with an invalid API key is authenticated by another strategy
+  ): Promise<UserRequestData> {
     const user = await this.getMachineUserOrThrow({ apiKey });
 
+    const programId = request.params.programId;
+
     await throwIfNotAuthorizedForEndpoint({
-      authParams,
+      authParams: request.authenticationParameters,
       programId,
       userId: user.id,
-      isAdmin: false,
-      isOrganizationAdmin: false,
+      isAdmin: user.admin,
+      isOrganizationAdmin: user.isOrganizationAdmin,
       userService: this.userService,
     });
-
-    const isAssignedToProgram = user.programAssignments.some(
-      (programAssignment) => programAssignment.programId === Number(programId),
-    );
-    if (!isAssignedToProgram) {
-      throw new HttpException('Forbidden', HttpStatus.FORBIDDEN);
-    }
 
     return {
       id: user.id,
       username: user.username,
-      admin: false,
-      isOrganizationAdmin: false,
+      admin: user.admin,
+      isOrganizationAdmin: user.isOrganizationAdmin,
       ...getProgramAccessOfUser({
         user,
         programId,

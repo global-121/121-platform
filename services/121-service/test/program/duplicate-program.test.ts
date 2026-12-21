@@ -215,9 +215,13 @@ describe('Duplicate program', () => {
       roles: [DefaultUserRole.View],
       adminAccessToken: accessToken,
     });
-    const getProgramWithApiKey = async ({ programId }: { programId: number }) =>
+    const getRegistrationsWithApiKey = async ({
+      programId,
+    }: {
+      programId: number;
+    }) =>
       await getServer()
-        .get(`/programs/${programId}`)
+        .get(`/programs/${programId}/registrations`)
         .set(API_KEY_HEADER_NAME, machineUser.apiKey);
 
     // Act
@@ -230,10 +234,10 @@ describe('Duplicate program', () => {
     // Assert
     expect(duplicateResponse.status).toBe(HttpStatus.CREATED);
     expect(duplicateResponse.body.id).toEqual(expect.any(Number));
-    const sourceProgramResponse = await getProgramWithApiKey({
+    const sourceProgramResponse = await getRegistrationsWithApiKey({
       programId: sourceProgramId,
     });
-    const duplicatedProgramResponse = await getProgramWithApiKey({
+    const duplicatedProgramResponse = await getRegistrationsWithApiKey({
       programId: duplicateResponse.body.id,
     });
     expect(sourceProgramResponse.status).toBe(HttpStatus.OK);
