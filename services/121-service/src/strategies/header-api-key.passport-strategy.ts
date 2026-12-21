@@ -26,7 +26,6 @@ export class HeaderApiKeyPassportStrategy extends Strategy {
   public override authenticate(request: Request): void {
     const apiKey = request.headers[this.headerName];
     if (typeof apiKey !== 'string' || apiKey === '') {
-      // Failing (instead of erroring) lets the next strategy of the guard try to authenticate the request
       return this.fail(HttpStatus.UNAUTHORIZED);
     }
 
