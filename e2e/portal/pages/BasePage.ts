@@ -4,6 +4,8 @@ import path from 'node:path';
 import { Locator, Page } from 'playwright';
 import * as XLSX from 'xlsx';
 
+import { ProgramSettingsRoutes } from '@121-portal/app/app-routes.const';
+
 import { PrimeNGDropdown } from '@121-e2e/portal/components/PrimeNGDropdown';
 import TableComponent from '@121-e2e/portal/components/TableComponent';
 
@@ -70,25 +72,6 @@ class BasePage {
     await expect(
       this.page.getByRole('heading', { level: 1, name: pageTitle }),
     ).toBeVisible();
-  }
-
-  async navigateToProgramSettingsPage(
-    pageName: 'Program information' | 'Users' | 'Program team',
-  ) {
-    await this.navigateToProgramPage('Settings');
-
-    if (pageName === 'Program team') {
-      const usersLink = this.page.getByRole('link', { name: 'Users' });
-      if (await usersLink.isVisible()) {
-        await usersLink.click();
-      }
-    }
-
-    const link = this.page.getByRole('link', { name: pageName });
-    await expect(async () => {
-      await expect(link).toBeVisible();
-      await link.click();
-    }).toPass({ timeout: 5000 });
   }
 
   async selectProgram(programName: string) {
@@ -279,6 +262,16 @@ class BasePage {
         console.log(`Click failed. Retrying... Attempt ${i + 1}/${retries}`);
       }
     }
+  }
+
+  async goToSettingsSectionByProgramId({
+    programId,
+    section,
+  }: {
+    programId: number;
+    section: ProgramSettingsRoutes;
+  }) {
+    return this.goto(`/program/${programId}/settings/${section}`);
   }
 
   async selectDropdownOption({

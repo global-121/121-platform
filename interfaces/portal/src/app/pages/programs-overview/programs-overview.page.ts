@@ -40,7 +40,6 @@ const getCreatedTimestamp = ({ program }: { program?: Program }): number => {
     AppInfoCardComponent,
   ],
   templateUrl: './programs-overview.page.html',
-  styles: ``,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProgramsOverviewPageComponent {

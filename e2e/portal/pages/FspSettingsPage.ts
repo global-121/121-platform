@@ -82,7 +82,7 @@ class FspSettingsPage extends BasePage {
   }
 
   async clickFspIntegration() {
-    await this.page.getByRole('link', { name: 'FSP integration' }).click();
+    await this.page.getByRole('link', { name: 'FSP' }).click();
   }
 
   async validateFspOptionVisibility({
