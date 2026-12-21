@@ -943,12 +943,21 @@ export class UserService {
     return user;
   }
 
-  public async getUserAccessById({
-    userId,
+  public async getUserAccessByApiKey({
+    apiKey,
   }: {
-    userId: number;
+    apiKey: string;
   }): Promise<UserAccess | null> {
-    return await this.getUserAccess({ where: { id: Equal(userId) } });
+    const userIdResult = await this.userApiKeysService.getUserIdByApiKey({
+      apiKey,
+    });
+    if (!userIdResult) {
+      return null;
+    }
+
+    return await this.getUserAccess({
+      where: { id: Equal(userIdResult.userId) },
+    });
   }
 
   private async getUserAccess({
