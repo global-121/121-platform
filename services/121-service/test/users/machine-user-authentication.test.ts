@@ -4,6 +4,10 @@ import { SeedScript } from '@121-service/src/scripts/enum/seed-script.enum';
 import { API_KEY_HEADER_NAME } from '@121-service/src/strategies/api-key-header-name.const';
 import { DefaultUserRole } from '@121-service/src/user/enum/user-role.enum';
 import {
+  getRegistrationEvents,
+  importRegistrations,
+} from '@121-service/test/helpers/registration.helper';
+import {
   assignUserToProgram,
   getAccessToken,
   getServer,
@@ -12,6 +16,7 @@ import {
 import {
   programIdOCW,
   programIdPV,
+  registrationPV5,
 } from '@121-service/test/registrations/pagination/pagination-data';
 
 describe('/ Machine user authentication with an API key', () => {
@@ -20,8 +25,10 @@ describe('/ Machine user authentication with an API key', () => {
 
   const createMachineUserAssignedToProgramPV = async ({
     username,
+    roles = [DefaultUserRole.View],
   }: {
     username: string;
+    roles?: DefaultUserRole[];
   }): Promise<{ id: number; apiKey: string }> => {
     const { body } = await getServer()
       .post('/users/machine-users')
@@ -30,7 +37,7 @@ describe('/ Machine user authentication with an API key', () => {
     await assignUserToProgram({
       programId: programIdPV,
       userId: body.id,
-      roles: [DefaultUserRole.View],
+      roles,
       adminAccessToken,
     });
     return body;
@@ -40,7 +47,7 @@ describe('/ Machine user authentication with an API key', () => {
     await getServer().get(path).set(API_KEY_HEADER_NAME, apiKey);
 
   beforeAll(async () => {
-    await resetDB({ seedScript: SeedScript.testMultiple });
+    await resetDB({ seedScript: SeedScript.nlrcMultiple });
     adminAccessToken = await getAccessToken();
     ({ apiKey } = await createMachineUserAssignedToProgramPV({
       username: 'machine-user-pv',
@@ -99,6 +106,40 @@ describe('/ Machine user authentication with an API key', () => {
 
     // Assert
     expect(response.status).toBe(HttpStatus.FORBIDDEN);
+  });
+
+  it('records the machine user as the actor of a registration change made with its API key', async () => {
+    // Arrange
+    const importResponse = await importRegistrations(
+      programIdPV,
+      [registrationPV5],
+      adminAccessToken,
+    );
+    expect(importResponse.status).toBe(HttpStatus.CREATED);
+    const machineUser = await createMachineUserAssignedToProgramPV({
+      username: 'machine-user-pv-editor',
+      roles: [DefaultUserRole.KoboValidationUser],
+    });
+
+    // Act
+    const updateResponse = await getServer()
+      .patch(`/programs/${programIdPV}/registrations/${registrationPV5.referenceId}`)
+      .set(API_KEY_HEADER_NAME, machineUser.apiKey)
+      .send({ data: { fullName: 'Updated by machine user' }, reason: 'test' });
+
+    // Assert
+    expect(updateResponse.status).toBe(HttpStatus.OK);
+    const eventsResponse = await getRegistrationEvents({
+      programId: programIdPV,
+      referenceId: registrationPV5.referenceId,
+      accessToken: adminAccessToken,
+    });
+    expect(eventsResponse.body.data).toContainEqual(
+      expect.objectContaining({
+        newValue: 'Updated by machine user',
+        username: 'machine-user-pv-editor',
+      }),
+    );
   });
 
   it('rejects an unknown API key, even when the request also has the cookie of a logged-in admin', async () => {
