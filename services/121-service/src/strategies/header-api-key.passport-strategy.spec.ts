@@ -29,7 +29,7 @@ describe('HeaderApiKeyPassportStrategy', () => {
   });
 
   describe('when the request has no API key', () => {
-    it('fails without verifying, so the next strategy can authenticate the request', () => {
+    it('fails without verifying', () => {
       // Act
       strategy.authenticate(createRequest({ headers: {} }));
 
