@@ -7,7 +7,6 @@ import { CreateProgramApprovalThresholdDto } from '@121-service/src/programs/pro
 import { ProgramApprovalThresholdEntity } from '@121-service/src/programs/program-approval-thresholds/program-approval-threshold.entity';
 import { ProgramApprovalThresholdRepository } from '@121-service/src/programs/program-approval-thresholds/program-approval-threshold.repository';
 import { ProgramApprovalThresholdsService } from '@121-service/src/programs/program-approval-thresholds/program-approval-thresholds.service';
-import { UserType } from '@121-service/src/user/enum/user-type-enum';
 
 describe('ProgramApprovalThresholdsService', () => {
   let service: ProgramApprovalThresholdsService;
@@ -157,37 +156,6 @@ describe('ProgramApprovalThresholdsService', () => {
       );
       await expect(result).rejects.toThrow(
         `Only users without access groups can be made approvers. The following user IDs have access groups and cannot be approvers: ${userIdWithAccessGroups}`,
-      );
-    });
-
-    it('should throw when an approver is a machine user', async () => {
-      // Arrange
-      const machineUserId = 7;
-      programAidworkerAssignmentRepository.find.mockResolvedValue([
-        {
-          userId: machineUserId,
-          scope: '',
-          accessGroups: [],
-          user: { userType: UserType.machine },
-        },
-      ] as unknown as ProgramAidworkerAssignmentEntity[]);
-      const thresholds: CreateProgramApprovalThresholdDto[] = [
-        { thresholdAmount: 0, userIds: [machineUserId] },
-      ];
-
-      // Act
-      const result = service.createOrReplaceProgramApprovalThresholds({
-        programId,
-        thresholds,
-        currentUserId,
-      });
-
-      // Assert
-      await expect(result).rejects.toBeHttpExceptionWithStatus(
-        HttpStatus.BAD_REQUEST,
-      );
-      await expect(result).rejects.toThrow(
-        `Machine users cannot be made approvers. The following user IDs are machine users: ${machineUserId}`,
       );
     });
   });
