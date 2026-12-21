@@ -1,5 +1,7 @@
 import { HttpService } from '@nestjs/axios';
 import { HttpStatus } from '@nestjs/common';
+import type { Logger } from '@opentelemetry/api-logs';
+import { SeverityNumber } from '@opentelemetry/api-logs';
 import fs from 'node:fs';
 import https from 'node:https';
 import { of, throwError } from 'rxjs';
@@ -11,6 +13,11 @@ import { buildTemplateLoginOneTimePassword } from '@121-service/src/user/user-em
 
 jest.mock('fs');
 
+const createTelemetryLogger = (): Logger & { emit: jest.Mock } => ({
+  emit: jest.fn(),
+  enabled: jest.fn().mockReturnValue(true),
+});
+
 describe('CustomHttpService', () => {
   let service: CustomHttpService;
 
@@ -20,25 +27,20 @@ describe('CustomHttpService', () => {
 
   describe('post data with SensitiveValue fields', () => {
     let httpServicePostMock: jest.Mock;
-    let trackTraceMock: jest.Mock;
-    let trackExceptionMock: jest.Mock;
+    let emitLogRecordMock: jest.Mock;
 
     beforeEach(() => {
       httpServicePostMock = jest
         .fn()
         .mockReturnValue(of({ status: 200, statusText: 'OK', data: {} }));
-      trackTraceMock = jest.fn();
-      trackExceptionMock = jest.fn();
+      const telemetryLogger = createTelemetryLogger();
+      emitLogRecordMock = telemetryLogger.emit;
 
       service = new CustomHttpService({
         post: httpServicePostMock,
       } as unknown as HttpService);
 
-      service.defaultClient = {
-        trackTrace: trackTraceMock,
-        trackException: trackExceptionMock,
-        flush: jest.fn(),
-      } as any;
+      service.telemetryLogger = telemetryLogger;
     });
 
     it('should send SensitivePiiValue fields unwrapped while masking them in the log', async () => {
@@ -58,7 +60,7 @@ describe('CustomHttpService', () => {
         ReferenceNumber: 'RC-TEST-1',
       });
 
-      const loggedMessage = trackTraceMock.mock.calls[0][0].message;
+      const loggedMessage = emitLogRecordMock.mock.calls[0][0].body;
       expect(loggedMessage).not.toContain('John Doe');
       expect(loggedMessage).toContain('*****Doe');
     });
@@ -98,7 +100,7 @@ describe('CustomHttpService', () => {
       const sentPayload = httpServicePostMock.mock.calls[0][1];
       expect(sentPayload.message.body.content).toContain(password);
 
-      const loggedMessage = trackTraceMock.mock.calls[0][0].message;
+      const loggedMessage = emitLogRecordMock.mock.calls[0][0].body;
       expect(loggedMessage).not.toContain(password);
       expect(loggedMessage).toContain('Password: <code>**REDACTED**</code>');
     });
@@ -127,7 +129,7 @@ describe('CustomHttpService', () => {
         // Assert
         const sentPayload = httpServicePostMock.mock.calls[0][1];
         expect(sentPayload.message.body.content).toContain(oneTimePassword);
-        const loggedMessage = trackTraceMock.mock.calls[0][0].message;
+        const loggedMessage = emitLogRecordMock.mock.calls[0][0].body;
         expect(loggedMessage).not.toContain(oneTimePassword);
         expect(loggedMessage).toContain('**REDACTED**');
       });
@@ -150,8 +152,7 @@ describe('CustomHttpService', () => {
         // Assert
         const sentPayload = httpServicePostMock.mock.calls[0][1];
         expect(sentPayload.message.body.content).toContain(oneTimePassword);
-        const loggedMessage =
-          trackExceptionMock.mock.calls[0][0].exception.message;
+        const loggedMessage = emitLogRecordMock.mock.calls[0][0].body;
         expect(loggedMessage).not.toContain(oneTimePassword);
         expect(loggedMessage).toContain('**REDACTED**');
       });
@@ -159,18 +160,16 @@ describe('CustomHttpService', () => {
   });
 
   describe('remove sensitive values from logging', () => {
-    let trackTraceMock: jest.Mock;
+    let emitLogRecordMock: jest.Mock;
 
     beforeEach(() => {
-      trackTraceMock = jest.fn();
-      service.defaultClient = {
-        trackTrace: trackTraceMock,
-        flush: jest.fn(),
-      } as any;
+      const telemetryLogger = createTelemetryLogger();
+      emitLogRecordMock = telemetryLogger.emit;
+      service.telemetryLogger = telemetryLogger;
     });
 
     const getTrackedMessage = (): string =>
-      trackTraceMock.mock.calls[0][0].message;
+      emitLogRecordMock.mock.calls[0][0].body;
 
     const getTrackedPayload = (): Record<string, any> =>
       JSON.parse(getTrackedMessage().match(/Payload: (.*?) - Response:/)![1]);
@@ -335,18 +334,16 @@ describe('CustomHttpService', () => {
   });
 
   describe('logMessageRequest', () => {
-    const mockTrackTrace = jest.fn();
-    const mockFlush = jest.fn();
+    const mockEmit = jest.fn();
 
-    const getTracedMessage = (): string =>
-      mockTrackTrace.mock.calls[0][0].message;
+    const getTracedMessage = (): string => mockEmit.mock.calls[0][0].body;
 
     beforeEach(() => {
       jest.clearAllMocks();
-      service.defaultClient = {
-        trackTrace: mockTrackTrace,
-        flush: mockFlush,
-      } as any;
+      service.telemetryLogger = {
+        emit: mockEmit,
+        enabled: jest.fn().mockReturnValue(true),
+      };
     });
 
     it.each([
@@ -501,18 +498,16 @@ describe('CustomHttpService', () => {
   });
 
   describe('logErrorRequest', () => {
-    const mockTrackException = jest.fn();
-    const mockFlush = jest.fn();
+    const mockEmit = jest.fn();
 
-    const getExceptionMessage = (): string =>
-      mockTrackException.mock.calls[0][0].exception.message;
+    const getExceptionMessage = (): string => mockEmit.mock.calls[0][0].body;
 
     beforeEach(() => {
       jest.clearAllMocks();
-      service.defaultClient = {
-        trackException: mockTrackException,
-        flush: mockFlush,
-      } as any;
+      service.telemetryLogger = {
+        emit: mockEmit,
+        enabled: jest.fn().mockReturnValue(true),
+      };
     });
 
     it.each([
@@ -570,6 +565,10 @@ describe('CustomHttpService', () => {
         service.logErrorRequest(request, errorResponse);
 
         // Assert
+        expect(mockEmit.mock.calls[0][0]).toMatchObject({
+          severityNumber: SeverityNumber.ERROR,
+          severityText: 'ERROR',
+        });
         expect(getExceptionMessage()).not.toContain(sensitiveValue);
         expect(getExceptionMessage()).toContain('**REDACTED**');
       },

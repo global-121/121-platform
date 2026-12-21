@@ -40,6 +40,31 @@ Make sure to update any dependencies from _within_ the Docker-container, with:
 
 ## External services
 
+### Telemetry
+
+The compiled [telemetry bootstrap](./src/telemetry-bootstrap.ts) is preloaded in the API process before NestJS loads.
+It initializes Microsoft's OpenTelemetry distribution only when the validated `APPLICATIONINSIGHTS_CONNECTION_STRING` is configured.
+Automatic instrumentation and the service's custom logs and events are exported to the associated Application Insights resource.
+
+To verify ingestion in Application Insights, open **Logs** and query recent traces:
+
+```kusto
+AppTraces
+| where TimeGenerated > ago(1h)
+| project TimeGenerated, SeverityLevel, Message, Properties
+| order by TimeGenerated desc
+```
+
+Custom events are available in `AppEvents`; replace the event name with one emitted by the service:
+
+```kusto
+AppEvents
+| where TimeGenerated > ago(1h)
+| where Name == "YourEventName"
+| project TimeGenerated, Name, Properties
+| order by TimeGenerated desc
+```
+
 ### FSP-specific instructions
 
 For FSP-specific instructions, see the README.md in each individual FSP-folder, e.g. for [Intersolve](./src/fsp-integrations/integrations/intersolve/README.md)

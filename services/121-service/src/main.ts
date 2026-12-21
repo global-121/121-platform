@@ -1,7 +1,7 @@
+import { shutdownMicrosoftOpenTelemetry } from '@microsoft/opentelemetry';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import * as appInsights from 'applicationinsights';
 import * as bodyParser from 'body-parser';
 import cookieParser from 'cookie-parser';
 import { Request, Response } from 'express';
@@ -17,12 +17,43 @@ import {
   SWAGGER_CUSTOM_JS,
 } from '@121-service/src/config';
 import { env } from '@121-service/src/env';
-import { INTERFACE_NAME_HEADER } from '@121-service/src/shared/enum/interface-names.enum';
+import { interfaceTelemetryMiddleware } from '@121-service/src/shared/middleware/interface-telemetry.middleware';
 import { AzureLogService } from '@121-service/src/shared/services/azure-log.service';
 import { getModuleDependencyEdges } from '@121-service/src/utils/module-dependency-graph.helper';
 import { ValidationPipeOptions } from '@121-service/src/validation-options/validation-pipe-options.const';
 
 import 'multer'; // This is import is required to prevent typing error on the MulterModule
+
+const TELEMETRY_SHUTDOWN_TIMEOUT_MS = 5_000;
+
+function shutdownTelemetryAndExit(): void {
+  void Promise.race([
+    shutdownMicrosoftOpenTelemetry(),
+    new Promise<void>((resolve) => {
+      setTimeout(resolve, TELEMETRY_SHUTDOWN_TIMEOUT_MS);
+    }),
+  ])
+    .catch((shutdownError) => {
+      console.error(
+        'An error occurred while shutting down OpenTelemetry:',
+        shutdownError,
+      );
+    })
+    .finally(() => {
+      // eslint-disable-next-line n/no-process-exit -- Trigger a reboot, as the app is in an unknown state.
+      process.exit(1);
+    });
+}
+
+function handleUncaughtException(error: Error): void {
+  console.warn('Uncaught Exception:', error);
+
+  const logService = new AzureLogService();
+  logService.logError(error, true);
+  logService.logError(new Error('Uncaught Exception: restarting'), true);
+
+  shutdownTelemetryAndExit();
+}
 
 /**
  * A visualization of module dependencies is generated using a small local
@@ -119,6 +150,8 @@ async function bootstrap(): Promise<void> {
 
   const app = await NestFactory.create(ApplicationModule);
 
+  app.use(interfaceTelemetryMiddleware);
+
   // CORS is only enabled for local development; Because the Azure App Service applies its own CORS settings 'on the outside'
   app.enableCors({
     origin: IS_DEVELOPMENT,
@@ -204,46 +237,7 @@ async function bootstrap(): Promise<void> {
     },
   );
 
-  process.on('uncaughtException', (error: Error) => {
-    console.warn('Uncaught Exception:', error);
-
-    const logService = new AzureLogService();
-    logService.logError(error, true);
-    logService.logError(new Error('Uncaught Exception: restarting'), true);
-
-    // eslint-disable-next-line n/no-process-exit -- Trigger a reboot, as the app is in an unknown state.
-    process.exit(1);
-  });
+  process.on('uncaughtException', handleUncaughtException);
 }
 
 void bootstrap();
-
-if (env.APPLICATIONINSIGHTS_CONNECTION_STRING) {
-  appInsights.setup(env.APPLICATIONINSIGHTS_CONNECTION_STRING);
-  appInsights.start();
-
-  const client = appInsights.defaultClient;
-
-  // Telemetry processor to correlate requests with their origin interface
-  client.addTelemetryProcessor((envelope, contextObjects) => {
-    const telemetryType = envelope.data?.baseType;
-    const baseData = envelope.data?.baseData;
-
-    // Only touch request telemetry
-    if (telemetryType === 'RequestData' && baseData) {
-      const httpRequest = contextObjects?.http?.request;
-
-      if (httpRequest?.headers) {
-        const interfaceName = httpRequest.headers[INTERFACE_NAME_HEADER];
-
-        if (interfaceName) {
-          baseData.properties = baseData.properties || {};
-          baseData.properties.interface = interfaceName;
-        }
-      }
-    }
-
-    // IMPORTANT: Return `true` in all cases to keep the telemetry
-    return true;
-  });
-}
