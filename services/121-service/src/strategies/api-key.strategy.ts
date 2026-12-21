@@ -16,9 +16,8 @@ import { HeaderApiKeyPassportStrategy } from '@121-service/src/strategies/header
 import { AuthenticatingUserRequest } from '@121-service/src/strategies/interfaces/authenticating-user-request.interface';
 import { UserType } from '@121-service/src/user/enum/user-type-enum';
 import { UserRequestData } from '@121-service/src/user/user.interface';
-import { UserAccess, UserService } from '@121-service/src/user/user.service';
+import { UserService } from '@121-service/src/user/user.service';
 import { UserAccessGroupAssignmentsService } from '@121-service/src/user/user-access-group-assignments/user-access-group-assignments.service';
-import { UserApiKeysService } from '@121-service/src/user/user-api-keys/user-api-keys.service';
 
 @Injectable()
 export class ApiKeyStrategy
@@ -30,7 +29,6 @@ export class ApiKeyStrategy
   constructor(
     private readonly moduleRef: ModuleRef,
     private readonly userAccessGroupAssignmentsService: UserAccessGroupAssignmentsService,
-    private readonly userApiKeysService: UserApiKeysService,
   ) {
     super({ headerName: API_KEY_HEADER_NAME });
   }
@@ -46,7 +44,10 @@ export class ApiKeyStrategy
     request: AuthenticatingUserRequest,
     apiKey: string,
   ): Promise<UserRequestData> {
-    const user = await this.getMachineUserOrThrow({ apiKey });
+    const user = await this.userService.getUserAccessByApiKey({ apiKey });
+    if (!user || user.userType !== UserType.machine) {
+      throw new HttpException('Unauthorized', HttpStatus.UNAUTHORIZED);
+    }
 
     const programId = request.params.programId;
 
@@ -72,26 +73,5 @@ export class ApiKeyStrategy
           this.userAccessGroupAssignmentsService,
       }),
     };
-  }
-
-  private async getMachineUserOrThrow({
-    apiKey,
-  }: {
-    apiKey: string;
-  }): Promise<UserAccess> {
-    const userIdResult = await this.userApiKeysService.getUserIdByApiKey({
-      apiKey,
-    });
-    const user = userIdResult
-      ? await this.userService.getUserAccessById({
-          userId: userIdResult.userId,
-        })
-      : null;
-
-    if (!user || user.userType !== UserType.machine) {
-      throw new HttpException('Unauthorized', HttpStatus.UNAUTHORIZED);
-    }
-
-    return user;
   }
 }
