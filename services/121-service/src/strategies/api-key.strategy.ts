@@ -7,13 +7,13 @@ import {
 import { ContextIdFactory, ModuleRef } from '@nestjs/core';
 import { PassportStrategy } from '@nestjs/passport';
 
-import { AuthenticatedUserParameters } from '@121-service/src/guards/authenticated-user.decorator';
 import { API_KEY_HEADER_NAME } from '@121-service/src/strategies/api-key-header-name.const';
 import {
   getProgramAccessOfUser,
   throwIfNotAuthorizedForEndpoint,
 } from '@121-service/src/strategies/endpoint-access.helper';
 import { HeaderApiKeyPassportStrategy } from '@121-service/src/strategies/header-api-key.passport-strategy';
+import { AuthenticatingUserRequest } from '@121-service/src/strategies/interfaces/authenticating-user-request.interface';
 import { UserType } from '@121-service/src/user/enum/user-type-enum';
 import { UserRequestData } from '@121-service/src/user/user.interface';
 import { UserAccess, UserService } from '@121-service/src/user/user.service';
@@ -42,13 +42,15 @@ export class ApiKeyStrategy
     });
   }
 
-  async validate(request: any, apiKey: string): Promise<UserRequestData> {
+  async validate(
+    request: AuthenticatingUserRequest,
+    apiKey: string,
+  ): Promise<UserRequestData> {
     // Throwing (instead of returning no user) prevents that a request with an invalid API key is authenticated by another strategy
     const user = await this.getMachineUserOrThrow({ apiKey });
 
-    const authParams =
-      request.authenticationParameters as AuthenticatedUserParameters;
-    const programId: string | undefined = request.params.programId;
+    const authParams = request.authenticationParameters;
+    const programId = request.params.programId;
 
     // A machine user is never an admin or organization admin, regardless of what is stored for the user
     await throwIfNotAuthorizedForEndpoint({
