@@ -9,6 +9,7 @@ import { CreateProgramDto } from '@121-service/src/programs/dto/create-program.d
 import { CreateProgramApprovalThresholdDto } from '@121-service/src/programs/program-approval-thresholds/dtos/create-program-approval-threshold.dto';
 import { SeedScript } from '@121-service/src/scripts/enum/seed-script.enum';
 import { RegistrationPreferredLanguage } from '@121-service/src/shared/enum/registration-preferred-language.enum';
+import { API_KEY_HEADER_NAME } from '@121-service/src/strategies/api-key-header-name.const';
 import { DefaultUserRole } from '@121-service/src/user/enum/user-role.enum';
 import {
   duplicateProgram,
@@ -25,8 +26,10 @@ import {
 } from '@121-service/test/helpers/program-fsp-configuration.helper';
 import { getAllUsersByProgramId } from '@121-service/test/helpers/user.helper';
 import {
+  assignUserToProgram,
   createUserAssignedToProgram,
   getAccessToken,
+  getServer,
   resetDB,
 } from '@121-service/test/helpers/utility.helper';
 
@@ -196,6 +199,43 @@ describe('Duplicate program', () => {
         [highThresholdAmount, [highThresholdApproverId]],
       ]),
     );
+  });
+
+  it('should not give a machine user of the source program access to the duplicated program', async () => {
+    // Arrange
+    const sourceProgramId = (await postProgram(sourceProgram, accessToken)).body
+      .id;
+    const { body: machineUser } = await getServer()
+      .post('/users/machine-users')
+      .set('Cookie', [accessToken])
+      .send({ username: 'machine-user-of-source-program' });
+    await assignUserToProgram({
+      programId: sourceProgramId,
+      userId: machineUser.id,
+      roles: [DefaultUserRole.View],
+      adminAccessToken: accessToken,
+    });
+    const getProgramWithApiKey = async ({ programId }: { programId: number }) =>
+      await getServer()
+        .get(`/programs/${programId}`)
+        .set(API_KEY_HEADER_NAME, machineUser.apiKey);
+
+    // Act
+    const duplicateResponse = await duplicateProgram({
+      copyFromProgramId: sourceProgramId,
+      accessToken,
+      body: { ...sourceProgram, titlePortal: { en: 'Duplicated program' } },
+    });
+
+    // Assert
+    const sourceProgramResponse = await getProgramWithApiKey({
+      programId: sourceProgramId,
+    });
+    const duplicatedProgramResponse = await getProgramWithApiKey({
+      programId: duplicateResponse.body.id,
+    });
+    expect(sourceProgramResponse.status).toBe(HttpStatus.OK);
+    expect(duplicatedProgramResponse.status).toBe(HttpStatus.FORBIDDEN);
   });
 
   // ---------------------------------------------------------------------------
