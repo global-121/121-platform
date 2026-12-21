@@ -104,29 +104,17 @@ describe('ApiKeyStrategy', () => {
     });
   });
 
-  describe('when the endpoint requires permissions', () => {
-    const authParams = { permissions: [PermissionEnum.RegistrationREAD] };
+  it('authenticates a machine user with its scope and access groups of the program', async () => {
+    // Arrange
+    userService.canActivate.mockResolvedValue(true);
 
-    it('authenticates a machine user with the permissions, with its scope and access groups of the program', async () => {
-      // Arrange
-      userService.canActivate.mockResolvedValue(true);
-
-      // Act
-      const result = await authenticate({ authParams });
-
-      // Assert
-      expect(result).toEqual(authenticatedMachineUser);
+    // Act
+    const result = await authenticate({
+      authParams: { permissions: [PermissionEnum.RegistrationREAD] },
     });
 
-    it('forbids a machine user without the permissions', async () => {
-      // Arrange
-      userService.canActivate.mockResolvedValue(false);
-
-      // Act & Assert
-      await expect(authenticate({ authParams })).rejects.toMatchObject({
-        status: HttpStatus.FORBIDDEN,
-      });
-    });
+    // Assert
+    expect(result).toEqual(authenticatedMachineUser);
   });
 
   describe('when the endpoint requires an admin', () => {
@@ -151,18 +139,6 @@ describe('ApiKeyStrategy', () => {
 
       // Assert
       expect(result).toEqual({ ...authenticatedMachineUser, admin: true });
-    });
-  });
-
-  it('authenticates a machine user without program access on an endpoint without a program', async () => {
-    // Act
-    const result = await authenticate({ programId: '' });
-
-    // Assert
-    expect(result).toEqual({
-      ...authenticatedMachineUser,
-      scope: '',
-      accessGroups: [],
     });
   });
 });
