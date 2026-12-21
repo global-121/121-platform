@@ -1,6 +1,7 @@
 import { TestBed } from '@automock/jest';
 import { HttpStatus } from '@nestjs/common';
 
+import { PaymentEmailsService } from '@121-service/src/payments/payment-emails/payment-emails.service';
 import { PaymentEvent } from '@121-service/src/payments/payment-events/enums/payment-event.enum';
 import { PaymentEventAttributeKey } from '@121-service/src/payments/payment-events/enums/payment-event-attribute-key.enum';
 import { PaymentEventsService } from '@121-service/src/payments/payment-events/payment-events.service';
@@ -14,6 +15,7 @@ import { ProgramApprovalThresholdRepository } from '@121-service/src/programs/pr
 import { RegistrationsBulkService } from '@121-service/src/registration/services/registrations-bulk.service';
 import { RegistrationsPaginationService } from '@121-service/src/registration/services/registrations-pagination.service';
 import { AzureLogService } from '@121-service/src/shared/services/azure-log.service';
+import { UserType } from '@121-service/src/user/enum/user-type-enum';
 
 import '@121-service/src/utils/test-helpers/matchers/httpExceptionMatcher';
 
@@ -28,6 +30,7 @@ describe('PaymentsManagementService', () => {
   let programApprovalThresholdRepository: ProgramApprovalThresholdRepository;
   let transactionViewScopedRepository: TransactionViewScopedRepository;
   let azureLogService: AzureLogService;
+  let paymentEmailsService: PaymentEmailsService;
 
   const basePaymentParams = {
     userId: 1,
@@ -59,6 +62,7 @@ describe('PaymentsManagementService', () => {
       TransactionViewScopedRepository,
     );
     azureLogService = unitRef.get(AzureLogService);
+    paymentEmailsService = unitRef.get(PaymentEmailsService);
     (service as any).paymentRepository = {
       save: jest.fn().mockImplementation((entity) => {
         return Promise.resolve({ ...entity, id: 123 });
@@ -543,6 +547,26 @@ describe('PaymentsManagementService', () => {
           programId: 2,
         }),
       ).rejects.toThrow('Payment creator does not have an email address');
+    });
+
+    it('should not send a confirmation email when the payment creator is a machine user', async () => {
+      // Arrange
+      jest.spyOn(paymentEventsService, 'getPaymentCreator').mockResolvedValue({
+        id: 1,
+        username: 'espo-connector',
+        userType: UserType.machine,
+      } as any);
+
+      // Act
+      await (service as any).sendApprovalConfirmationToPaymentCreator({
+        paymentId: 3,
+        programId: 2,
+      });
+
+      // Assert
+      expect(
+        paymentEmailsService.sendApprovalConfirmationToCreator,
+      ).not.toHaveBeenCalled();
     });
   });
 
