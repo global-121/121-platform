@@ -136,14 +136,25 @@ describe('ApiKeyStrategy', () => {
   });
 
   it.each([{ isAdmin: true }, { isOrganizationAdmin: true }])(
-    'forbids a machine user on an endpoint that requires %o, even when stored as one',
+    'does not apply to an endpoint that requires %o, so another strategy can authenticate the request',
     async (authParams) => {
-      // Act & Assert
-      await expect(authenticate({ authParams })).rejects.toMatchObject({
-        status: HttpStatus.FORBIDDEN,
-      });
+      // Act
+      const result = await authenticate({ authParams });
+
+      // Assert
+      expect(result).toBeNull();
+      expect(userApiKeysService.getUserIdByApiKey).not.toHaveBeenCalled();
     },
   );
+
+  it('does not apply to an endpoint without a program, so another strategy can authenticate the request', async () => {
+    // Act
+    const result = await authenticate({ programId: '' });
+
+    // Assert
+    expect(result).toBeNull();
+    expect(userApiKeysService.getUserIdByApiKey).not.toHaveBeenCalled();
+  });
 
   describe('when the endpoint requires no permissions', () => {
     it('authenticates a machine user for a program it is assigned to', async () => {
@@ -154,17 +165,11 @@ describe('ApiKeyStrategy', () => {
       expect(result).toEqual(authenticatedMachineUser);
     });
 
-    it.each([
-      { description: 'a program it is not assigned to', programId: '4' },
-      { description: 'an endpoint without a program', programId: undefined },
-    ])('forbids a machine user for $description', async ({ programId }) => {
+    it('forbids a machine user for a program it is not assigned to', async () => {
       // Act & Assert
-      await expect(
-        strategy.validate(
-          { params: { programId }, authenticationParameters: { isGuarded: true } },
-          apiKey,
-        ),
-      ).rejects.toMatchObject({ status: HttpStatus.FORBIDDEN });
+      await expect(authenticate({ programId: '4' })).rejects.toMatchObject({
+        status: HttpStatus.FORBIDDEN,
+      });
     });
   });
 });
