@@ -43,8 +43,8 @@ To create a local build using the latest translations, the translation-files nee
 
 For this, some credentials/variables need to be set in the `.env`-file:
 
-- `NG_LOCALES` Can be empty, to get all available translations; Or set a comma-separated list of language-codes to limit the download to specific languages/locales.
-- `NG_DOWNLOAD_TRANSLATIONS_AT_BUILD=true`
+- `NG_LOCALES` - Can be empty to use all available locales, or set to a comma-separated list of language codes. The (deployment-configuration-) build uses this list for translation downloads and redirect/rewrite-rules. The `en-GB` rewrite is always included.
+- `NG_DOWNLOAD_TRANSLATIONS_AT_BUILD=true` - Toggle the automatic download of translations during the build process.
 - `LOKALISE_PROJECT_ID` - See shared ENV-variables
 - `LOKALISE_API_TOKEN` - Create one in your Lokalise-account or use the shared token
 
