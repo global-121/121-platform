@@ -21,13 +21,16 @@ describe('ApiKeyStrategy', () => {
     isOrganizationAdmin: false,
     programAssignments: [{ programId: Number(assignedProgramId) }],
   } as unknown as UserAccess;
+  const accessGroups = [
+    { accessGroupLevelId: 3, programRegistrationAttributeId: 7, value: 'haarlem' },
+  ];
   const authenticatedMachineUser = {
     id: 7,
     username: 'espo-connector',
     admin: false,
     isOrganizationAdmin: false,
     scope: 'scope',
-    accessGroups: [],
+    accessGroups,
   };
 
   let strategy: ApiKeyStrategy;
@@ -65,7 +68,9 @@ describe('ApiKeyStrategy', () => {
         { provide: ModuleRef, useValue: { resolve: jest.fn() } },
         {
           provide: UserAccessGroupAssignmentsService,
-          useValue: { getAccessGroupsForUser: jest.fn().mockReturnValue([]) },
+          useValue: {
+            getAccessGroupsForUser: jest.fn().mockReturnValue(accessGroups),
+          },
         },
         { provide: UserApiKeysService, useValue: userApiKeysService },
       ],
@@ -102,7 +107,7 @@ describe('ApiKeyStrategy', () => {
   describe('when the endpoint requires permissions', () => {
     const authParams = { permissions: [PermissionEnum.RegistrationREAD] };
 
-    it('authenticates a machine user with the permissions', async () => {
+    it('authenticates a machine user with the permissions, with its scope and access groups of the program', async () => {
       // Arrange
       userService.canActivate.mockResolvedValue(true);
 
