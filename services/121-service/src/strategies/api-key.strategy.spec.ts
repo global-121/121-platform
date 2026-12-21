@@ -8,7 +8,6 @@ import { PermissionEnum } from '@121-service/src/user/enum/permission.enum';
 import { UserType } from '@121-service/src/user/enum/user-type-enum';
 import { UserAccess } from '@121-service/src/user/user.service';
 import { UserAccessGroupAssignmentsService } from '@121-service/src/user/user-access-group-assignments/user-access-group-assignments.service';
-import { UserApiKeysService } from '@121-service/src/user/user-api-keys/user-api-keys.service';
 
 describe('ApiKeyStrategy', () => {
   const apiKey = 'api-key';
@@ -35,11 +34,10 @@ describe('ApiKeyStrategy', () => {
 
   let strategy: ApiKeyStrategy;
   const userService = {
-    getUserAccessById: jest.fn(),
+    getUserAccessByApiKey: jest.fn(),
     canActivate: jest.fn(),
     getScopeForUser: jest.fn(),
   };
-  const userApiKeysService = { getUserIdByApiKey: jest.fn() };
 
   const authenticate = async ({
     authParams = {},
@@ -58,8 +56,7 @@ describe('ApiKeyStrategy', () => {
 
   beforeEach(async () => {
     jest.resetAllMocks();
-    userApiKeysService.getUserIdByApiKey.mockResolvedValue({ userId: 7 });
-    userService.getUserAccessById.mockResolvedValue(machineUser);
+    userService.getUserAccessByApiKey.mockResolvedValue(machineUser);
     userService.getScopeForUser.mockReturnValue('scope');
 
     const module = await Test.createTestingModule({
@@ -72,7 +69,6 @@ describe('ApiKeyStrategy', () => {
             getAccessGroupsForUser: jest.fn().mockReturnValue(accessGroups),
           },
         },
-        { provide: UserApiKeysService, useValue: userApiKeysService },
       ],
     }).compile();
     strategy = module.get(ApiKeyStrategy);
@@ -82,7 +78,7 @@ describe('ApiKeyStrategy', () => {
   describe('when the API key does not belong to a machine user', () => {
     it('rejects an unknown API key', async () => {
       // Arrange
-      userApiKeysService.getUserIdByApiKey.mockResolvedValue(undefined);
+      userService.getUserAccessByApiKey.mockResolvedValue(null);
 
       // Act & Assert
       await expect(authenticate({})).rejects.toMatchObject({
@@ -92,7 +88,7 @@ describe('ApiKeyStrategy', () => {
 
     it('rejects the API key of a user that is not a machine user', async () => {
       // Arrange
-      userService.getUserAccessById.mockResolvedValue({
+      userService.getUserAccessByApiKey.mockResolvedValue({
         ...machineUser,
         userType: UserType.aidWorker,
       });
@@ -129,7 +125,7 @@ describe('ApiKeyStrategy', () => {
 
     it('authenticates a machine user that is an admin', async () => {
       // Arrange
-      userService.getUserAccessById.mockResolvedValue({
+      userService.getUserAccessByApiKey.mockResolvedValue({
         ...machineUser,
         admin: true,
       });
