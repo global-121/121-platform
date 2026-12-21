@@ -228,6 +228,8 @@ describe('Duplicate program', () => {
     });
 
     // Assert
+    expect(duplicateResponse.status).toBe(HttpStatus.CREATED);
+    expect(duplicateResponse.body.id).toEqual(expect.any(Number));
     const sourceProgramResponse = await getProgramWithApiKey({
       programId: sourceProgramId,
     });
