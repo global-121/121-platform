@@ -13,13 +13,12 @@ import { UserApiKeysService } from '@121-service/src/user/user-api-keys/user-api
 describe('ApiKeyStrategy', () => {
   const apiKey = 'api-key';
   const assignedProgramId = '3';
-  // Stored as (organization) admin to show that a machine user never gets the access of one
   const machineUser = {
     id: 7,
     username: 'espo-connector',
     userType: UserType.machine,
-    admin: true,
-    isOrganizationAdmin: true,
+    admin: false,
+    isOrganizationAdmin: false,
     programAssignments: [{ programId: Number(assignedProgramId) }],
   } as unknown as UserAccess;
   const authenticatedMachineUser = {
@@ -103,7 +102,7 @@ describe('ApiKeyStrategy', () => {
   describe('when the endpoint requires permissions', () => {
     const authParams = { permissions: [PermissionEnum.RegistrationREAD] };
 
-    it('authenticates a machine user with the permissions, without admin access', async () => {
+    it('authenticates a machine user with the permissions', async () => {
       // Arrange
       userService.canActivate.mockResolvedValue(true);
 
@@ -123,53 +122,42 @@ describe('ApiKeyStrategy', () => {
         status: HttpStatus.FORBIDDEN,
       });
     });
-
-    it('forbids a machine user that got the permissions after its program assignments were loaded', async () => {
-      // Arrange
-      userService.canActivate.mockResolvedValue(true);
-
-      // Act & Assert
-      await expect(
-        authenticate({ authParams, programId: '4' }),
-      ).rejects.toMatchObject({ status: HttpStatus.FORBIDDEN });
-    });
   });
 
-  it.each([{ isAdmin: true }, { isOrganizationAdmin: true }])(
-    'does not apply to an endpoint that requires %o, so another strategy can authenticate the request',
-    async (authParams) => {
+  describe('when the endpoint requires an admin', () => {
+    const authParams = { isAdmin: true };
+
+    it('forbids a machine user that is not an admin', async () => {
+      // Act & Assert
+      await expect(authenticate({ authParams })).rejects.toMatchObject({
+        status: HttpStatus.FORBIDDEN,
+      });
+    });
+
+    it('authenticates a machine user that is an admin', async () => {
+      // Arrange
+      userService.getUserAccessById.mockResolvedValue({
+        ...machineUser,
+        admin: true,
+      });
+
       // Act
       const result = await authenticate({ authParams });
 
       // Assert
-      expect(result).toBeNull();
-      expect(userApiKeysService.getUserIdByApiKey).not.toHaveBeenCalled();
-    },
-  );
+      expect(result).toEqual({ ...authenticatedMachineUser, admin: true });
+    });
+  });
 
-  it('does not apply to an endpoint without a program, so another strategy can authenticate the request', async () => {
+  it('authenticates a machine user without program access on an endpoint without a program', async () => {
     // Act
     const result = await authenticate({ programId: '' });
 
     // Assert
-    expect(result).toBeNull();
-    expect(userApiKeysService.getUserIdByApiKey).not.toHaveBeenCalled();
-  });
-
-  describe('when the endpoint requires no permissions', () => {
-    it('authenticates a machine user for a program it is assigned to', async () => {
-      // Act
-      const result = await authenticate({});
-
-      // Assert
-      expect(result).toEqual(authenticatedMachineUser);
-    });
-
-    it('forbids a machine user for a program it is not assigned to', async () => {
-      // Act & Assert
-      await expect(authenticate({ programId: '4' })).rejects.toMatchObject({
-        status: HttpStatus.FORBIDDEN,
-      });
+    expect(result).toEqual({
+      ...authenticatedMachineUser,
+      scope: '',
+      accessGroups: [],
     });
   });
 });

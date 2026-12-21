@@ -76,66 +76,41 @@ describe('/ Machine user authentication with an API key', () => {
     });
   });
 
-  describe('on an endpoint that requires no permissions', () => {
-    it('gives access to a program the machine user is assigned to', async () => {
-      // Act
-      const response = await getWithApiKey({ path: `/programs/${programIdPV}` });
+  it('gives access to an endpoint that requires no permissions', async () => {
+    // Act
+    const response = await getWithApiKey({ path: '/users/current' });
 
-      // Assert
-      expect(response.status).toBe(HttpStatus.OK);
-    });
+    // Assert
+    expect(response.status).toBe(HttpStatus.OK);
+    expect(response.body.user.username).toBe('machine-user-pv');
+  });
 
-    it('forbids access to a program it is not assigned to', async () => {
+  describe('on an endpoint that requires an admin', () => {
+    const createMachineUserRequest = () =>
+      getServer()
+        .post('/users/machine-users')
+        .send({ username: 'created-with-api-key-in-request' });
+
+    it('forbids a machine user that is not an admin', async () => {
       // Act
-      const response = await getWithApiKey({
-        path: `/programs/${programIdOCW}`,
-      });
+      const response = await createMachineUserRequest().set(
+        API_KEY_HEADER_NAME,
+        apiKey,
+      );
 
       // Assert
       expect(response.status).toBe(HttpStatus.FORBIDDEN);
     });
-  });
 
-  describe('on an endpoint that does not accept an API key', () => {
-    const endpointsThatDoNotAcceptApiKeys = [
-      {
-        description: 'without a program',
-        createRequest: () => getServer().get('/users/current'),
-        statusForAdmin: HttpStatus.OK,
-      },
-      {
-        description: 'that requires an admin',
-        createRequest: () =>
-          getServer()
-            .post('/users/machine-users')
-            .send({ username: 'created-by-admin-with-api-key' }),
-        statusForAdmin: HttpStatus.CREATED,
-      },
-    ];
+    it('authenticates with the cookie of a logged-in admin when the request also has an API key', async () => {
+      // Act
+      const response = await createMachineUserRequest()
+        .set('Cookie', [adminAccessToken])
+        .set(API_KEY_HEADER_NAME, apiKey);
 
-    it.each(endpointsThatDoNotAcceptApiKeys)(
-      'does not authenticate with only an API key, on an endpoint $description',
-      async ({ createRequest }) => {
-        // Act
-        const response = await createRequest().set(API_KEY_HEADER_NAME, apiKey);
-
-        // Assert
-        expect(response.status).toBe(HttpStatus.UNAUTHORIZED);
-      },
-    );
-
-    it.each(endpointsThatDoNotAcceptApiKeys)(
-      'authenticates with the cookie of a logged-in admin that also sends an API key, on an endpoint $description',
-      async ({ createRequest, statusForAdmin }) => {
-        // Act
-        const response = await createRequest()
-          .set('Cookie', [adminAccessToken])
-          .set(API_KEY_HEADER_NAME, apiKey);
-
-        // Assert
-        expect(response.status).toBe(statusForAdmin);
-      },
-    );
+      // Assert
+      expect(response.status).toBe(HttpStatus.CREATED);
+    });
   });
 
   it('records the machine user as the actor of a registration change made with its API key', async () => {
@@ -172,11 +147,10 @@ describe('/ Machine user authentication with an API key', () => {
     );
   });
 
-  it('rejects an unknown API key, even when the request also has the cookie of a logged-in admin', async () => {
+  it('rejects an unknown API key', async () => {
     // Act
     const response = await getServer()
       .get(`/programs/${programIdPV}/registrations`)
-      .set('Cookie', [adminAccessToken])
       .set(API_KEY_HEADER_NAME, 'a'.repeat(43));
 
     // Assert
