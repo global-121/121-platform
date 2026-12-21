@@ -26,7 +26,6 @@ import { ProgramAttachmentsService } from '@121-service/src/programs/program-att
 import { RegistrationDataInfo } from '@121-service/src/registration/dto/registration-data-relation.model';
 import { RegistrationPreferredLanguage } from '@121-service/src/shared/enum/registration-preferred-language.enum';
 import { PermissionEnum } from '@121-service/src/user/enum/permission.enum';
-import { UserType } from '@121-service/src/user/enum/user-type-enum';
 import { UserService } from '@121-service/src/user/user.service';
 
 type ThresholdIdByOldId = Map<number | null, number | null>;
@@ -372,12 +371,8 @@ export class ProgramService {
     const assignmentRepository = this.dataSource.getRepository(
       ProgramAidworkerAssignmentEntity,
     );
-    // Machine users are not copied
     const sourceAssignments = await assignmentRepository.find({
-      where: {
-        programId: Equal(sourceProgramId),
-        user: { userType: Equal(UserType.aidWorker) },
-      },
+      where: { programId: Equal(sourceProgramId) },
       relations: { roles: true },
     });
     const targetAssignments = await assignmentRepository.find({
