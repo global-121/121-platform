@@ -42,47 +42,10 @@ Make sure to update any dependencies from _within_ the Docker-container, with:
 
 ### Telemetry
 
-The compiled [telemetry bootstrap](./src/telemetry-bootstrap.ts) is preloaded in the API process before NestJS loads.
-It initializes Microsoft's OpenTelemetry distribution only when the validated `APPLICATIONINSIGHTS_CONNECTION_STRING` is configured.
-Automatic instrumentation and the service's custom logs and events are exported to the associated Application Insights resource.
+Microsoft's OpenTelemetry distribution is used, sending telemetry to Application Insights, it is configured in: [`telemetry-bootstrap.ts`](./src/telemetry-bootstrap.ts), which is preloaded at startup before NestJS loads.
+It initializes only when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set.
 
-The Microsoft distribution enables HTTP instrumentation explicitly and filters its own Azure Monitor export requests.
-Register only the Express plugin separately; a second HTTP instrumentation instance can replace that filter.
-Live Metrics is disabled while the QuickPulse response parsing issue persists. Regular telemetry remains enabled.
-
-An uncaught exception is logged to the console. When telemetry is configured, the service reports the error and waits up to five seconds for telemetry shutdown before exiting with code 1. Without telemetry it exits with code 1 without waiting.
-
-For matched routes, Application Insights uses the HTTP method and Express route template for both `name` and `operation_Name` (for example, `GET /api/health/health`).
-Route parameters stay as placeholders, and query strings are excluded from the name. Unmatched requests can still have a method-only name.
-The `x-121-interface` request header is recorded separately as `customDimensions.interface`.
-
-To check request names in the Application Insights resource, open **Logs** and run:
-
-```kusto
-requests
-| where timestamp > ago(30m)
-| project timestamp, name, operation_Name, interfaceName = customDimensions.interface, resultCode, url
-| order by timestamp desc
-```
-
-To verify ingestion in Application Insights, open **Logs** and query recent traces:
-
-```kusto
-AppTraces
-| where TimeGenerated > ago(1h)
-| project TimeGenerated, SeverityLevel, Message, Properties
-| order by TimeGenerated desc
-```
-
-Custom events are available in `AppEvents`; replace the event name with one emitted by the service:
-
-```kusto
-AppEvents
-| where TimeGenerated > ago(1h)
-| where Name == "YourEventName"
-| project TimeGenerated, Name, Properties
-| order by TimeGenerated desc
-```
+Any uncaught exception is logged to the console. When telemetry is configured, the service reports the error and waits up to `5` seconds for telemetry shutdown before exiting with code `1`. Without telemetry it exits without waiting.
 
 ### FSP-specific instructions
 
