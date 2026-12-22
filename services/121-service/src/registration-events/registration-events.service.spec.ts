@@ -143,6 +143,29 @@ describe('RegistrationEventsService', () => {
     );
   });
 
+  it('should record a machine user as the user that made a data change', async () => {
+    // Arrange
+    jest.spyOn(userService, 'findById').mockResolvedValue({
+      id: 2,
+      userType: UserType.machine,
+      username: 'espo-connector',
+    } as unknown as UserEntity);
+    newViewRegistration[DefaultRegistrationDataAttributeNames.phoneNumber] =
+      '1234567890';
+
+    // Act
+    await registrationEventsService.createFromRegistrationViews(
+      oldViewRegistration,
+      newViewRegistration,
+    );
+
+    // Assert
+    expect(registrationEventRepository.save).toHaveBeenCalledWith(
+      [expect.objectContaining({ userId: 2 })],
+      { chunk: 2000 },
+    );
+  });
+
   it(`should create registration events for an FSP change of "${Fsps.intersolveVisa}" to "${Fsps.intersolveVoucherWhatsapp}}"`, async () => {
     // Changes that should be logged
     newViewRegistration[FspAttributes.whatsappPhoneNumber] = '1234567890';
