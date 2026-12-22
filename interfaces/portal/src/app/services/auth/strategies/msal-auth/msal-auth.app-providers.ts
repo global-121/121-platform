@@ -25,6 +25,7 @@ import {
   MSAL_API_SCOPE_NAME,
   MSAL_POPUP_RELAY_PATH,
   MSAL_POPUP_RELAY_PROTOCOL_VERSION,
+  MSAL_POPUP_TIMEOUT_IN_MILLISECONDS,
   MSAL_REDIRECT_BRIDGE_PATH,
 } from '~/services/auth/strategies/msal-auth/msal-auth.const';
 import { isIframed } from '~/utils/is-iframed';
@@ -46,6 +47,7 @@ const MSALInstanceFactory = (): IPublicClientApplication =>
     system: {
       allowPlatformBroker: false, // Disables WAM Broker
       allowRedirectInIframe: false,
+      popupBridgeTimeout: MSAL_POPUP_TIMEOUT_IN_MILLISECONDS,
       loggerOptions: {
         // eslint-disable-next-line max-params -- External package defines this AP
         loggerCallback: (_level, message, containsPii) => {
