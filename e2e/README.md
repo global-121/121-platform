@@ -81,7 +81,7 @@ Extra options:
 The tests in [`portal/tests/SingleSignOn/`](./portal/tests/SingleSignOn/) run the real single sign-on code of the Portal against a faked identity provider and a faked 121-service. They do not need Azure Entra or the local services, but they do need a Portal that is built with single sign-on enabled and that allows being embedded on Twilio Flex. Those are build-time settings, so they are not part of `npm test` and have their own configuration.
 
 - `SingleSignOnRedirectLogin.spec.ts` covers the Portal opened directly: logging in and out with a redirect to Microsoft.
-- `SingleSignOnEmbeddedLogin.spec.ts` covers the Portal in an iframe on another website: logging in and out with pop-ups and the relay page.
+- `SingleSignOnEmbeddedLogin.spec.ts` covers the Portal in an iframe on another website: logging in with a pop-up and the relay page, and logging out without one.
 
 Build and serve the Portal with single sign-on enabled, from the `./interfaces/portal`-folder. The IDs can be any GUID:
 

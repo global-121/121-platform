@@ -15,10 +15,7 @@ import { AppRoutes } from '~/app-routes.const';
 import { UserApiService } from '~/domains/user/user.api.service';
 import { User } from '~/domains/user/user.model';
 import { AUTH_ERROR_IN_STATE_KEY } from '~/services/auth/auth.constants';
-import {
-  MSAL_HANDLE_REDIRECT_OPTIONS,
-  MSAL_REDIRECT_BRIDGE_PATH,
-} from '~/services/auth/strategies/msal-auth/msal-auth.const';
+import { MSAL_HANDLE_REDIRECT_OPTIONS } from '~/services/auth/strategies/msal-auth/msal-auth.const';
 import { MsalAuthStrategy } from '~/services/auth/strategies/msal-auth/msal-auth.strategy';
 import {
   getUserFromLocalStorage,
@@ -34,7 +31,6 @@ const NEXT_PAGE_URL = '/programs';
 const API_SCOPES = [`api://${environment.azure_ad_client_id}/User.read`];
 const LOGIN_URL = `${getOriginUrl()}/${AppRoutes.login}`;
 const AUTH_CALLBACK_URL = `${getOriginUrl()}/${AppRoutes.authCallback}`;
-const REDIRECT_BRIDGE_URL = `${getOriginUrl()}/${MSAL_REDIRECT_BRIDGE_PATH}`;
 
 const currentUser = { username: USERNAME, isEntraUser: true } as User;
 const localStorageUser = { username: USERNAME } as LocalStorageUser;
@@ -54,6 +50,7 @@ const createMsalServiceMock = () => ({
   logoutPopup: vi.fn(),
   instance: {
     getAccount: vi.fn(),
+    clearCache: vi.fn(),
     getAllAccounts: vi.fn(),
   },
 });
@@ -221,7 +218,7 @@ describe('MsalAuthStrategy', () => {
       expect(msalService.logoutPopup).not.toHaveBeenCalled();
     });
 
-    it('should log out with a popup that ends on the redirect bridge and send the main window to the login page when iframed', async () => {
+    it('should remove the tokens of the user without signing out at Microsoft when iframed', async () => {
       // Arrange
       setIsIframed({ isIframed: true });
       msalService.instance.getAccount.mockReturnValue(account);
@@ -230,14 +227,8 @@ describe('MsalAuthStrategy', () => {
       await strategy.logout(localStorageUser);
 
       // Assert
-      expect(msalService.logoutPopup).toHaveBeenCalledWith(
-        expect.objectContaining({
-          account,
-          authority: `${environment.azure_ad_url}/${account.tenantId}`,
-          mainWindowRedirectUri: LOGIN_URL,
-          postLogoutRedirectUri: REDIRECT_BRIDGE_URL,
-        }),
-      );
+      expect(msalService.instance.clearCache).toHaveBeenCalledWith({ account });
+      expect(msalService.logoutPopup).not.toHaveBeenCalled();
       expect(msalService.logoutRedirect).not.toHaveBeenCalled();
     });
   });

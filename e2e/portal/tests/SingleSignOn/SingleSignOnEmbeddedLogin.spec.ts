@@ -7,7 +7,7 @@ import {
 import { fakeIdentityProvider } from '@121-e2e/portal/helpers/fake-identity-provider.helper';
 
 // These tests need a Portal that is built with single sign-on enabled and that allows being embedded on Twilio Flex, see: e2e/README.md
-// They cover the Portal inside an iframe on another website, where logging in and out goes through pop-ups and the relay page.
+// They cover the Portal inside an iframe on another website, where logging in goes through a pop-up and the relay page, and logging out does not sign the user out at Microsoft.
 
 const USERNAME = singleSignOnUser.username;
 const EMBEDDING_WEBSITE_URL = 'https://flex.twilio.com/';
@@ -102,7 +102,7 @@ test('Log in from an embedded Portal goes through a pop-up and ends on the home 
   });
 });
 
-test('Log out from an embedded Portal goes through a pop-up and ends on the login page', async ({
+test('Log out from an embedded Portal ends on the login page without a pop-up', async ({
   context,
   page,
 }) => {
@@ -110,19 +110,14 @@ test('Log out from an embedded Portal goes through a pop-up and ends on the logi
     await logIn({ page });
   });
 
-  await test.step('Log out via the account menu and continue in the pop-up', async () => {
+  await test.step('Log out via the account menu', async () => {
     const portalFrame = getPortalFrame({ page });
 
     await portalFrame.getByRole('button', { name: 'Account' }).click();
-    await continueInPopup({
-      page,
-      openPopup: async () => {
-        await portalFrame.getByRole('menuitem', { name: 'Logout' }).click();
-      },
-    });
+    await portalFrame.getByRole('menuitem', { name: 'Logout' }).click();
   });
 
-  await test.step('Validate the embedded Portal shows the login page and the embedding website is still open', async () => {
+  await test.step('Validate the embedded Portal shows the login page and no pop-up is opened', async () => {
     const portalFrame = getPortalFrame({ page });
 
     await expect(
@@ -131,5 +126,14 @@ test('Log out from an embedded Portal goes through a pop-up and ends on the logi
     expect(portalFrame.url()).toMatch(LOGIN_PAGE_URL);
     expect(context.pages()).toHaveLength(1);
     expect(page.url()).toBe(EMBEDDING_WEBSITE_URL);
+  });
+
+  await test.step('Validate the user stays logged out after reloading the embedding website', async () => {
+    await page.reload();
+    const portalFrame = getPortalFrame({ page });
+
+    await expect(
+      portalFrame.getByRole('button', { name: 'Log in', exact: true }),
+    ).toBeVisible();
   });
 });

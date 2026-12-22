@@ -4,7 +4,6 @@ import { Router } from '@angular/router';
 import { MsalBroadcastService, MsalService } from '@azure/msal-angular';
 import {
   AuthenticationResult,
-  EndSessionPopupRequest,
   EndSessionRequest,
   EventMessage,
   InteractionStatus,
@@ -23,7 +22,6 @@ import { getMsalAuthAppProviders } from '~/services/auth/strategies/msal-auth/ms
 import {
   MSAL_API_SCOPE_NAME,
   MSAL_HANDLE_REDIRECT_OPTIONS,
-  MSAL_REDIRECT_BRIDGE_PATH,
 } from '~/services/auth/strategies/msal-auth/msal-auth.const';
 import { MsalAuthLoginComponent } from '~/services/auth/strategies/msal-auth/msal-auth.login.component';
 import { isIframed } from '~/utils/is-iframed';
@@ -157,25 +155,17 @@ export class MsalAuthStrategy implements IAuthStrategy {
       return this.router.navigate(['/', AppRoutes.login]);
     }
 
-    const loginUrl = `${getOriginUrl()}/${AppRoutes.login}`;
-    const authority = `${environment.azure_ad_url}/${currentUser.tenantId}`;
-
+    // Signing out at Microsoft from an iframe needs a pop-up that the user has to continue in, after the Portal already looks logged out.
+    // So an embedded Portal only removes its own tokens; the user stays signed in at Microsoft.
     if (isIframed()) {
-      const logoutPopupRequest: EndSessionPopupRequest = {
-        account: currentUser,
-        authority,
-        mainWindowRedirectUri: loginUrl,
-        // The popup must end on the redirect bridge, which reports back and closes it
-        postLogoutRedirectUri: `${getOriginUrl()}/${MSAL_REDIRECT_BRIDGE_PATH}`,
-      };
-      this.msalService.logoutPopup(logoutPopupRequest);
+      await this.msalService.instance.clearCache({ account: currentUser });
       return;
     }
 
     const logoutRedirectRequest: EndSessionRequest = {
       account: currentUser,
-      authority,
-      postLogoutRedirectUri: loginUrl,
+      authority: `${environment.azure_ad_url}/${currentUser.tenantId}`,
+      postLogoutRedirectUri: `${getOriginUrl()}/${AppRoutes.login}`,
     };
     this.msalService.logoutRedirect(logoutRedirectRequest);
     return;
