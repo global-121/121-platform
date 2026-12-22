@@ -11,11 +11,16 @@ const connectionString = env.APPLICATIONINSIGHTS_CONNECTION_STRING;
 
 if (connectionString) {
   useMicrosoftOpenTelemetry({
+    samplingRatio: 1, // Use 100% of the traces available.
+    tracesPerSecond: 0, // Use `samplingRatio` instead of fixed traces per second.
     azureMonitor: {
       azureMonitorExporterOptions: {
         connectionString,
       },
       enableLiveMetrics: true,
+      enablePerformanceCounters: true,
+      enableStandardMetrics: true,
+      enableTraceBasedSamplingForLogs: true, // Use above set sampling ratio for logs as well.
     },
   });
 
