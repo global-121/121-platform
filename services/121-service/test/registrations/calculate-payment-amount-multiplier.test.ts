@@ -8,6 +8,7 @@ import {
   importRegistrations,
   searchRegistrationByReferenceId,
   seedIncludedRegistrations,
+  updateRegistration,
 } from '@121-service/test/helpers/registration.helper';
 import {
   getAccessToken,
@@ -180,5 +181,38 @@ describe('Set/calculate payment amount multiplier', () => {
       expectedMultiplier,
     );
     expect(importedRegistration.transferValue).toBe(expectedMultiplier * 10);
+  });
+
+  it('should recalculate paymentAmountMultiplier when an attribute in the formula is updated', async () => {
+    // Arrange
+    await resetDB({ seedScript: SeedScript.testMultiple });
+    const registrationWesterosCopy = { ...registrationWesteros1, dragon: 2 };
+    const updatedNrOfDragons = 5;
+    await importRegistrations(
+      programIdWesteros,
+      [registrationWesterosCopy],
+      accessToken,
+    );
+
+    // Act
+    const updateResponse = await updateRegistration(
+      programIdWesteros,
+      registrationWesterosCopy.referenceId,
+      { dragon: updatedNrOfDragons },
+      'automated test',
+      accessToken,
+    );
+
+    // Assert
+    const searchRegistrationResponse = await searchRegistrationByReferenceId(
+      registrationWesterosCopy.referenceId,
+      programIdWesteros,
+      accessToken,
+    );
+    // Program Westeros has formula "1 + 1 * dragon"
+    expect(updateResponse.status).toBe(HttpStatus.OK);
+    expect(searchRegistrationResponse.body.data[0].paymentAmountMultiplier).toBe(
+      updatedNrOfDragons + 1,
+    );
   });
 });

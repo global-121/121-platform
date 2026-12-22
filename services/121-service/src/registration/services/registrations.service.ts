@@ -570,16 +570,10 @@ export class RegistrationsService {
     }
     const savedRegistration: RegistrationEntity =
       await this.registrationScopedRepository.save(registration);
-    const calculatedRegistration =
-      await this.inclusionScoreService.calculatePaymentAmountMultiplier(
-        program,
-        registration.referenceId,
-      );
-    if (calculatedRegistration) {
-      return this.getRegistrationOrThrow({
-        referenceId: calculatedRegistration.referenceId,
-      });
-    }
+    await this.inclusionScoreService.calculatePaymentAmountMultiplier(
+      program,
+      registration.referenceId,
+    );
 
     const contactInformation: ContactInformation =
       await this.getContactInformation({
