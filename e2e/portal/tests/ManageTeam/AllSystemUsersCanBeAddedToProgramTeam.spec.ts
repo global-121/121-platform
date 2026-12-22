@@ -9,6 +9,7 @@ import { customSharedFixture as test } from '@121-e2e/portal/fixtures/fixture';
 
 const expectedAssignedUsers = ['admin@example.org'];
 const expectedAvailablesystemUsers = [
+  'espo-connector',
   'program-admin@example.org',
   'view-user@example.org',
   'kobo+registration_country@example.org',

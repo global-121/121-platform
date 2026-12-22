@@ -102,8 +102,8 @@ export class AddProgramTeamUserDialogComponent {
   userSearchResults = injectQuery(
     this.programApiService.getUserSearchResults(
       this.programId,
-      // NOTE: Hard-coded a generic search term, to replicate the "All Users"-endpoint; Should be replaced by user-provided search-query.
-      signal('@'),
+      // NOTE: Hard-coded an empty search term, to replicate the "All Users"-endpoint; Should be replaced by user-provided search-query.
+      signal(''),
     ),
   );
   programUsers = injectQuery(
