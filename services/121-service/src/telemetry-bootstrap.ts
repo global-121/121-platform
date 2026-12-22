@@ -23,7 +23,7 @@ if (connectionString) {
       azureMonitorExporterOptions: {
         connectionString,
       },
-      enableLiveMetrics: true,
+      enableLiveMetrics: false,
       enablePerformanceCounters: true,
       enableStandardMetrics: true,
       enableTraceBasedSamplingForLogs: true, // Use above set sampling ratio for logs as well.
