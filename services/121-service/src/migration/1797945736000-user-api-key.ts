@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class UserApiKey1794832790215 implements MigrationInterface {
-  name = 'UserApiKey1794832790215';
+export class UserApiKey1797945736000 implements MigrationInterface {
+  name = 'UserApiKey1797945736000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(
