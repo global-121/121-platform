@@ -282,7 +282,9 @@ describe('AzureAdStrategy', () => {
           } as AuthenticatedUserParameters,
         };
 
-        const mockUser = createMockUser();
+        const mockUser = createMockUser({
+          programAssignments: [{ programId: 123 }],
+        } as Partial<UserEntity>);
         userService.findUserAccessByUsernameOrThrow.mockResolvedValue(mockUser);
         userService.canActivate.mockResolvedValue(true);
         userService.getScopeForUser.mockReturnValue('test-scope');
@@ -301,6 +303,25 @@ describe('AzureAdStrategy', () => {
           accessGroups: [],
           isOrganizationAdmin: mockPayload.isOrganizationAdmin,
         });
+      });
+
+      it('should throw Forbidden when the user has the permission, but its loaded program assignments do not contain the program', async () => {
+        // This happens when the assignment is added or removed between loading the user and checking the permissions
+        const requestWithPermissions = {
+          ...mockRequest,
+          authenticationParameters: {
+            isGuarded: true,
+            permissions: [PermissionEnum.ProgramUPDATE],
+          } as AuthenticatedUserParameters,
+        };
+        userService.findUserAccessByUsernameOrThrow.mockResolvedValue(
+          createMockUser({ programAssignments: [] }),
+        );
+        userService.canActivate.mockResolvedValue(true);
+
+        await expect(
+          strategy.validate(requestWithPermissions, mockPayload),
+        ).rejects.toMatchObject({ status: HttpStatus.FORBIDDEN });
       });
 
       it('should throw Forbidden when user lacks required permission', async () => {

@@ -46,12 +46,14 @@ export async function throwIfNotAuthorizedForEndpoint({
   }
 }
 
-export function getProgramAccessOfUser({
+export function getProgramAccessOfUserOrThrow({
+  authParams,
   user,
   programId,
   userService,
   userAccessGroupAssignmentsService,
 }: {
+  authParams: AuthenticatedUserParameters;
   user: Pick<UserAccess, 'programAssignments'>;
   programId: string | undefined;
   userService: Pick<UserService, 'getScopeForUser'>;
@@ -62,6 +64,15 @@ export function getProgramAccessOfUser({
 }): Pick<UserRequestData, 'scope' | 'accessGroups'> {
   if (!programId) {
     return { scope: '', accessGroups: [] };
+  }
+
+  // The permissions are checked with a separate query than the one that loaded the user, so its assignment can be added or removed in between.
+  // Without the assignment, the scope and access groups would be empty, which means unrestricted access to the program.
+  const isAssignedToProgram = user.programAssignments.some(
+    (programAssignment) => programAssignment.programId === Number(programId),
+  );
+  if (authParams.permissions && !isAssignedToProgram) {
+    throw new HttpException('Forbidden', HttpStatus.FORBIDDEN);
   }
 
   return {

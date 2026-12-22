@@ -9,7 +9,7 @@ import { PassportStrategy } from '@nestjs/passport';
 
 import { API_KEY_HEADER_NAME } from '@121-service/src/strategies/api-key-header-name.const';
 import {
-  getProgramAccessOfUser,
+  getProgramAccessOfUserOrThrow,
   throwIfNotAuthorizedForEndpoint,
 } from '@121-service/src/strategies/endpoint-access.helper';
 import { HeaderApiKeyPassportStrategy } from '@121-service/src/strategies/header-api-key.passport-strategy';
@@ -49,10 +49,11 @@ export class ApiKeyStrategy
       throw new HttpException('Unauthorized', HttpStatus.UNAUTHORIZED);
     }
 
+    const authParams = request.authenticationParameters;
     const programId = request.params.programId;
 
     await throwIfNotAuthorizedForEndpoint({
-      authParams: request.authenticationParameters,
+      authParams,
       programId,
       userId: user.id,
       isAdmin: user.admin,
@@ -65,7 +66,8 @@ export class ApiKeyStrategy
       username: user.username,
       admin: user.admin,
       isOrganizationAdmin: user.isOrganizationAdmin,
-      ...getProgramAccessOfUser({
+      ...getProgramAccessOfUserOrThrow({
+        authParams,
         user,
         programId,
         userService: this.userService,

@@ -12,7 +12,7 @@ import { BearerStrategy } from 'passport-azure-ad';
 import { env } from '@121-service/src/env';
 import { AuthenticatedUserParameters } from '@121-service/src/guards/authenticated-user.decorator';
 import {
-  getProgramAccessOfUser,
+  getProgramAccessOfUserOrThrow,
   throwIfNotAuthorizedForEndpoint,
 } from '@121-service/src/strategies/endpoint-access.helper';
 import { UserType } from '@121-service/src/user/enum/user-type-enum';
@@ -150,7 +150,8 @@ export class AzureAdStrategy
       username: user.username,
       exp: payload.exp,
       admin: user.admin,
-      ...getProgramAccessOfUser({
+      ...getProgramAccessOfUserOrThrow({
+        authParams,
         user,
         programId,
         userService: this.userService,

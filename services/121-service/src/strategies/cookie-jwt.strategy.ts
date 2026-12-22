@@ -16,7 +16,7 @@ import {
   InterfaceNames,
 } from '@121-service/src/shared/enum/interface-names.enum';
 import {
-  getProgramAccessOfUser,
+  getProgramAccessOfUserOrThrow,
   throwIfNotAuthorizedForEndpoint,
 } from '@121-service/src/strategies/endpoint-access.helper';
 import { UserType } from '@121-service/src/user/enum/user-type-enum';
@@ -103,7 +103,8 @@ export class CookieJwtStrategy
       username,
       exp: payload.exp,
       admin: payload.admin,
-      ...getProgramAccessOfUser({
+      ...getProgramAccessOfUserOrThrow({
+        authParams,
         user,
         programId,
         userService: this.userService,
