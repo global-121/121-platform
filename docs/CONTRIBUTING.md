@@ -34,6 +34,16 @@ While this naming convention is not strictly enforced, we strongly encourage con
 
 Please submit changes through [pull requests](http://help.github.com/pull-requests/). When sending a PR, follow the pre-populated description template.
 
+### External integration review
+
+The [external integration reviewer](../.github/workflows/external-integration-review.md) checks the API contracts used by [documented consumers](https://github.com/global-121/121-platform/wiki/Integrations-with-external-systems#api-endpoints-used-by-external-systems). It is advisory and does not replace the human checklist.
+
+It runs automatically on every non-draft, same-repository PR targeting `main` that changes the 121 Service. It only comments when it finds a potential impact on a documented consumer; reruns replace its earlier comment. The comment identifies the reviewed commit; if a later commit has no new findings, use that commit's Actions run to confirm the outcome. Reviews that cannot gather the inventory or source evidence fail as incomplete in Actions instead of passing silently.
+
+The workflow uses `GITHUB_TOKEN` with `copilot-requests: write` and requires GitHub Actions to be allowed to use Copilot CLI with organization billing. To stop it temporarily, disable the workflow in the Actions tab.
+
+Edit the workflow Markdown or the [reviewer profile](../.github/agents/external-integrations-reviewer.agent.md). When the workflow changes, regenerate its lock file with `gh aw compile external-integration-review` using gh-aw v1.2.2, then commit the workflow source and generated files together.
+
 ## Pull Request Guidelines
 
 - **Draft PRs**: Ignore unless the author explicitly requests attention.
