@@ -1,46 +1,49 @@
 import { Injectable } from '@nestjs/common';
-import { defaultClient, TelemetryClient } from 'applicationinsights';
-import { SeverityLevel } from 'applicationinsights/out/Declarations/Contracts';
+import type { Logger } from '@opentelemetry/api-logs';
+import { logs, SeverityNumber } from '@opentelemetry/api-logs';
 
 import { IS_PRODUCTION } from '@121-service/src/config';
 import { env } from '@121-service/src/env';
 
 @Injectable()
 export class AzureLogService {
-  defaultClient: TelemetryClient;
+  telemetryLogger?: Logger;
 
   public constructor() {
     if (env.APPLICATIONINSIGHTS_CONNECTION_STRING) {
-      this.defaultClient = defaultClient;
+      this.telemetryLogger = logs.getLogger('121-service');
     }
   }
 
   public logError(error: Error, alert: boolean): void {
-    if (!this.defaultClient) {
+    if (!this.telemetryLogger) {
       throw error;
     }
 
     console.log('Logging error to Azure - :', error);
     try {
-      this.defaultClient.trackException({
-        exception: error,
-        severity: alert ? SeverityLevel.Critical : SeverityLevel.Error,
+      const exceptionMessage =
+        error instanceof Error ? error.message : String(error);
+      const exceptionAttributes =
+        error instanceof Error
+          ? {
+              'exception.type': error.name,
+              'exception.message': error.message,
+              ...(error.stack ? { 'exception.stacktrace': error.stack } : {}),
+            }
+          : {
+              'exception.type': typeof error,
+              'exception.message': exceptionMessage,
+            };
+
+      this.telemetryLogger.emit({
+        body: exceptionMessage,
+        severityNumber: alert ? SeverityNumber.FATAL : SeverityNumber.ERROR,
+        severityText: alert ? 'FATAL' : 'ERROR',
+        attributes: exceptionAttributes,
       });
     } catch (trackExceptionError) {
       console.error('An error occurred in logError:', trackExceptionError);
-    }
-
-    this.flushLogs();
-  }
-
-  private flushLogs(): void {
-    try {
-      this.defaultClient.flush();
-    } catch (flushError) {
-      console.error(
-        'An error occurred in AzureLogService::flushLogs:',
-        flushError,
-      );
     }
   }
 
@@ -48,11 +51,10 @@ export class AzureLogService {
     if (!IS_PRODUCTION) {
       console.log(message);
     }
-    if (!this.defaultClient) {
+    if (!this.telemetryLogger) {
       return;
     }
-    this.defaultClient.trackTrace({ message });
-    this.flushLogs();
+    this.telemetryLogger.emit({ body: message });
   }
 
   public trackEvent({
@@ -65,16 +67,20 @@ export class AzureLogService {
     if (!IS_PRODUCTION) {
       console.log(`Event: ${name}`, properties);
     }
-    if (!this.defaultClient) {
+    if (!this.telemetryLogger) {
       return;
     }
 
     try {
-      this.defaultClient.trackEvent({ name, properties });
+      this.telemetryLogger.emit({
+        body: name,
+        attributes: {
+          ...properties,
+          'microsoft.custom_event.name': name,
+        },
+      });
     } catch (trackEventError) {
       console.error('An error occurred in trackEvent:', trackEventError);
     }
-
-    this.flushLogs();
   }
 }

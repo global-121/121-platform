@@ -72,11 +72,13 @@ updates:
           - '*prettier*'
       nestjs:
         patterns: ['@nestjs/*']
+      telemetry:
+        patterns:
+          - '@microsoft/opentelemetry'
+          - '@opentelemetry/*'
     ignore:
       # Dependencies below are ordered alphabetically!
       - dependency-name: '@types/node'
-        update-types: ['version-update:semver-major']
-      - dependency-name: 'applicationinsights'
         update-types: ['version-update:semver-major']
       - dependency-name: 'chokidar'
         update-types: ['version-update:semver-major'] # Reconsider after @swc/@nestjs CLI updates

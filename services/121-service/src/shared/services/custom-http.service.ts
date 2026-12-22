@@ -1,6 +1,7 @@
 import { HttpService } from '@nestjs/axios';
 import { Injectable } from '@nestjs/common';
-import { defaultClient, TelemetryClient } from 'applicationinsights';
+import type { Logger } from '@opentelemetry/api-logs';
+import { logs, SeverityNumber } from '@opentelemetry/api-logs';
 import { AxiosRequestConfig } from 'axios';
 import { cloneDeepWith, isPlainObject } from 'lodash';
 import fs from 'node:fs';
@@ -8,6 +9,7 @@ import https, { AgentOptions } from 'node:https';
 import { SecureContextOptions } from 'node:tls';
 import { catchError, lastValueFrom, map, of } from 'rxjs';
 
+import { env } from '@121-service/src/env';
 import { SensitivePiiValue } from '@121-service/src/shared/consts/sensitive-pii-value.class';
 import { CookieNames } from '@121-service/src/shared/enum/cookie.enums';
 import {
@@ -29,10 +31,12 @@ class Response {
 
 @Injectable()
 export class CustomHttpService {
-  defaultClient: TelemetryClient;
+  telemetryLogger?: Logger;
 
   public constructor(private readonly httpService: HttpService) {
-    this.defaultClient = defaultClient;
+    if (env.APPLICATIONINSIGHTS_CONNECTION_STRING) {
+      this.telemetryLogger = logs.getLogger('121-service');
+    }
   }
 
   public async get<T>(url: string, headers?: Headers): Promise<T> {
@@ -268,7 +272,7 @@ export class CustomHttpService {
     request: Partial<Request>,
     response: Partial<Response>,
   ): void {
-    if (this.defaultClient) {
+    if (this.telemetryLogger) {
       try {
         const requestPayload = JSON.stringify(
           this.redactSensitiveDataProperties(request.payload),
@@ -283,13 +287,12 @@ export class CustomHttpService {
         // NOTE: trim to 16,000 characters each for request and response, because of limit in application insights
         const message = `${requestContent.substring(0, 16_000)} - ${responseContent.substring(0, 16_000)}`;
 
-        this.defaultClient.trackTrace({
-          message,
-          properties: {
+        this.telemetryLogger.emit({
+          body: message,
+          attributes: {
             externalUrl: request.url,
           },
         });
-        this.flushLogs('logMessageRequest');
       } catch (error) {
         console.log('An error occurred in logMessageRequest: ', error);
       }
@@ -300,7 +303,7 @@ export class CustomHttpService {
     request: Partial<Request>,
     error: Partial<Response>,
   ): void {
-    if (this.defaultClient) {
+    if (this.telemetryLogger) {
       try {
         const requestPayload = this.stringify(
           this.redactSensitiveDataProperties(request.payload),
@@ -315,13 +318,20 @@ export class CustomHttpService {
         // NOTE: trim to 16,000 characters each for request and response, because of limit in application insights
         const message = `${requestContent.substring(0, 16_000)} - ${responseContent.substring(0, 16_000)}}`;
 
-        this.defaultClient.trackException({
-          exception: new Error(message),
-          properties: {
+        const exception = new Error(message);
+        this.telemetryLogger.emit({
+          body: message,
+          severityNumber: SeverityNumber.ERROR,
+          severityText: 'ERROR',
+          attributes: {
             externalUrl: request.url,
+            'exception.type': exception.name,
+            'exception.message': exception.message,
+            ...(exception.stack
+              ? { 'exception.stacktrace': exception.stack }
+              : {}),
           },
         });
-        this.flushLogs('logErrorRequest');
       } catch (error) {
         console.log('An error occurred in logErrorRequest: ', error);
       }
@@ -387,17 +397,6 @@ export class CustomHttpService {
     });
   }
 
-  private flushLogs(methodName: string): void {
-    try {
-      this.defaultClient.flush();
-    } catch (flushError) {
-      console.error(
-        `An error occurred in CustomHttpService::${methodName}:`,
-        flushError,
-      );
-    }
-  }
-
   private stringify(obj: object): string {
     let cache: object[] | null = [];
     const str = JSON.stringify(obj, (_key, value) => {
@@ -435,11 +434,10 @@ export class CustomHttpService {
 
     const isSensitiveProperty = (key: string | number | undefined): boolean =>
       typeof key === 'string' &&
-        sensitiveProperties.includes(key.toLowerCase());
+      sensitiveProperties.includes(key.toLowerCase());
 
     const isUsernameProperty = (key: string | number | undefined): boolean =>
-      typeof key === 'string' &&
-        key.toLowerCase() === 'username';
+      typeof key === 'string' && key.toLowerCase() === 'username';
 
     return cloneDeepWith(
       data,

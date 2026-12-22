@@ -1,10 +1,9 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import * as appInsights from 'applicationinsights';
 import * as bodyParser from 'body-parser';
 import cookieParser from 'cookie-parser';
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import fs, { writeFileSync } from 'node:fs';
 
 import { ApplicationModule } from '@121-service/src/app.module';
@@ -17,12 +16,30 @@ import {
   SWAGGER_CUSTOM_JS,
 } from '@121-service/src/config';
 import { env } from '@121-service/src/env';
-import { INTERFACE_NAME_HEADER } from '@121-service/src/shared/enum/interface-names.enum';
-import { AzureLogService } from '@121-service/src/shared/services/azure-log.service';
+import { interfaceTelemetryMiddleware } from '@121-service/src/shared/middleware/interface-telemetry.middleware';
+import { reportFatalError } from '@121-service/src/telemetry-shutdown';
 import { getModuleDependencyEdges } from '@121-service/src/utils/module-dependency-graph.helper';
 import { ValidationPipeOptions } from '@121-service/src/validation-options/validation-pipe-options.const';
 
+import 'express'; // Load Express through the CommonJS instrumentation hook before Nest creates its router.
 import 'multer'; // This is import is required to prevent typing error on the MulterModule
+
+async function handleUncaughtException({
+  error,
+}: {
+  error: Error;
+}): Promise<never> {
+  console.warn('Uncaught Exception:', error);
+
+  try {
+    await reportFatalError({ error });
+  } catch (shutdownError) {
+    console.error('Failed to send fatal telemetry:', shutdownError);
+  }
+
+  // eslint-disable-next-line n/no-process-exit -- Trigger a reboot, as the app is in an unknown state.
+  process.exit(1);
+}
 
 /**
  * A visualization of module dependencies is generated using a small local
@@ -119,6 +136,8 @@ async function bootstrap(): Promise<void> {
 
   const app = await NestFactory.create(ApplicationModule);
 
+  app.use(interfaceTelemetryMiddleware);
+
   // CORS is only enabled for local development; Because the Azure App Service applies its own CORS settings 'on the outside'
   app.enableCors({
     origin: IS_DEVELOPMENT,
@@ -204,46 +223,9 @@ async function bootstrap(): Promise<void> {
     },
   );
 
-  process.on('uncaughtException', (error: Error) => {
-    console.warn('Uncaught Exception:', error);
-
-    const logService = new AzureLogService();
-    logService.logError(error, true);
-    logService.logError(new Error('Uncaught Exception: restarting'), true);
-
-    // eslint-disable-next-line n/no-process-exit -- Trigger a reboot, as the app is in an unknown state.
-    process.exit(1);
+  process.on('uncaughtException', (error) => {
+    void handleUncaughtException({ error });
   });
 }
 
 void bootstrap();
-
-if (env.APPLICATIONINSIGHTS_CONNECTION_STRING) {
-  appInsights.setup(env.APPLICATIONINSIGHTS_CONNECTION_STRING);
-  appInsights.start();
-
-  const client = appInsights.defaultClient;
-
-  // Telemetry processor to correlate requests with their origin interface
-  client.addTelemetryProcessor((envelope, contextObjects) => {
-    const telemetryType = envelope.data?.baseType;
-    const baseData = envelope.data?.baseData;
-
-    // Only touch request telemetry
-    if (telemetryType === 'RequestData' && baseData) {
-      const httpRequest = contextObjects?.http?.request;
-
-      if (httpRequest?.headers) {
-        const interfaceName = httpRequest.headers[INTERFACE_NAME_HEADER];
-
-        if (interfaceName) {
-          baseData.properties = baseData.properties || {};
-          baseData.properties.interface = interfaceName;
-        }
-      }
-    }
-
-    // IMPORTANT: Return `true` in all cases to keep the telemetry
-    return true;
-  });
-}

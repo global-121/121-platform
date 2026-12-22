@@ -1,21 +1,22 @@
 import { Injectable, NestMiddleware } from '@nestjs/common';
-import { defaultClient, TelemetryClient } from 'applicationinsights';
+import type { Logger } from '@opentelemetry/api-logs';
+import { logs } from '@opentelemetry/api-logs';
 import { NextFunction, Request, Response } from 'express';
 
 import { env } from '@121-service/src/env';
 
 @Injectable()
 export class AzureLoggerMiddleware implements NestMiddleware {
-  defaultClient: TelemetryClient;
+  telemetryLogger?: Logger;
 
   constructor() {
     if (env.APPLICATIONINSIGHTS_CONNECTION_STRING) {
-      this.defaultClient = defaultClient;
+      this.telemetryLogger = logs.getLogger('121-service');
     }
   }
 
   use(request: Request, response: Response, next: NextFunction): void {
-    if (this.defaultClient) {
+    if (this.telemetryLogger) {
       const ip = request.headers['x-forwarded-for'];
       const body = request.body;
       const { method, path: url } = request;
@@ -26,24 +27,12 @@ export class AzureLoggerMiddleware implements NestMiddleware {
           body,
         )}`;
         const responseLog = `Response: ${statusCode} ${statusMessage}`;
-        this.defaultClient.trackTrace({
-          message: `${requestLog} - ${responseLog}}`,
+        this.telemetryLogger?.emit({
+          body: `${requestLog} - ${responseLog}}`,
         });
-        this.flushLogs();
       });
     }
 
     next();
-  }
-
-  private flushLogs(): void {
-    try {
-      this.defaultClient.flush();
-    } catch (flushError) {
-      console.error(
-        'An error occurred in AzureLoggerMiddleware::flushLogs:',
-        flushError,
-      );
-    }
   }
 }

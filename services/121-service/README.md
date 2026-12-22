@@ -40,6 +40,35 @@ Make sure to update any dependencies from _within_ the Docker-container, with:
 
 ## External services
 
+### Telemetry
+
+Microsoft's OpenTelemetry distribution is used, sending telemetry to Application Insights, it is configured in: [`telemetry-bootstrap.ts`](./src/telemetry-bootstrap.ts), which is preloaded at startup before NestJS loads.
+It initializes only when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set.
+
+Any uncaught exception is logged to the console. When telemetry is configured, the service reports the error and waits up to `5` seconds for telemetry shutdown before exiting with code `1`. Without telemetry it exits without waiting.
+
+#### Finding slow queries
+
+Open **Application Insights → Logs** and run this KQL query to rank PostgreSQL statements.
+It groups calls by SQL text (`data`) rather than dependency name (`name`), so different `SELECT` statements appear separately.
+
+```kusto
+dependencies
+| where timestamp > ago(24h)
+| where type == "postgresql"
+| where isnotempty(data)
+| summarize
+    calls = count(),
+    avgMs = avg(duration),
+    p95Ms = percentile(duration, 95),
+    maxMs = max(duration),
+    totalMs = sum(duration)
+    by data
+| order by p95Ms desc
+```
+
+Sort by `maxMs` to find the slowest individual execution or `totalMs` to find statements that account for the most time across all calls.
+
 ### FSP-specific instructions
 
 For FSP-specific instructions, see the README.md in each individual FSP-folder, e.g. for [Intersolve](./src/fsp-integrations/integrations/intersolve/README.md)
