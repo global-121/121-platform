@@ -5,7 +5,13 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Request } from 'express';
 import * as jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
-import { Equal, FindOptionsWhere, In, Repository } from 'typeorm';
+import {
+  Equal,
+  FindOptionsRelations,
+  FindOptionsWhere,
+  In,
+  Repository,
+} from 'typeorm';
 
 import { IS_DEVELOPMENT } from '@121-service/src/config';
 import { DEFAULT_DISPLAY_NAME } from '@121-service/src/emails/emails.const';
@@ -13,6 +19,7 @@ import { env } from '@121-service/src/env';
 import { AssignedAccessGroupResult } from '@121-service/src/programs/access-group-levels/interfaces/assigned-access-group-result.interface';
 import { ProgramEntity } from '@121-service/src/programs/entities/program.entity';
 import { AccessGroupLevelAssignment } from '@121-service/src/programs/program-aidworker-assignments/interfaces/access-group-level-assignment.interface';
+import { ProgramAidworkerAssignmentEntity } from '@121-service/src/programs/program-aidworker-assignments/program-aidworker-assignment.entity';
 import { ProgramAidworkerAssignmentRepository } from '@121-service/src/programs/program-aidworker-assignments/program-aidworker-assignment.repository';
 import { CookieNames } from '@121-service/src/shared/enum/cookie.enums';
 import {
@@ -55,6 +62,8 @@ import { DefaultUserRole } from '@121-service/src/user/enum/user-role.enum';
 import { UserType } from '@121-service/src/user/enum/user-type-enum';
 import { CreateMachineUserParams } from '@121-service/src/user/interfaces/create-machine-user-params.interface';
 import { CreateMachineUserResult } from '@121-service/src/user/interfaces/create-machine-user-result.interface';
+import { GetPermittedProgramAccessParams } from '@121-service/src/user/interfaces/get-permitted-program-access-params.interface';
+import { GetPermittedProgramAccessResult } from '@121-service/src/user/interfaces/get-permitted-program-access-result.interface';
 import { UserData, UserRO } from '@121-service/src/user/user.interface';
 import { UserAccessGroupAssignmentsService } from '@121-service/src/user/user-access-group-assignments/user-access-group-assignments.service';
 import { UserApiKeyEntity } from '@121-service/src/user/user-api-keys/user-api-key.entity';
@@ -304,6 +313,55 @@ export class UserService {
     programId: string | number,
     userId: number,
   ): Promise<boolean> {
+    const programAssignment = await this.getProgramAssignmentIfPermitted({
+      permissions,
+      programId,
+      userId,
+      relations: { roles: { permissions: true } },
+    });
+
+    return programAssignment !== null;
+  }
+
+  public async getPermittedProgramAccess({
+    permissions,
+    programId,
+    userId,
+  }: GetPermittedProgramAccessParams): Promise<GetPermittedProgramAccessResult | null> {
+    const programAssignment = await this.getProgramAssignmentIfPermitted({
+      permissions,
+      programId,
+      userId,
+      relations: {
+        roles: { permissions: true },
+        accessGroups: { accessGroupLevel: true },
+      },
+    });
+    if (!programAssignment) {
+      return null;
+    }
+
+    return {
+      scope: programAssignment.scope,
+      accessGroups:
+        this.userAccessGroupAssignmentsService.getAccessGroupsForUser({
+          programAssignments: [programAssignment],
+          programId: programAssignment.programId,
+        }),
+    };
+  }
+
+  private async getProgramAssignmentIfPermitted({
+    permissions,
+    programId,
+    userId,
+    relations,
+  }: {
+    permissions: PermissionEnum[];
+    programId: string | number;
+    userId: number;
+    relations: FindOptionsRelations<ProgramAidworkerAssignmentEntity>;
+  }): Promise<ProgramAidworkerAssignmentEntity | null> {
     // if programId is not a number then it is not a programId so a user does not have access
     const numericProgramId = Number(programId);
 
@@ -312,7 +370,7 @@ export class UserService {
       !permissions ||
       permissions.length === 0
     ) {
-      return false;
+      return null;
     }
 
     const requiredPermissions = new Set(permissions);
@@ -322,22 +380,22 @@ export class UserService {
         userId: Equal(userId),
         programId: Equal(numericProgramId),
       },
-      relations: { roles: { permissions: true } },
+      relations,
     });
     if (!programAssignment) {
-      return false;
+      return null;
     }
 
     for (const role of programAssignment.roles ?? []) {
       for (const permission of role.permissions ?? []) {
         requiredPermissions.delete(permission.name);
         if (requiredPermissions.size === 0) {
-          return true;
+          return programAssignment;
         }
       }
     }
 
-    return false;
+    return null;
   }
 
   public async getUserRoles(): Promise<UserRoleResponseDTO[]> {

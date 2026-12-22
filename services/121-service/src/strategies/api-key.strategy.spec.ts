@@ -35,7 +35,7 @@ describe('ApiKeyStrategy', () => {
   let strategy: ApiKeyStrategy;
   const userService = {
     getUserAccessByApiKey: jest.fn(),
-    canActivate: jest.fn(),
+    getPermittedProgramAccess: jest.fn(),
     getScopeForUser: jest.fn(),
   };
 
@@ -102,7 +102,10 @@ describe('ApiKeyStrategy', () => {
 
   it('authenticates a machine user with its scope and access groups of the program', async () => {
     // Arrange
-    userService.canActivate.mockResolvedValue(true);
+    userService.getPermittedProgramAccess.mockResolvedValue({
+      scope: 'scope',
+      accessGroups,
+    });
 
     // Act
     const result = await authenticate({

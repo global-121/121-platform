@@ -16,8 +16,8 @@ import {
   InterfaceNames,
 } from '@121-service/src/shared/enum/interface-names.enum';
 import {
-  getProgramAccessOfUserOrThrow,
-  throwIfNotAuthorizedForEndpoint,
+  getPermittedProgramAccessOrThrow,
+  getProgramAccessOfUser,
 } from '@121-service/src/strategies/endpoint-access.helper';
 import { UserType } from '@121-service/src/user/enum/user-type-enum';
 import { UserRequestData } from '@121-service/src/user/user.interface';
@@ -82,7 +82,7 @@ export class CookieJwtStrategy
 
     const programId: string | undefined = request.params.programId;
 
-    await throwIfNotAuthorizedForEndpoint({
+    const permittedProgramAccess = await getPermittedProgramAccessOrThrow({
       authParams,
       programId,
       userId: payload.id,
@@ -103,14 +103,14 @@ export class CookieJwtStrategy
       username,
       exp: payload.exp,
       admin: payload.admin,
-      ...getProgramAccessOfUserOrThrow({
-        authParams,
-        user,
-        programId,
-        userService: this.userService,
-        userAccessGroupAssignmentsService:
-          this.userAccessGroupAssignmentsService,
-      }),
+      ...(permittedProgramAccess ??
+        getProgramAccessOfUser({
+          user,
+          programId,
+          userService: this.userService,
+          userAccessGroupAssignmentsService:
+            this.userAccessGroupAssignmentsService,
+        })),
       isOrganizationAdmin: payload.isOrganizationAdmin,
     };
     return userToken;

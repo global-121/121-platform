@@ -9,8 +9,8 @@ import { PassportStrategy } from '@nestjs/passport';
 
 import { API_KEY_HEADER_NAME } from '@121-service/src/strategies/api-key-header-name.const';
 import {
-  getProgramAccessOfUserOrThrow,
-  throwIfNotAuthorizedForEndpoint,
+  getPermittedProgramAccessOrThrow,
+  getProgramAccessOfUser,
 } from '@121-service/src/strategies/endpoint-access.helper';
 import { HeaderApiKeyPassportStrategy } from '@121-service/src/strategies/header-api-key.passport-strategy';
 import { AuthenticatingUserRequest } from '@121-service/src/strategies/interfaces/authenticating-user-request.interface';
@@ -52,7 +52,7 @@ export class ApiKeyStrategy
     const authParams = request.authenticationParameters;
     const programId = request.params.programId;
 
-    await throwIfNotAuthorizedForEndpoint({
+    const permittedProgramAccess = await getPermittedProgramAccessOrThrow({
       authParams,
       programId,
       userId: user.id,
@@ -66,14 +66,14 @@ export class ApiKeyStrategy
       username: user.username,
       admin: user.admin,
       isOrganizationAdmin: user.isOrganizationAdmin,
-      ...getProgramAccessOfUserOrThrow({
-        authParams,
-        user,
-        programId,
-        userService: this.userService,
-        userAccessGroupAssignmentsService:
-          this.userAccessGroupAssignmentsService,
-      }),
+      ...(permittedProgramAccess ??
+        getProgramAccessOfUser({
+          user,
+          programId,
+          userService: this.userService,
+          userAccessGroupAssignmentsService:
+            this.userAccessGroupAssignmentsService,
+        })),
     };
   }
 }

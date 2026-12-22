@@ -62,6 +62,7 @@ describe('UserService', () => {
             validateAndResolveAccessGroups: jest.fn(),
             replaceAccessGroups: jest.fn(),
             getAccessGroupsOfAssignment: jest.fn().mockResolvedValue([]),
+            getAccessGroupsForUser: jest.fn(),
             getAccessGroupsByAssignmentId: jest.fn().mockResolvedValue(new Map()),
           },
         },
@@ -771,6 +772,60 @@ describe('UserService', () => {
           userId,
         ),
       ).resolves.toBe(true);
+    });
+  });
+
+  describe('getPermittedProgramAccess', () => {
+    const userId = 123;
+    const programId = 456;
+    const permissions = [PermissionEnum.PaymentREAD];
+    const accessGroups = [
+      {
+        accessGroupLevelId: 3,
+        programRegistrationAttributeId: 7,
+        value: 'haarlem',
+      },
+    ];
+
+    it('should return the scope and access groups of the program assignment that has the permissions', async () => {
+      // Arrange
+      jest.spyOn(assignmentRepository, 'findOne').mockResolvedValue({
+        programId,
+        scope: 'kisumu',
+        roles: [{ permissions: [{ name: PermissionEnum.PaymentREAD }] }],
+      } as ProgramAidworkerAssignmentEntity);
+      userAccessGroupAssignmentsService.getAccessGroupsForUser.mockReturnValue(
+        accessGroups,
+      );
+
+      // Act
+      const result = await service.getPermittedProgramAccess({
+        permissions,
+        programId,
+        userId,
+      });
+
+      // Assert
+      expect(result).toEqual({ scope: 'kisumu', accessGroups });
+    });
+
+    it('should return null when the program assignment does not have the permissions', async () => {
+      // Arrange
+      jest.spyOn(assignmentRepository, 'findOne').mockResolvedValue({
+        programId,
+        scope: 'kisumu',
+        roles: [{ permissions: [{ name: PermissionEnum.PaymentCREATE }] }],
+      } as ProgramAidworkerAssignmentEntity);
+
+      // Act
+      const result = await service.getPermittedProgramAccess({
+        permissions,
+        programId,
+        userId,
+      });
+
+      // Assert
+      expect(result).toBeNull();
     });
   });
 
