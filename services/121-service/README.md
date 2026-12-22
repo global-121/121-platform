@@ -46,6 +46,12 @@ The compiled [telemetry bootstrap](./src/telemetry-bootstrap.ts) is preloaded in
 It initializes Microsoft's OpenTelemetry distribution only when the validated `APPLICATIONINSIGHTS_CONNECTION_STRING` is configured.
 Automatic instrumentation and the service's custom logs and events are exported to the associated Application Insights resource.
 
+The Microsoft distribution enables HTTP instrumentation explicitly and filters its own Azure Monitor export requests.
+Register only the Express plugin separately; a second HTTP instrumentation instance can replace that filter.
+Live Metrics is disabled while the QuickPulse response parsing issue persists. Regular telemetry remains enabled.
+
+An uncaught exception is logged to the console. When telemetry is configured, the service reports the error and waits up to five seconds for telemetry shutdown before exiting with code 1. Without telemetry it exits with code 1 without waiting.
+
 For matched routes, Application Insights uses the HTTP method and Express route template for both `name` and `operation_Name` (for example, `GET /api/health/health`).
 Route parameters stay as placeholders, and query strings are excluded from the name. Unmatched requests can still have a method-only name.
 The `x-121-interface` request header is recorded separately as `customDimensions.interface`.

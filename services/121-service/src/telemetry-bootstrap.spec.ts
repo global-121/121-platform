@@ -36,12 +36,17 @@ describe('API telemetry startup', () => {
 
     // Assert
     expect(mockUseMicrosoftOpenTelemetry).toHaveBeenCalledTimes(1);
-    expect(mockUseMicrosoftOpenTelemetry).toHaveBeenCalledWith({
-      azureMonitor: {
-        azureMonitorExporterOptions: { connectionString },
-        enableLiveMetrics: false,
-      },
-    });
+    expect(mockUseMicrosoftOpenTelemetry).toHaveBeenCalledWith(
+      expect.objectContaining({
+        instrumentationOptions: expect.objectContaining({
+          http: { enabled: true },
+        }),
+        azureMonitor: expect.objectContaining({
+          azureMonitorExporterOptions: { connectionString },
+          enableLiveMetrics: false,
+        }),
+      }),
+    );
     expect(ExpressInstrumentation).toHaveBeenCalledWith({
       ignoreLayersType: expect.arrayContaining([
         'router',

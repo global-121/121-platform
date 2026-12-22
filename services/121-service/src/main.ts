@@ -1,4 +1,3 @@
-import { shutdownMicrosoftOpenTelemetry } from '@microsoft/opentelemetry';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -18,42 +17,28 @@ import {
 } from '@121-service/src/config';
 import { env } from '@121-service/src/env';
 import { interfaceTelemetryMiddleware } from '@121-service/src/shared/middleware/interface-telemetry.middleware';
-import { AzureLogService } from '@121-service/src/shared/services/azure-log.service';
+import { reportFatalError } from '@121-service/src/telemetry-shutdown';
 import { getModuleDependencyEdges } from '@121-service/src/utils/module-dependency-graph.helper';
 import { ValidationPipeOptions } from '@121-service/src/validation-options/validation-pipe-options.const';
 
 import 'express'; // Load Express through the CommonJS instrumentation hook before Nest creates its router.
 import 'multer'; // This is import is required to prevent typing error on the MulterModule
 
-const TELEMETRY_SHUTDOWN_TIMEOUT_MS = 5_000;
-
-function shutdownTelemetryAndExit(): void {
-  void Promise.race([
-    shutdownMicrosoftOpenTelemetry(),
-    new Promise<void>((resolve) => {
-      setTimeout(resolve, TELEMETRY_SHUTDOWN_TIMEOUT_MS);
-    }),
-  ])
-    .catch((shutdownError) => {
-      console.error(
-        'An error occurred while shutting down OpenTelemetry:',
-        shutdownError,
-      );
-    })
-    .finally(() => {
-      // eslint-disable-next-line n/no-process-exit -- Trigger a reboot, as the app is in an unknown state.
-      process.exit(1);
-    });
-}
-
-function handleUncaughtException(error: Error): void {
+async function handleUncaughtException({
+  error,
+}: {
+  error: Error;
+}): Promise<never> {
   console.warn('Uncaught Exception:', error);
 
-  const logService = new AzureLogService();
-  logService.logError(error, true);
-  logService.logError(new Error('Uncaught Exception: restarting'), true);
+  try {
+    await reportFatalError({ error });
+  } catch (shutdownError) {
+    console.error('Failed to send fatal telemetry:', shutdownError);
+  }
 
-  shutdownTelemetryAndExit();
+  // eslint-disable-next-line n/no-process-exit -- Trigger a reboot, as the app is in an unknown state.
+  process.exit(1);
 }
 
 /**
@@ -238,7 +223,9 @@ async function bootstrap(): Promise<void> {
     },
   );
 
-  process.on('uncaughtException', handleUncaughtException);
+  process.on('uncaughtException', (error) => {
+    void handleUncaughtException({ error });
+  });
 }
 
 void bootstrap();
