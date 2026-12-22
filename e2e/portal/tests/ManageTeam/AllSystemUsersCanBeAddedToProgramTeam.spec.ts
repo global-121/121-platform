@@ -2,14 +2,16 @@ import { ProgramSettingsRoutes } from '@121-portal/app/app-routes.const';
 import { SeedScript } from '@121-service/src/scripts/enum/seed-script.enum';
 import {
   getAccessToken,
+  getServer,
   removeProgramAssignment,
 } from '@121-service/test/helpers/utility.helper';
 
 import { customSharedFixture as test } from '@121-e2e/portal/fixtures/fixture';
 
+const machineUsername = 'espo-connector';
 const expectedAssignedUsers = ['admin@example.org'];
 const expectedAvailablesystemUsers = [
-  'espo-connector',
+  machineUsername,
   'program-admin@example.org',
   'view-user@example.org',
   'kobo+registration_country@example.org',
@@ -33,6 +35,10 @@ test.beforeEach(async ({ resetDBAndSeedRegistrations }) => {
   for (let userId = 2; userId <= 10; userId++) {
     await removeProgramAssignment(programIdWesteros, userId, accessToken);
   }
+  await getServer()
+    .post('/users/machine-users')
+    .set('Cookie', [accessToken])
+    .send({ username: machineUsername });
 });
 
 test('All system-users are available to be added to a "program team"', async ({
