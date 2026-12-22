@@ -66,14 +66,11 @@ export function getProgramAccessOfUserOrThrow({
     return { scope: '', accessGroups: [] };
   }
 
-  // The permissions are checked with a separate query than the one that loaded the user, so its assignment can be added or removed in between.
-  // Without the assignment, the scope and access groups would be empty, which means unrestricted access to the program.
-  const isAssignedToProgram = user.programAssignments.some(
-    (programAssignment) => programAssignment.programId === Number(programId),
-  );
-  if (authParams.permissions && !isAssignedToProgram) {
-    throw new HttpException('Forbidden', HttpStatus.FORBIDDEN);
-  }
+  throwIfProgramAccessWouldBeUnrestrictedByMissingAssignment({
+    authParams,
+    user,
+    programId,
+  });
 
   return {
     scope: userService.getScopeForUser(user, Number(programId)),
@@ -82,4 +79,21 @@ export function getProgramAccessOfUserOrThrow({
       programId,
     }),
   };
+}
+
+function throwIfProgramAccessWouldBeUnrestrictedByMissingAssignment({
+  authParams,
+  user,
+  programId,
+}: {
+  authParams: AuthenticatedUserParameters;
+  user: Pick<UserAccess, 'programAssignments'>;
+  programId: string;
+}): void {
+  const isAssignedToProgram = user.programAssignments.some(
+    (programAssignment) => programAssignment.programId === Number(programId),
+  );
+  if (authParams.permissions && !isAssignedToProgram) {
+    throw new HttpException('Forbidden', HttpStatus.FORBIDDEN);
+  }
 }
