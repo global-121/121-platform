@@ -5,6 +5,7 @@ import { Test } from '@nestjs/testing';
 
 import { AuthenticatedUserParameters } from '@121-service/src/guards/authenticated-user.decorator';
 import { CookieJwtStrategy } from '@121-service/src/strategies/cookie-jwt.strategy';
+import { PermissionEnum } from '@121-service/src/user/enum/permission.enum';
 import { UserType } from '@121-service/src/user/enum/user-type-enum';
 import { UserRequestData } from '@121-service/src/user/user.interface';
 import { UserAccess, UserService } from '@121-service/src/user/user.service';
@@ -55,6 +56,7 @@ describe('CookieJwtStrategy', () => {
 
     userService = {
       findUserAccessByUsernameOrThrow: jest.fn().mockResolvedValue(user),
+      getPermittedProgramAccess: jest.fn(),
       getScopeForUser: jest.fn(),
     } as unknown as jest.Mocked<UserService>;
     userAccessGroupAssignmentsService = {
@@ -107,6 +109,37 @@ describe('CookieJwtStrategy', () => {
       accessGroups,
       isOrganizationAdmin: payload.isOrganizationAdmin,
     });
+  });
+
+  it('should return the scope and access groups of the assignment that the permissions are checked on, not those loaded with the user', async () => {
+    // Arrange
+    const permittedProgramAccess = {
+      scope: 'permitted-scope',
+      accessGroups: [
+        {
+          accessGroupLevelId: 3,
+          programRegistrationAttributeId: 7,
+          value: 'kisumu',
+        },
+      ],
+    };
+    userService.getPermittedProgramAccess.mockResolvedValue(
+      permittedProgramAccess,
+    );
+    userService.getScopeForUser.mockReturnValue('scope-loaded-with-user');
+    const request = {
+      params: { programId: '123' },
+      authenticationParameters: {
+        isGuarded: true,
+        permissions: [PermissionEnum.RegistrationREAD],
+      } as AuthenticatedUserParameters,
+    };
+
+    // Act
+    const result = await strategy.validate(request, payload);
+
+    // Assert
+    expect(result).toMatchObject(permittedProgramAccess);
   });
 
   it('should return an empty scope and no access groups when no programId is provided', async () => {

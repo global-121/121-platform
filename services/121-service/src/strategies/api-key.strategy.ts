@@ -9,8 +9,8 @@ import { PassportStrategy } from '@nestjs/passport';
 
 import { API_KEY_HEADER_NAME } from '@121-service/src/strategies/api-key-header-name.const';
 import {
+  getPermittedProgramAccessOrThrow,
   getProgramAccessOfUser,
-  throwIfNotAuthorizedForEndpoint,
 } from '@121-service/src/strategies/endpoint-access.helper';
 import { HeaderApiKeyPassportStrategy } from '@121-service/src/strategies/header-api-key.passport-strategy';
 import { AuthenticatingUserRequest } from '@121-service/src/strategies/interfaces/authenticating-user-request.interface';
@@ -49,10 +49,11 @@ export class ApiKeyStrategy
       throw new HttpException('Unauthorized', HttpStatus.UNAUTHORIZED);
     }
 
+    const authParams = request.authenticationParameters;
     const programId = request.params.programId;
 
-    await throwIfNotAuthorizedForEndpoint({
-      authParams: request.authenticationParameters,
+    const permittedProgramAccess = await getPermittedProgramAccessOrThrow({
+      authParams,
       programId,
       userId: user.id,
       isAdmin: user.admin,
@@ -65,13 +66,14 @@ export class ApiKeyStrategy
       username: user.username,
       admin: user.admin,
       isOrganizationAdmin: user.isOrganizationAdmin,
-      ...getProgramAccessOfUser({
-        user,
-        programId,
-        userService: this.userService,
-        userAccessGroupAssignmentsService:
-          this.userAccessGroupAssignmentsService,
-      }),
+      ...(permittedProgramAccess ??
+        getProgramAccessOfUser({
+          user,
+          programId,
+          userService: this.userService,
+          userAccessGroupAssignmentsService:
+            this.userAccessGroupAssignmentsService,
+        })),
     };
   }
 }

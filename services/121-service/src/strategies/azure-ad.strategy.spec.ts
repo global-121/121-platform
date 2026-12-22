@@ -35,7 +35,7 @@ describe('AzureAdStrategy', () => {
     userService = {
       findUserAccessByUsernameOrThrow: jest.fn(),
       updateUser: jest.fn(),
-      canActivate: jest.fn(),
+      getPermittedProgramAccess: jest.fn(),
       getScopeForUser: jest.fn(),
     } as any;
 
@@ -273,7 +273,7 @@ describe('AzureAdStrategy', () => {
         );
       });
 
-      it('should check permissions and allow access when user has permission', async () => {
+      it('should allow access with the scope and access groups of the assignment that the permissions are checked on, not those loaded with the user', async () => {
         const requestWithPermissions = {
           ...mockRequest,
           authenticationParameters: {
@@ -281,11 +281,21 @@ describe('AzureAdStrategy', () => {
             permissions: [PermissionEnum.ProgramUPDATE],
           } as AuthenticatedUserParameters,
         };
+        const permittedAccessGroups = [
+          {
+            accessGroupLevelId: 3,
+            programRegistrationAttributeId: 7,
+            value: 'haarlem',
+          },
+        ];
 
         const mockUser = createMockUser();
         userService.findUserAccessByUsernameOrThrow.mockResolvedValue(mockUser);
-        userService.canActivate.mockResolvedValue(true);
-        userService.getScopeForUser.mockReturnValue('test-scope');
+        userService.getScopeForUser.mockReturnValue('scope-loaded-with-user');
+        userService.getPermittedProgramAccess.mockResolvedValue({
+          scope: 'permitted-scope',
+          accessGroups: permittedAccessGroups,
+        });
 
         const result = await strategy.validate(
           requestWithPermissions,
@@ -297,8 +307,8 @@ describe('AzureAdStrategy', () => {
           username: 'test@example.com',
           exp: mockPayload.exp,
           admin: false,
-          scope: 'test-scope',
-          accessGroups: [],
+          scope: 'permitted-scope',
+          accessGroups: permittedAccessGroups,
           isOrganizationAdmin: mockPayload.isOrganizationAdmin,
         });
       });
@@ -314,7 +324,7 @@ describe('AzureAdStrategy', () => {
 
         const mockUser = createMockUser();
         userService.findUserAccessByUsernameOrThrow.mockResolvedValue(mockUser);
-        userService.canActivate.mockResolvedValue(false);
+        userService.getPermittedProgramAccess.mockResolvedValue(null);
 
         await expect(
           strategy.validate(requestWithPermissions, mockPayload),

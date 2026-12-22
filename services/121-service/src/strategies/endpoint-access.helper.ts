@@ -5,7 +5,9 @@ import { UserRequestData } from '@121-service/src/user/user.interface';
 import { UserAccess, UserService } from '@121-service/src/user/user.service';
 import { UserAccessGroupAssignmentsService } from '@121-service/src/user/user-access-group-assignments/user-access-group-assignments.service';
 
-export async function throwIfNotAuthorizedForEndpoint({
+type ProgramAccess = Pick<UserRequestData, 'scope' | 'accessGroups'>;
+
+export async function getPermittedProgramAccessOrThrow({
   authParams,
   programId,
   userId,
@@ -18,8 +20,8 @@ export async function throwIfNotAuthorizedForEndpoint({
   userId: number;
   isAdmin: boolean;
   isOrganizationAdmin: boolean;
-  userService: Pick<UserService, 'canActivate'>;
-}): Promise<void> {
+  userService: Pick<UserService, 'getPermittedProgramAccess'>;
+}): Promise<ProgramAccess | undefined> {
   if (authParams.permissions) {
     if (!programId) {
       throw new HttpException(
@@ -27,14 +29,15 @@ export async function throwIfNotAuthorizedForEndpoint({
         HttpStatus.BAD_REQUEST,
       );
     }
-    const hasPermission = await userService.canActivate(
-      authParams.permissions,
+    const permittedProgramAccess = await userService.getPermittedProgramAccess({
+      permissions: authParams.permissions,
       programId,
       userId,
-    );
-    if (!hasPermission) {
+    });
+    if (!permittedProgramAccess) {
       throw new HttpException('Forbidden', HttpStatus.FORBIDDEN);
     }
+    return permittedProgramAccess;
   } else if (authParams.isAdmin) {
     if (!isAdmin) {
       throw new HttpException('Forbidden', HttpStatus.FORBIDDEN);
@@ -59,7 +62,7 @@ export function getProgramAccessOfUser({
     UserAccessGroupAssignmentsService,
     'getAccessGroupsForUser'
   >;
-}): Pick<UserRequestData, 'scope' | 'accessGroups'> {
+}): ProgramAccess {
   if (!programId) {
     return { scope: '', accessGroups: [] };
   }

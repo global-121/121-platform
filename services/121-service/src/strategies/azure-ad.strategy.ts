@@ -12,8 +12,8 @@ import { BearerStrategy } from 'passport-azure-ad';
 import { env } from '@121-service/src/env';
 import { AuthenticatedUserParameters } from '@121-service/src/guards/authenticated-user.decorator';
 import {
+  getPermittedProgramAccessOrThrow,
   getProgramAccessOfUser,
-  throwIfNotAuthorizedForEndpoint,
 } from '@121-service/src/strategies/endpoint-access.helper';
 import { UserType } from '@121-service/src/user/enum/user-type-enum';
 import { UserRequestData } from '@121-service/src/user/user.interface';
@@ -136,7 +136,7 @@ export class AzureAdStrategy
 
     const programId: string | undefined = request.params.programId;
 
-    await throwIfNotAuthorizedForEndpoint({
+    const permittedProgramAccess = await getPermittedProgramAccessOrThrow({
       authParams,
       programId,
       userId: user.id,
@@ -150,13 +150,14 @@ export class AzureAdStrategy
       username: user.username,
       exp: payload.exp,
       admin: user.admin,
-      ...getProgramAccessOfUser({
-        user,
-        programId,
-        userService: this.userService,
-        userAccessGroupAssignmentsService:
-          this.userAccessGroupAssignmentsService,
-      }),
+      ...(permittedProgramAccess ??
+        getProgramAccessOfUser({
+          user,
+          programId,
+          userService: this.userService,
+          userAccessGroupAssignmentsService:
+            this.userAccessGroupAssignmentsService,
+        })),
       isOrganizationAdmin: payload.isOrganizationAdmin,
     };
     return userToken;
