@@ -39,7 +39,7 @@ describe('API telemetry startup', () => {
     expect(mockUseMicrosoftOpenTelemetry).toHaveBeenCalledWith({
       azureMonitor: {
         azureMonitorExporterOptions: { connectionString },
-        enableLiveMetrics: true,
+        enableLiveMetrics: false,
       },
     });
     expect(ExpressInstrumentation).toHaveBeenCalledWith({
