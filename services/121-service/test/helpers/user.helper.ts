@@ -1,7 +1,14 @@
+import { HttpStatus } from '@nestjs/common';
 import * as request from 'supertest';
 
 import { AssignedAccessGroupDto } from '@121-service/src/user/dto/assigned-access-group.dto';
-import { getServer } from '@121-service/test/helpers/utility.helper';
+import {
+  createUser,
+  generateUniqueTestId,
+  getAccessToken,
+  getServer,
+  setUserPassword,
+} from '@121-service/test/helpers/utility.helper';
 
 export async function getUserRoles(
   accessToken: string,
@@ -136,4 +143,37 @@ export async function updateUser({
       isOrganizationAdmin,
       displayName,
     });
+}
+
+export async function getAccessTokenOrganizationAdmin({
+  adminAccessToken,
+}: {
+  adminAccessToken: string;
+}): Promise<string> {
+  const uniqueId = generateUniqueTestId();
+  const username = `organization_admin_${uniqueId}@example.org`;
+  const password = `organization_admin_${uniqueId}_password`;
+
+  await createUser({
+    username,
+    displayName: 'Organization Admin',
+    adminAccessToken,
+  });
+  const { id: userId } = await setUserPassword({
+    username,
+    newPassword: password,
+    adminAccessToken,
+  });
+  const updateUserResponse = await updateUser({
+    userId,
+    isOrganizationAdmin: true,
+    accessToken: adminAccessToken,
+  });
+  if (updateUserResponse.status !== HttpStatus.OK) {
+    throw new Error(
+      `Failed to make user organization admin: ${updateUserResponse.status} - ${JSON.stringify(updateUserResponse.body)}`,
+    );
+  }
+
+  return await getAccessToken(username, password);
 }

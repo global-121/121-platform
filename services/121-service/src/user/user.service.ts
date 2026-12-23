@@ -55,6 +55,7 @@ import { DefaultUserRole } from '@121-service/src/user/enum/user-role.enum';
 import { UserType } from '@121-service/src/user/enum/user-type-enum';
 import { CreateMachineUserParams } from '@121-service/src/user/interfaces/create-machine-user-params.interface';
 import { CreateMachineUserResult } from '@121-service/src/user/interfaces/create-machine-user-result.interface';
+import { CreateUserParams } from '@121-service/src/user/interfaces/create-user-params.interface';
 import { UserData, UserRO } from '@121-service/src/user/user.interface';
 import { UserAccessGroupAssignmentsService } from '@121-service/src/user/user-access-group-assignments/user-access-group-assignments.service';
 import { UserApiKeyEntity } from '@121-service/src/user/user-api-keys/user-api-key.entity';
@@ -540,12 +541,12 @@ export class UserService {
     for (const user of createUsersDto.users) {
       const password = this.generateStrongPassword();
 
-      const userEntity = await this.create(
-        user.username,
-        user.displayName,
+      const userEntity = await this.create({
+        username: user.username,
+        displayName: user.displayName,
         password,
-        UserType.aidWorker,
-      );
+        userType: UserType.aidWorker,
+      });
 
       if (!userEntity.username) {
         throw new Error('username is missing');
@@ -571,14 +572,12 @@ export class UserService {
     createdByUserId,
   }: CreateMachineUserParams): Promise<CreateMachineUserResult> {
     const { apiKey, hashedApiKey } = this.userApiKeysService.generateApiKey();
-    const userEntity = await this.create(
+    const userEntity = await this.create({
       username,
-      null,
-      this.generateStrongPassword(),
-      UserType.machine,
-      false,
+      password: this.generateStrongPassword(),
+      userType: UserType.machine,
       hashedApiKey,
-    );
+    });
     this.azureLogService.trackEvent({
       name: MachineUserAuditEventName.created,
       properties: {
@@ -594,14 +593,14 @@ export class UserService {
     };
   }
 
-  public async create(
-    username: string,
-    displayName: string | null,
-    password: string,
-    userType: UserType,
+  public async create({
+    username,
+    displayName,
+    password,
+    userType,
     isEntraUser = false,
-    hashedApiKey?: string,
-  ): Promise<UserEntity> {
+    hashedApiKey,
+  }: CreateUserParams): Promise<UserEntity> {
     username = username.toLowerCase();
     // check uniqueness of email
     const qb = this.userRepository

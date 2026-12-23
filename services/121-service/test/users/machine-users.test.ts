@@ -7,6 +7,7 @@ import { ORMConfig } from '@121-service/src/ormconfig';
 import { ProgramAttachmentEntity } from '@121-service/src/programs/program-attachments/program-attachment.entity';
 import { SeedScript } from '@121-service/src/scripts/enum/seed-script.enum';
 import { UserApiKeyEntity } from '@121-service/src/user/user-api-keys/user-api-key.entity';
+import { getAccessTokenOrganizationAdmin } from '@121-service/test/helpers/user.helper';
 import {
   getAccessToken,
   getServer,
@@ -19,10 +20,16 @@ describe('/ Machine users', () => {
   let dataSource: DataSource;
   let accessToken: string;
 
-  const createMachineUser = async ({ username }: { username: string }) =>
+  const createMachineUser = async ({
+    username,
+    creatorAccessToken = accessToken,
+  }: {
+    username: string;
+    creatorAccessToken?: string;
+  }) =>
     await getServer()
       .post('/users/machine-users')
-      .set('Cookie', [accessToken])
+      .set('Cookie', [creatorAccessToken])
       .send({ username });
 
   const deleteUser = async ({ userId }: { userId: number }) =>
@@ -85,6 +92,32 @@ describe('/ Machine users', () => {
 
       // Assert
       expect(response.status).toBe(HttpStatus.BAD_REQUEST);
+    });
+
+    it('rejects a username with characters that are not allowed', async () => {
+      // Act
+      const response = await createMachineUser({
+        username: 'machine-user@example.org',
+      });
+
+      // Assert
+      expect(response.status).toBe(HttpStatus.BAD_REQUEST);
+    });
+
+    it('is forbidden for an organization admin who is not an admin', async () => {
+      // Arrange
+      const creatorAccessToken = await getAccessTokenOrganizationAdmin({
+        adminAccessToken: accessToken,
+      });
+
+      // Act
+      const response = await createMachineUser({
+        username: 'forbidden-machine-user',
+        creatorAccessToken,
+      });
+
+      // Assert
+      expect(response.status).toBe(HttpStatus.FORBIDDEN);
     });
   });
 
