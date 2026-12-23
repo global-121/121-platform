@@ -11,6 +11,11 @@ import { BearerStrategy } from 'passport-azure-ad';
 
 import { env } from '@121-service/src/env';
 import { AuthenticatedUserParameters } from '@121-service/src/guards/authenticated-user.decorator';
+import {
+  getProgramAccessOfUser,
+  throwIfNotAuthorizedForEndpoint,
+} from '@121-service/src/strategies/endpoint-access.helper';
+import { UserType } from '@121-service/src/user/enum/user-type-enum';
 import { UserRequestData } from '@121-service/src/user/user.interface';
 import { UserAccess, UserService } from '@121-service/src/user/user.service';
 import { UserAccessGroupAssignmentsService } from '@121-service/src/user/user-access-group-assignments/user-access-group-assignments.service';
@@ -98,6 +103,9 @@ export class AzureAdStrategy
       user = await this.userService.findUserAccessByUsernameOrThrow({
         username,
       });
+      if (user.userType !== UserType.aidWorker) {
+        throw new UnauthorizedException();
+      }
 
       if (!user.isEntraUser) {
         await this.userService.updateUser({
@@ -126,45 +134,29 @@ export class AzureAdStrategy
       );
     }
 
-    if (authParams.permissions) {
-      if (!request.params.programId) {
-        throw new HttpException(
-          'Endpoint is missing programId parameter',
-          HttpStatus.BAD_REQUEST,
-        );
-      }
-      const hasPermission = await this.userService.canActivate(
-        authParams.permissions,
-        request.params.programId,
-        user.id,
-      );
-      if (!hasPermission) {
-        throw new HttpException('Forbidden', HttpStatus.FORBIDDEN);
-      }
-    } else if (authParams.isAdmin) {
-      if (!user.admin) {
-        throw new HttpException('Forbidden', HttpStatus.FORBIDDEN);
-      }
-    } else if (authParams.isOrganizationAdmin) {
-      if (!user.isOrganizationAdmin) {
-        throw new HttpException('Forbidden', HttpStatus.FORBIDDEN);
-      }
-    }
+    const programId: string | undefined = request.params.programId;
+
+    await throwIfNotAuthorizedForEndpoint({
+      authParams,
+      programId,
+      userId: user.id,
+      isAdmin: user.admin,
+      isOrganizationAdmin: user.isOrganizationAdmin,
+      userService: this.userService,
+    });
 
     const userToken: UserRequestData = {
       id: user.id,
       username: user.username,
       exp: payload.exp,
       admin: user.admin,
-      scope: request.params.programId
-        ? this.userService.getScopeForUser(user, request.params.programId)
-        : '',
-      accessGroups: request.params.programId
-        ? this.userAccessGroupAssignmentsService.getAccessGroupsForUser({
-            programAssignments: user.programAssignments,
-            programId: request.params.programId,
-          })
-        : [],
+      ...getProgramAccessOfUser({
+        user,
+        programId,
+        userService: this.userService,
+        userAccessGroupAssignmentsService:
+          this.userAccessGroupAssignmentsService,
+      }),
       isOrganizationAdmin: payload.isOrganizationAdmin,
     };
     return userToken;

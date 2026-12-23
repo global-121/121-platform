@@ -7,6 +7,7 @@ import { AuthenticatedUserParameters } from '@121-service/src/guards/authenticat
 import { AzureAdStrategy } from '@121-service/src/strategies/azure-ad.strategy';
 import { UserEntity } from '@121-service/src/user/entities/user.entity';
 import { PermissionEnum } from '@121-service/src/user/enum/permission.enum';
+import { UserType } from '@121-service/src/user/enum/user-type-enum';
 import { UserService } from '@121-service/src/user/user.service';
 import { UserAccessGroupAssignmentsService } from '@121-service/src/user/user-access-group-assignments/user-access-group-assignments.service';
 
@@ -53,6 +54,7 @@ describe('AzureAdStrategy', () => {
       ({
         id: 1,
         username: 'test@example.com',
+        userType: UserType.aidWorker,
         admin: false,
         isEntraUser: true,
         lastLogin: new Date('2025-12-10'),
@@ -476,6 +478,17 @@ describe('AzureAdStrategy', () => {
             HttpStatus.UNAUTHORIZED,
           ),
         );
+      });
+
+      it('should reject a machine user, which can only authenticate with an API key, without marking it as Entra user', async () => {
+        userService.findUserAccessByUsernameOrThrow.mockResolvedValue(
+          createMockUser({ userType: UserType.machine, isEntraUser: false }),
+        );
+
+        await expect(
+          strategy.validate(mockRequest, mockPayload),
+        ).rejects.toMatchObject({ status: HttpStatus.UNAUTHORIZED });
+        expect(userService.updateUser).not.toHaveBeenCalled();
       });
     });
   });

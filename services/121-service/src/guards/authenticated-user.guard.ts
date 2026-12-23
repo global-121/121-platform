@@ -7,7 +7,8 @@ import { AuthenticatedUserParameters } from '@121-service/src/guards/authenticat
 
 @Injectable()
 export class AuthenticatedUserGuard
-  extends AuthGuard(['cookie-jwt', 'azure-ad'])
+  // The API key strategy is last, so a request with a valid cookie or Entra token is authenticated by that, also when it has an API key
+  extends AuthGuard(['cookie-jwt', 'azure-ad', 'api-key'])
   implements CanActivate
 {
   public constructor(private readonly reflector: Reflector) {

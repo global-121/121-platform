@@ -6,6 +6,7 @@ import { RegistrationsUpdateJobDto } from '@121-service/src/registrations-update
 import { ErrorRecord } from '@121-service/src/registrations-update-jobs/interfaces/error-record.interface';
 import { ImportValidationFailedEmailInput } from '@121-service/src/registrations-update-jobs/registrations-update-job-emails/interfaces/import-validation-failed-email-input.interface';
 import { RegistrationsUpdateJobEmailsService } from '@121-service/src/registrations-update-jobs/registrations-update-job-emails/registrations-update-job-emails.service';
+import { UserType } from '@121-service/src/user/enum/user-type-enum';
 import { UserService } from '@121-service/src/user/user.service';
 import { arrayToXlsx } from '@121-service/src/utils/send-xlsx-response';
 
@@ -69,6 +70,10 @@ export class RegistrationsUpdateJobsService {
     userId: number,
   ): Promise<void> {
     const user = await this.userService.findById(userId);
+
+    if (user?.userType === UserType.machine) {
+      return;
+    }
 
     if (!user || !user.username) {
       throw new Error(

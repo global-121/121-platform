@@ -15,6 +15,11 @@ import {
   INTERFACE_NAME_HEADER,
   InterfaceNames,
 } from '@121-service/src/shared/enum/interface-names.enum';
+import {
+  getProgramAccessOfUser,
+  throwIfNotAuthorizedForEndpoint,
+} from '@121-service/src/strategies/endpoint-access.helper';
+import { UserType } from '@121-service/src/user/enum/user-type-enum';
 import { UserRequestData } from '@121-service/src/user/user.interface';
 import { UserService } from '@121-service/src/user/user.service';
 import { UserAccessGroupAssignmentsService } from '@121-service/src/user/user-access-group-assignments/user-access-group-assignments.service';
@@ -75,51 +80,36 @@ export class CookieJwtStrategy
       return true;
     }
 
-    if (authParams.permissions) {
-      if (!request.params.programId) {
-        throw new HttpException(
-          'Endpoint is missing programId parameter',
-          HttpStatus.BAD_REQUEST,
-        );
-      }
-      const hasPermission = await this.userService.canActivate(
-        authParams.permissions,
-        request.params.programId,
-        payload.id,
-      );
-      if (!hasPermission) {
-        throw new HttpException('Forbidden', HttpStatus.FORBIDDEN);
-      }
-    } else if (authParams.isAdmin) {
-      const isAdmin = payload.admin === true;
-      if (!isAdmin) {
-        throw new HttpException('Forbidden', HttpStatus.FORBIDDEN);
-      }
-    } else if (authParams.isOrganizationAdmin) {
-      const isOrganizationAdmin = payload.isOrganizationAdmin === true;
-      if (!isOrganizationAdmin) {
-        throw new HttpException('Forbidden', HttpStatus.FORBIDDEN);
-      }
-    }
+    const programId: string | undefined = request.params.programId;
+
+    await throwIfNotAuthorizedForEndpoint({
+      authParams,
+      programId,
+      userId: payload.id,
+      isAdmin: payload.admin === true,
+      isOrganizationAdmin: payload.isOrganizationAdmin === true,
+      userService: this.userService,
+    });
     const username = (payload.username ?? '').toLowerCase();
     const user = await this.userService.findUserAccessByUsernameOrThrow({
       username,
     });
+    if (user.userType !== UserType.aidWorker) {
+      throw new HttpException('Unauthorized', HttpStatus.UNAUTHORIZED);
+    }
 
     const userToken: UserRequestData = {
       id: payload.id,
       username,
       exp: payload.exp,
       admin: payload.admin,
-      scope: request.params.programId
-        ? this.userService.getScopeForUser(user, request.params.programId)
-        : '',
-      accessGroups: request.params.programId
-        ? this.userAccessGroupAssignmentsService.getAccessGroupsForUser({
-            programAssignments: user.programAssignments,
-            programId: request.params.programId,
-          })
-        : [],
+      ...getProgramAccessOfUser({
+        user,
+        programId,
+        userService: this.userService,
+        userAccessGroupAssignmentsService:
+          this.userAccessGroupAssignmentsService,
+      }),
       isOrganizationAdmin: payload.isOrganizationAdmin,
     };
     return userToken;
