@@ -64,7 +64,7 @@ export class ApiKeyStrategy
         userService: this.userService,
       });
     } catch (error) {
-      if (this.isForbiddenError(error)) {
+      if (this.isForbiddenError({ error })) {
         this.trackAccessDenied({ request, userId: user.id });
       }
       throw error;
@@ -85,7 +85,7 @@ export class ApiKeyStrategy
     };
   }
 
-  private isForbiddenError(error: unknown): boolean {
+  private isForbiddenError({ error }: { error: unknown }): boolean {
     return (
       error instanceof HttpException &&
       error.getStatus() === HttpStatus.FORBIDDEN

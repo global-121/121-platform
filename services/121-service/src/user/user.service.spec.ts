@@ -215,6 +215,19 @@ describe('UserService', () => {
   describe('Changing the program assignment of a machine user', () => {
     const programId = 5;
     const role = { id: 1, role: 'role-a', label: 'Role A' } as UserRoleEntity;
+    const otherRole = {
+      id: 2,
+      role: 'role-b',
+      label: 'Role B',
+    } as UserRoleEntity;
+    const newRole = {
+      id: 3,
+      role: 'role-c',
+      label: 'Role C',
+    } as UserRoleEntity;
+    const accessGroups = [
+      { programRegistrationAttributeName: 'county', value: 'kisumu' },
+    ];
 
     function arrangeMachineUser({
       programAssignments,
@@ -242,9 +255,6 @@ describe('UserService', () => {
       jest
         .spyOn(assignmentRepository, 'save')
         .mockResolvedValue({ id: 200 } as never);
-      const accessGroups = [
-        { programRegistrationAttributeName: 'county', value: 'kisumu' },
-      ];
       userAccessGroupAssignmentsService.getAccessGroupsOfAssignment.mockResolvedValue(
         accessGroups,
       );
@@ -270,6 +280,88 @@ describe('UserService', () => {
         },
       });
     });
+
+    it.each([
+      {
+        scenario: 'overwrote the assignment',
+        requestedRole: newRole,
+        changeAssignment: async () =>
+          await service.assignAidworkerToProgram(programId, 7, {
+            roles: [newRole.role as DefaultUserRole],
+            scope: 'uganda',
+            accessGroups,
+          }),
+        expectedRoles: 'role-c',
+        expectedScope: 'uganda',
+      },
+      {
+        scenario: 'added a role to the assignment',
+        requestedRole: newRole,
+        changeAssignment: async () =>
+          await service.updateAidworkerProgramAssignment(programId, 7, {
+            rolesToAdd: [newRole.role as DefaultUserRole],
+            scope: 'uganda',
+            accessGroups,
+          }),
+        expectedRoles: 'role-a, role-b, role-c',
+        expectedScope: 'uganda',
+      },
+      {
+        scenario: 'removed one of the roles of the assignment',
+        requestedRole: role,
+        changeAssignment: async () =>
+          await service.deleteAidworkerRolesOrAssignment({
+            programId,
+            userId: 7,
+            roleNamesToDelete: [role.role],
+          }),
+        expectedRoles: 'role-b',
+        expectedScope: 'kenya',
+      },
+    ])(
+      'logs who $scenario, with the resulting access',
+      async ({
+        requestedRole,
+        changeAssignment,
+        expectedRoles,
+        expectedScope,
+      }) => {
+        // Arrange
+        arrangeMachineUser({
+          programAssignments: [
+            {
+              id: 100,
+              program: { id: programId },
+              roles: [role, otherRole],
+              scope: 'kenya',
+            },
+          ],
+        });
+        jest
+          .spyOn(userRoleRepository, 'find')
+          .mockResolvedValue([requestedRole]);
+        userAccessGroupAssignmentsService.getAccessGroupsOfAssignment.mockResolvedValue(
+          accessGroups,
+        );
+
+        // Act
+        await changeAssignment();
+
+        // Assert
+        expect(azureLogService.trackEvent).toHaveBeenCalledWith({
+          name: MachineUserAuditEventName.assignmentChanged,
+          properties: {
+            userId: '7',
+            programId: '5',
+            changedByUserId: '1',
+            action: MachineUserAssignmentAction.updated,
+            roles: expectedRoles,
+            scope: expectedScope,
+            accessGroups: JSON.stringify(accessGroups),
+          },
+        });
+      },
+    );
 
     it('logs who removed the machine user from the program', async () => {
       // Arrange
