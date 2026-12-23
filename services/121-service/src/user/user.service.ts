@@ -2,7 +2,6 @@ import { HttpStatus, Inject, Injectable, Scope } from '@nestjs/common';
 import { HttpException } from '@nestjs/common/exceptions/http.exception';
 import { REQUEST } from '@nestjs/core';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Request } from 'express';
 import * as jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
 import { Equal, FindOptionsWhere, In, Repository } from 'typeorm';
@@ -20,6 +19,7 @@ import {
   InterfaceNames,
 } from '@121-service/src/shared/enum/interface-names.enum';
 import { PostgresStatusCodes } from '@121-service/src/shared/enum/postgres-status-codes.enum';
+import { ScopedUserRequest } from '@121-service/src/shared/scoped-user-request';
 import { AzureLogService } from '@121-service/src/shared/services/azure-log.service';
 import {
   CreateProgramAssignmentDto,
@@ -49,6 +49,7 @@ import { UserRoleEntity } from '@121-service/src/user/entities/user-role.entity'
 import { LoginOneTimePasswordAuditEventName } from '@121-service/src/user/enum/login-one-time-password-audit-event-name.enum';
 import { LoginOneTimePasswordRequestOutcome } from '@121-service/src/user/enum/login-one-time-password-request-outcome.enum';
 import { LoginOneTimePasswordUserFailureReason } from '@121-service/src/user/enum/login-one-time-password-user-failure-reason.enum';
+import { MachineUserAssignmentAction } from '@121-service/src/user/enum/machine-user-assignment-action.enum';
 import { MachineUserAuditEventName } from '@121-service/src/user/enum/machine-user-audit-event-name.enum';
 import { PermissionEnum } from '@121-service/src/user/enum/permission.enum';
 import { DefaultUserRole } from '@121-service/src/user/enum/user-role.enum';
@@ -79,7 +80,7 @@ export class UserService {
   private readonly programRepository: Repository<ProgramEntity>;
 
   public constructor(
-    @Inject(REQUEST) private readonly request: Request,
+    @Inject(REQUEST) private readonly request: ScopedUserRequest,
     private readonly userEmailsService: UserEmailsService,
     private readonly userAccessGroupAssignmentsService: UserAccessGroupAssignmentsService,
     private readonly assignmentRepository: ProgramAidworkerAssignmentRepository,
@@ -735,6 +736,12 @@ export class UserService {
           await this.userAccessGroupAssignmentsService.getAccessGroupsOfAssignment(
             { programAidworkerAssignmentId: programAssignment.id },
           );
+        this.trackAssignmentChangeOfMachineUser({
+          user,
+          programId,
+          action: MachineUserAssignmentAction.updated,
+          assignment: response,
+        });
         return response;
       }
     }
@@ -755,7 +762,44 @@ export class UserService {
       await this.userAccessGroupAssignmentsService.getAccessGroupsOfAssignment({
         programAidworkerAssignmentId: newAssignment.id,
       });
+    this.trackAssignmentChangeOfMachineUser({
+      user,
+      programId,
+      action: MachineUserAssignmentAction.assigned,
+      assignment: response,
+    });
     return response;
+  }
+
+  private trackAssignmentChangeOfMachineUser({
+    user,
+    programId,
+    action,
+    assignment,
+  }: {
+    user: UserEntity;
+    programId: number;
+    action: MachineUserAssignmentAction;
+    assignment?: AssignmentResponseDTO;
+  }): void {
+    if (user.userType !== UserType.machine) {
+      return;
+    }
+
+    this.azureLogService.trackEvent({
+      name: MachineUserAuditEventName.assignmentChanged,
+      properties: {
+        userId: String(user.id),
+        programId: String(programId),
+        changedByUserId: String(this.request.user?.id),
+        action,
+        ...(assignment && {
+          roles: assignment.roles.map(({ role }) => role).join(', '),
+          scope: assignment.scope ?? '',
+          accessGroups: JSON.stringify(assignment.accessGroups),
+        }),
+      },
+    });
   }
 
   public async assignUsersToNewProgram({
@@ -862,6 +906,11 @@ export class UserService {
         if (rolesToDelete.length === 0 || rolesToKeep.length === 0) {
           // If no roles to delete are passed OR no roles are left, delete the assignment
           await this.assignmentRepository.remove(programAssignment);
+          this.trackAssignmentChangeOfMachineUser({
+            user,
+            programId,
+            action: MachineUserAssignmentAction.removed,
+          });
           return;
         } else if (rolesToKeep.length > 0) {
           // Keep only the roles that are not in the newRoles array
@@ -871,7 +920,7 @@ export class UserService {
           await this.assignmentRepository.save(programAssignment);
           resultRoles = rolesToKeep;
         }
-        return {
+        const response: AssignmentResponseDTO = {
           programId,
           userId,
           scope: programAssignment.scope,
@@ -881,6 +930,13 @@ export class UserService {
               { programAidworkerAssignmentId: programAssignment.id },
             ),
         };
+        this.trackAssignmentChangeOfMachineUser({
+          user,
+          programId,
+          action: MachineUserAssignmentAction.updated,
+          assignment: response,
+        });
+        return response;
       }
     }
     const errors = `User assignment for user id ${userId} to program ${programId} not found`;
@@ -1370,7 +1426,7 @@ export class UserService {
           accessGroups,
         });
 
-        return {
+        const response: AssignmentResponseDTO = {
           programId,
           userId,
           scope: programAssignment.scope,
@@ -1382,6 +1438,13 @@ export class UserService {
               { programAidworkerAssignmentId: programAssignment.id },
             ),
         };
+        this.trackAssignmentChangeOfMachineUser({
+          user,
+          programId,
+          action: MachineUserAssignmentAction.updated,
+          assignment: response,
+        });
+        return response;
       }
     }
     const errors = `User assignment for user id ${userId} to program ${programId} not found`;

@@ -3,7 +3,9 @@ import { ModuleRef } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 
 import { AuthenticatedUserParameters } from '@121-service/src/guards/authenticated-user.decorator';
+import { AzureLogService } from '@121-service/src/shared/services/azure-log.service';
 import { ApiKeyStrategy } from '@121-service/src/strategies/api-key.strategy';
+import { MachineUserAuditEventName } from '@121-service/src/user/enum/machine-user-audit-event-name.enum';
 import { PermissionEnum } from '@121-service/src/user/enum/permission.enum';
 import { UserType } from '@121-service/src/user/enum/user-type-enum';
 import { UserAccess } from '@121-service/src/user/user.service';
@@ -38,6 +40,7 @@ describe('ApiKeyStrategy', () => {
     canActivate: jest.fn(),
     getScopeForUser: jest.fn(),
   };
+  const azureLogService = { trackEvent: jest.fn() };
 
   const authenticate = async ({
     authParams = {},
@@ -48,6 +51,8 @@ describe('ApiKeyStrategy', () => {
   }) =>
     await strategy.validate(
       {
+        method: 'GET',
+        route: { path: '/api/programs/:programId/registrations' },
         params: { programId },
         authenticationParameters: { ...authParams, isGuarded: true },
       },
@@ -63,6 +68,7 @@ describe('ApiKeyStrategy', () => {
       providers: [
         ApiKeyStrategy,
         { provide: ModuleRef, useValue: { resolve: jest.fn() } },
+        { provide: AzureLogService, useValue: azureLogService },
         {
           provide: UserAccessGroupAssignmentsService,
           useValue: {
@@ -111,6 +117,28 @@ describe('ApiKeyStrategy', () => {
 
     // Assert
     expect(result).toEqual(authenticatedMachineUser);
+  });
+
+  it('logs which machine user was denied access to which endpoint', async () => {
+    // Arrange
+    userService.canActivate.mockResolvedValue(false);
+
+    // Act
+    await expect(
+      authenticate({
+        authParams: { permissions: [PermissionEnum.RegistrationREAD] },
+      }),
+    ).rejects.toMatchObject({ status: HttpStatus.FORBIDDEN });
+
+    // Assert
+    expect(azureLogService.trackEvent).toHaveBeenCalledWith({
+      name: MachineUserAuditEventName.accessDenied,
+      properties: {
+        userId: '7',
+        endpoint: 'GET /api/programs/:programId/registrations',
+        programId: assignedProgramId,
+      },
+    });
   });
 
   describe('when the endpoint requires an admin', () => {
