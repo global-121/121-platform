@@ -65,9 +65,10 @@ export class DeduplicationCardComponent {
 
     return this.program
       .data()
-      .programRegistrationAttributes.filter(
-        (attr) => !EXCLUDED_ATTRIBUTE_TYPES.includes(attr.type),
-      )
+      .programRegistrationAttributes.filter((attribute) => {
+        const type = attribute.type ?? attribute.koboInferredType;
+        return type != null && !EXCLUDED_ATTRIBUTE_TYPES.includes(type);
+      })
       .map((attr) => ({
         ...attr,
         labelToShow:

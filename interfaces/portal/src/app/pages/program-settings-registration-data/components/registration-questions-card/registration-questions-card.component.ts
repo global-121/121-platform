@@ -274,7 +274,7 @@ export class RegistrationQuestionsCardComponent {
     attribute,
   }: {
     language: RegistrationPreferredLanguage;
-    attribute: Attribute;
+    attribute: Pick<Attribute, 'koboLabel' | 'label'>;
   }) {
     return (
       attribute.label?.[language as unknown as UILanguage] ??

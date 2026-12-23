@@ -14,6 +14,7 @@ import {
 } from '@121-service/src/programs/dto/program-registration-attribute.dto';
 import { ProgramEntity } from '@121-service/src/programs/entities/program.entity';
 import { ProgramRegistrationAttributeEntity } from '@121-service/src/programs/entities/program-registration-attribute.entity';
+import { getEffectiveRegistrationAttributeType } from '@121-service/src/programs/helpers/get-effective-registration-attribute-type.helper';
 import { ProgramRegistrationAttribute } from '@121-service/src/programs/interfaces/program-registration-attribute.interface';
 import { ProgramRegistrationAttributeMapper } from '@121-service/src/programs/mappers/program-registration-attribute.mapper';
 import {
@@ -188,7 +189,10 @@ export class ProgramRegistrationAttributesService {
     ).map((c) => {
       return {
         name: c.name,
-        type: c.type,
+        type: getEffectiveRegistrationAttributeType({
+          type: c.type,
+          koboInferredType: c.koboInferredType,
+        }),
         label: c.label,
         isRequired: c.isRequired,
       };
@@ -215,7 +219,10 @@ export class ProgramRegistrationAttributesService {
     const programAttributes = rawProgramAttributes.map((c) => {
       return {
         name: c.name,
-        type: c.type,
+        type: getEffectiveRegistrationAttributeType({
+          type: c.type,
+          koboInferredType: c.koboInferredType,
+        }),
         label: c.label,
         koboLabel: c.koboLabel,
         isRequired: c.isRequired,
@@ -232,7 +239,12 @@ export class ProgramRegistrationAttributesService {
     attributesData: CreateProgramRegistrationAttributeDto[] | undefined;
     namingConventionData: string[];
   }): Promise<ProgramRegistrationAttribute[]> {
-    const programRegistrationAttributes = attributesData ?? [];
+    const programRegistrationAttributes: ProgramRegistrationAttribute[] = (
+      attributesData ?? []
+    ).map((attribute) => ({
+      ...attribute,
+      koboInferredType: null,
+    }));
 
     const phoneNumberAttributeMissing = !programRegistrationAttributes.find(
       (attr) => attr.name === DefaultRegistrationDataAttributeNames.phoneNumber,
@@ -325,8 +337,10 @@ export class ProgramRegistrationAttributesService {
     update: ProgramRegistrationAttribute;
   }): void {
     const existingOptions = existingAttribute.options ?? [];
+    const explicitType = existingAttribute.type;
 
     Object.assign(existingAttribute, update);
+    existingAttribute.type = explicitType;
 
     // Kobo sync can only add choices, never remove ones already relied upon elsewhere.
     if (update.options !== undefined) {
@@ -441,6 +455,8 @@ export class ProgramRegistrationAttributesService {
     programRegistrationAttribute.label = attribute.label ?? null;
     programRegistrationAttribute.koboLabel = attribute.koboLabel ?? null;
     programRegistrationAttribute.type = attribute.type;
+    programRegistrationAttribute.koboInferredType =
+      attribute.koboInferredType ?? null;
     programRegistrationAttribute.options = attribute.options ?? null;
     programRegistrationAttribute.scoring = attribute.scoring ?? {};
     programRegistrationAttribute.pattern = attribute.pattern ?? null;
@@ -629,6 +645,16 @@ export class ProgramRegistrationAttributesService {
     updateProgramRegistrationAttribute: UpdateProgramRegistrationAttributeDto;
     accessGroupRegistrationAttributeNames: string[];
   }): Promise<ProgramRegistrationAttributeEntity> {
+    if (
+      updateProgramRegistrationAttribute.type === null &&
+      programRegistrationAttributeFromRepo.koboInferredType == null
+    ) {
+      throw new HttpException(
+        `Registration attribute '${programRegistrationAttributeFromRepo.name}' must have a type`,
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
     await this.accessGroupLevelsService.validateAttributeUpdateAllowed({
       accessGroupRegistrationAttributeNames,
       existingAttribute: programRegistrationAttributeFromRepo,

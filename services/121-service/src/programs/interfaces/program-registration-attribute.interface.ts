@@ -17,5 +17,6 @@ export interface ProgramRegistrationAttribute {
   placeholder?: UILanguageTranslation;
   scoring?: Record<string, unknown>;
   showInPeopleAffectedTable?: boolean;
-  type: WrapperType<RegistrationAttributeTypes>;
+  type: WrapperType<RegistrationAttributeTypes> | null;
+  koboInferredType?: RegistrationAttributeTypes | null;
 }

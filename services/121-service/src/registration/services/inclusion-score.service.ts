@@ -4,6 +4,7 @@ import { Equal, Repository } from 'typeorm';
 
 import { ProgramEntity } from '@121-service/src/programs/entities/program.entity';
 import { ProgramRegistrationAttributeEntity } from '@121-service/src/programs/entities/program-registration-attribute.entity';
+import { getEffectiveRegistrationAttributeType } from '@121-service/src/programs/helpers/get-effective-registration-attribute-type.helper';
 import { RegistrationEntity } from '@121-service/src/registration/entities/registration.entity';
 import { RegistrationAttributeTypes } from '@121-service/src/registration/enum/registration-attribute.enum';
 import { RegistrationDataService } from '@121-service/src/registration/modules/registration-data/registration-data.service';
@@ -85,10 +86,11 @@ export class InclusionScoreService {
       if (entry.programRegistrationAttribute) {
         const attrValue = entry.value;
         const newKeyName = entry.programRegistrationAttribute.name;
-        if (
-          entry.programRegistrationAttribute.type ===
-          RegistrationAttributeTypes.multiSelect
-        ) {
+        const effectiveType = getEffectiveRegistrationAttributeType({
+          type: entry.programRegistrationAttribute.type,
+          koboInferredType: entry.programRegistrationAttribute.koboInferredType,
+        });
+        if (effectiveType === RegistrationAttributeTypes.multiSelect) {
           if (scoreList[newKeyName] !== undefined) {
             scoreList[newKeyName].push(attrValue);
           } else {
@@ -111,7 +113,11 @@ export class InclusionScoreService {
       const attributeName = attribute.name;
       if (scoreList[attributeName]) {
         const answerPA = scoreList[attributeName];
-        switch (attribute.type) {
+        const effectiveType = getEffectiveRegistrationAttributeType({
+          type: attribute.type,
+          koboInferredType: attribute.koboInferredType,
+        });
+        switch (effectiveType) {
           case RegistrationAttributeTypes.dropdown:
             totalScore =
               totalScore + this.getScoreForDropDown(attribute, answerPA);

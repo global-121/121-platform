@@ -14,6 +14,7 @@ import {
 } from '@121-service/src/programs/dto/program-registration-attribute.dto';
 import { ProgramEntity } from '@121-service/src/programs/entities/program.entity';
 import { ProgramRegistrationAttributeEntity } from '@121-service/src/programs/entities/program-registration-attribute.entity';
+import { ProgramRegistrationAttribute } from '@121-service/src/programs/interfaces/program-registration-attribute.interface';
 import { ProgramAidworkerAssignmentAccessGroupRepository } from '@121-service/src/programs/program-aidworker-assignments/program-aidworker-assignment-access-group.repository';
 import { ProgramAttachmentAccessGroupRepository } from '@121-service/src/programs/program-attachments/program-attachment-access-group.repository';
 import { RegistrationViewEntity } from '@121-service/src/registration/entities/registration-view.entity';
@@ -280,6 +281,172 @@ describe('ProgramRegistrationAttributesService', () => {
       ]);
     });
 
+    it('should keep an explicit type and update the inferred type when Kobo reports a different type on refresh', async () => {
+      // Arrange
+      const programId = 1;
+      const existingEntity = createAttributeEntity({
+        id: 10,
+        name: 'firstName',
+        type: RegistrationAttributeTypes.numeric,
+        label: { en: 'Old Label' },
+        koboInferredType: RegistrationAttributeTypes.numeric,
+      });
+
+      const updateFromKobo: ProgramRegistrationAttribute = {
+        name: 'firstName',
+        type: null,
+        koboInferredType: RegistrationAttributeTypes.text,
+        label: { en: 'Updated First Name' },
+      };
+
+      jest
+        .spyOn(programRegistrationAttributeRepository, 'find')
+        .mockResolvedValue([existingEntity]);
+
+      const saveSpy = jest
+        .spyOn(programRegistrationAttributeRepository, 'save')
+        .mockImplementation(async (entities: any) => entities);
+
+      // Act
+      await programRegistrationAttributesService.upsertProgramRegistrationAttributes(
+        {
+          programId,
+          programRegistrationAttributes: [updateFromKobo],
+        },
+      );
+
+      // Assert
+      const savedEntities = saveSpy.mock.calls[0][0];
+      expect(savedEntities).toHaveLength(1);
+      expect(savedEntities[0].type).toBe(RegistrationAttributeTypes.numeric);
+      expect(savedEntities[0].koboInferredType).toBe(
+        RegistrationAttributeTypes.text,
+      );
+      // Proves the refresh still applied the other changes
+      expect(savedEntities[0].label).toEqual({ en: 'Updated First Name' });
+    });
+
+    it('should follow the type from Kobo when an existing attribute has no explicit type', async () => {
+      // Arrange: the phoneNumber fallback (added for Twilio) exists before the first Kobo sync
+      const programId = 1;
+      const existingEntity = createAttributeEntity({
+        id: 10,
+        name: DefaultRegistrationDataAttributeNames.phoneNumber,
+        type: null,
+        koboInferredType: RegistrationAttributeTypes.tel,
+        koboLabel: null,
+      });
+
+      const updateFromKobo: ProgramRegistrationAttribute = {
+        name: DefaultRegistrationDataAttributeNames.phoneNumber,
+        type: null,
+        koboInferredType: RegistrationAttributeTypes.text,
+        koboLabel: { en: 'Phone number' },
+      };
+
+      jest
+        .spyOn(programRegistrationAttributeRepository, 'find')
+        .mockResolvedValue([existingEntity]);
+
+      const saveSpy = jest
+        .spyOn(programRegistrationAttributeRepository, 'save')
+        .mockImplementation(async (entities: any) => entities);
+
+      // Act
+      await programRegistrationAttributesService.upsertProgramRegistrationAttributes(
+        {
+          programId,
+          programRegistrationAttributes: [updateFromKobo],
+        },
+      );
+
+      // Assert
+      const savedEntities = saveSpy.mock.calls[0][0];
+      expect(savedEntities).toHaveLength(1);
+      expect(savedEntities[0].type).toBeNull();
+      expect(savedEntities[0].koboInferredType).toBe(
+        RegistrationAttributeTypes.text,
+      );
+      expect(savedEntities[0].koboLabel).toEqual({ en: 'Phone number' });
+    });
+
+    it('should update koboInferredType and koboLabel from Kobo when an existing attribute is refreshed', async () => {
+      // Arrange
+      const programId = 1;
+      const existingEntity = createAttributeEntity({
+        id: 10,
+        name: 'householdScore',
+        koboInferredType: RegistrationAttributeTypes.numeric,
+        koboLabel: { en: 'Old household score' },
+      });
+
+      const updateFromKobo: ProgramRegistrationAttribute = {
+        name: 'householdScore',
+        type: null,
+        koboInferredType: RegistrationAttributeTypes.numeric,
+        koboLabel: { en: 'Household score' },
+      };
+
+      jest
+        .spyOn(programRegistrationAttributeRepository, 'find')
+        .mockResolvedValue([existingEntity]);
+
+      const saveSpy = jest
+        .spyOn(programRegistrationAttributeRepository, 'save')
+        .mockImplementation(async (entities: any) => entities);
+
+      // Act
+      await programRegistrationAttributesService.upsertProgramRegistrationAttributes(
+        {
+          programId,
+          programRegistrationAttributes: [updateFromKobo],
+        },
+      );
+
+      // Assert
+      const savedEntities = saveSpy.mock.calls[0][0];
+      expect(savedEntities).toHaveLength(1);
+      expect(savedEntities[0].koboInferredType).toBe(
+        RegistrationAttributeTypes.numeric,
+      );
+      expect(savedEntities[0].koboLabel).toEqual({ en: 'Household score' });
+    });
+
+    it('should take type and koboInferredType from Kobo when a new attribute is created', async () => {
+      // Arrange
+      const programId = 1;
+      const newAttributeFromKobo: ProgramRegistrationAttribute = {
+        name: 'householdScore',
+        type: null,
+        koboInferredType: RegistrationAttributeTypes.numeric,
+        koboLabel: { en: 'Household score' },
+      };
+
+      jest
+        .spyOn(programRegistrationAttributeRepository, 'find')
+        .mockResolvedValue([]);
+
+      const saveSpy = jest
+        .spyOn(programRegistrationAttributeRepository, 'save')
+        .mockImplementation(async (entities: any) => entities);
+
+      // Act
+      await programRegistrationAttributesService.upsertProgramRegistrationAttributes(
+        {
+          programId,
+          programRegistrationAttributes: [newAttributeFromKobo],
+        },
+      );
+
+      // Assert
+      const savedEntities = saveSpy.mock.calls[0][0];
+      expect(savedEntities).toHaveLength(1);
+      expect(savedEntities[0].type).toBeNull();
+      expect(savedEntities[0].koboInferredType).toBe(
+        RegistrationAttributeTypes.numeric,
+      );
+    });
+
     it('should not remove options missing from the update when the update does include options', async () => {
       // Arrange
       const programId = 1;
@@ -525,6 +692,100 @@ describe('ProgramRegistrationAttributesService', () => {
   });
 
   describe('Updating a program registration attribute', () => {
+    it('should not allow clearing the type when there is no inferred type to fall back on', async () => {
+      // Arrange
+      jest
+        .spyOn(programRegistrationAttributeRepository, 'findOne')
+        .mockResolvedValue(
+          createAttributeEntity({ name: 'firstName', koboInferredType: null }),
+        );
+
+      // Act & Assert
+      await expect(
+        programRegistrationAttributesService.updateProgramRegistrationAttribute(
+          {
+            programId: 1,
+            programRegistrationAttributeName: 'firstName',
+            updateProgramRegistrationAttribute: { type: null },
+          },
+        ),
+      ).rejects.toBeHttpExceptionWithStatus(HttpStatus.BAD_REQUEST);
+    });
+
+    it('should set type as an explicit override without changing koboInferredType', async () => {
+      // Arrange
+      const programId = 1;
+      const existingEntity = createAttributeEntity({
+        id: 10,
+        name: 'firstName',
+        type: null,
+        koboInferredType: RegistrationAttributeTypes.text,
+      });
+
+      jest
+        .spyOn(programRegistrationAttributeRepository, 'findOne')
+        .mockResolvedValue(existingEntity);
+      const saveSpy = jest
+        .spyOn(programRegistrationAttributeRepository, 'save')
+        .mockImplementation(async (entity: any) => entity);
+
+      // Act
+      await programRegistrationAttributesService.updateProgramRegistrationAttribute(
+        {
+          programId,
+          programRegistrationAttributeName: 'firstName',
+          updateProgramRegistrationAttribute: {
+            type: RegistrationAttributeTypes.numeric,
+          },
+        },
+      );
+
+      // Assert
+      expect(saveSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: RegistrationAttributeTypes.numeric,
+          koboInferredType: RegistrationAttributeTypes.text,
+        }),
+      );
+    });
+
+    it('should delete an explicit type override', async () => {
+      // Arrange
+      const programId = 1;
+      const existingEntity = createAttributeEntity({
+        id: 10,
+        name: 'firstName',
+        type: RegistrationAttributeTypes.numeric,
+        koboInferredType: RegistrationAttributeTypes.text,
+      });
+
+      jest
+        .spyOn(programRegistrationAttributeRepository, 'findOne')
+        .mockResolvedValue(existingEntity);
+      const saveSpy = jest
+        .spyOn(programRegistrationAttributeRepository, 'save')
+        .mockImplementation(async (entity: any) => entity);
+
+      // Act
+      await programRegistrationAttributesService.updateProgramRegistrationAttribute(
+        {
+          programId,
+          programRegistrationAttributeName: 'firstName',
+          updateProgramRegistrationAttribute: {
+            type: null,
+          },
+        },
+      );
+
+      // Assert
+      expect(saveSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: null,
+          koboInferredType: RegistrationAttributeTypes.text,
+        }),
+      );
+    });
+
     it('should update the attribute when the change is allowed', async () => {
       // Arrange
       const programId = 1;

@@ -431,7 +431,10 @@ and adjust as needed.`,
   @Patch(':programId/registration-attributes-batch')
   public async updateBatchProgramRegistrationAttributes(
     @Body(
-      new ParseArrayPipe({ items: UpdateProgramRegistrationAttributesBatchDto }),
+      new ParseArrayPipe({
+        items: UpdateProgramRegistrationAttributesBatchDto,
+        whitelist: true,
+      }),
     )
     attributesToUpdate: UpdateProgramRegistrationAttributesBatchDto[],
     @Param('programId', ParseIntPipe)
