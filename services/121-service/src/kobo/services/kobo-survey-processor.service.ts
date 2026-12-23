@@ -82,7 +82,7 @@ export class KoboSurveyProcessorService {
     return {
       name,
       koboLabel: label,
-      type: attributeType,
+      type: null,
       koboInferredType: attributeType,
       options,
       // We do not use the 'required' property from Kobo because in Kobo a question can be conditionally required based on skip logic while still having the 'required' property set to true

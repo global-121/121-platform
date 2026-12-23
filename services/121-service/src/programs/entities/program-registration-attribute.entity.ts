@@ -27,8 +27,8 @@ export class ProgramRegistrationAttributeEntity extends Base121Entity {
   @Column('json', { nullable: true })
   public koboLabel: RegistrationPreferredLanguageTranslation | null;
 
-  @Column({ type: 'character varying' })
-  public type: RegistrationAttributeTypes;
+  @Column({ type: 'character varying', nullable: true })
+  public type: RegistrationAttributeTypes | null;
 
   @Column({ type: 'character varying', nullable: true })
   public koboInferredType: RegistrationAttributeTypes | null;

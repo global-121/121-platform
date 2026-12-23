@@ -58,7 +58,7 @@ describe('KoboSurveyProcessorService', () => {
       expect(result[0]).toEqual({
         name: fieldName,
         koboLabel: labels,
-        type: RegistrationAttributeTypes.text,
+        type: null,
         koboInferredType: RegistrationAttributeTypes.text,
         // Also validate the defeault values in this test
         isRequired: false,
@@ -101,7 +101,7 @@ describe('KoboSurveyProcessorService', () => {
       expect(result[0]).toMatchObject({
         name: fieldName,
         koboLabel: labels,
-        type: RegistrationAttributeTypes.numeric,
+        type: null,
         koboInferredType: RegistrationAttributeTypes.numeric,
       });
     });
@@ -133,7 +133,7 @@ describe('KoboSurveyProcessorService', () => {
         koboLabel: {
           en: 'Calculated Field',
         },
-        type: RegistrationAttributeTypes.numeric,
+        type: null,
         koboInferredType: RegistrationAttributeTypes.numeric,
       });
     });
@@ -165,7 +165,7 @@ describe('KoboSurveyProcessorService', () => {
         koboLabel: {
           en: 'Calculated Field',
         },
-        type: RegistrationAttributeTypes.text,
+        type: null,
         koboInferredType: RegistrationAttributeTypes.text,
       });
     });
@@ -197,7 +197,7 @@ describe('KoboSurveyProcessorService', () => {
         koboLabel: {
           en: 'Calculated Field',
         },
-        type: RegistrationAttributeTypes.text,
+        type: null,
         koboInferredType: RegistrationAttributeTypes.text,
       });
     });
@@ -364,7 +364,7 @@ describe('KoboSurveyProcessorService', () => {
       expect(result[0]).toMatchObject({
         name: fieldName,
         koboLabel: labels,
-        type: RegistrationAttributeTypes.dropdown,
+        type: null,
         options: [
           {
             option: choices.male.name,
@@ -473,7 +473,7 @@ describe('KoboSurveyProcessorService', () => {
       expect(genderResult).toMatchObject({
         name: genderField.name,
         koboLabel: genderField.labels,
-        type: RegistrationAttributeTypes.dropdown,
+        type: null,
         options: [
           { option: genderChoices.male.name, label: genderChoices.male.labels },
           {
@@ -490,7 +490,7 @@ describe('KoboSurveyProcessorService', () => {
       expect(educationResult).toMatchObject({
         name: educationField.name,
         koboLabel: educationField.labels,
-        type: RegistrationAttributeTypes.dropdown,
+        type: null,
         options: [
           {
             option: educationChoices.primary.name,

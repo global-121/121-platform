@@ -98,7 +98,9 @@ export class ProgramRegistrationAttributeDto extends BaseProgramRegistrationAttr
 
   @ApiProperty({
     example: RegistrationAttributeTypes.text,
+    nullable: true,
   })
+  @IsOptional()
   @IsString()
   @IsIn([
     RegistrationAttributeTypes.numeric,
@@ -107,7 +109,7 @@ export class ProgramRegistrationAttributeDto extends BaseProgramRegistrationAttr
     RegistrationAttributeTypes.text,
     RegistrationAttributeTypes.date,
   ])
-  public readonly type: WrapperType<RegistrationAttributeTypes>;
+  public readonly type: WrapperType<RegistrationAttributeTypes> | null;
 
   @ApiProperty({
     example: false,
@@ -180,7 +182,7 @@ export class UpdateProgramRegistrationAttributeDto extends BaseProgramRegistrati
     RegistrationAttributeTypes.text,
     RegistrationAttributeTypes.date,
   ])
-  public readonly type?: WrapperType<RegistrationAttributeTypes>;
+  public readonly type?: WrapperType<RegistrationAttributeTypes> | null;
 
   @ApiProperty({
     example: false,

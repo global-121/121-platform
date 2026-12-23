@@ -1,7 +1,7 @@
 import { HttpStatus } from '@nestjs/common/enums/http-status.enum';
 
 import { env } from '@121-service/src/env';
-import { ProgramRegistrationAttributeDto } from '@121-service/src/programs/dto/program-registration-attribute.dto';
+import { CreateProgramRegistrationAttributeDto } from '@121-service/src/programs/dto/program-registration-attribute.dto';
 import { RegistrationAttributeTypes } from '@121-service/src/registration/enum/registration-attribute.enum';
 import { SeedScript } from '@121-service/src/scripts/enum/seed-script.enum';
 import { registrationVisa } from '@121-service/src/seed-data/mock/visa-card.data';
@@ -36,24 +36,25 @@ describe('Get program with many attributes within time threshold of 30 seconds',
 
     // Add 50 attributes
     for (let i = 0; i < 50; i++) {
-      const programRegistrationAttribute: ProgramRegistrationAttributeDto = {
-        name: `attribute${i}`,
-        options: [],
-        scoring: {},
-        pattern: 'string',
-        showInPeopleAffectedTable: true,
-        editableInPortal: true,
-        includeInTransactionExport: true,
-        label: {
-          en: `Attribute ${i}`,
-        },
-        placeholder: {
-          en: '+31 6 00 00 00 00',
-        },
-        duplicateCheck: false,
-        type: RegistrationAttributeTypes.text,
-        isRequired: false,
-      };
+      const programRegistrationAttribute: CreateProgramRegistrationAttributeDto =
+        {
+          name: `attribute${i}`,
+          options: [],
+          scoring: {},
+          pattern: 'string',
+          showInPeopleAffectedTable: true,
+          editableInPortal: true,
+          includeInTransactionExport: true,
+          label: {
+            en: `Attribute ${i}`,
+          },
+          placeholder: {
+            en: '+31 6 00 00 00 00',
+          },
+          duplicateCheck: false,
+          type: RegistrationAttributeTypes.text,
+          isRequired: false,
+        };
 
       const postProgramRegistrationAttributeResponse =
         await postProgramRegistrationAttribute(

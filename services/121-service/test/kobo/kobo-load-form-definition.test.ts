@@ -186,7 +186,7 @@ describe('Import a Kobo form definition', () => {
        "name": "adults",
        "options": [],
        "showInPeopleAffectedTable": true,
-       "type": "numeric",
+       "type": null,
      }
     `);
   });

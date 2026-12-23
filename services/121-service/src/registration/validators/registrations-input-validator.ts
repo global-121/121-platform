@@ -9,6 +9,7 @@ import { LookupService } from '@121-service/src/notifications/lookup/lookup.serv
 import { MessageSenderUserId } from '@121-service/src/notifications/types/message-sender-user-id.type';
 import { ProgramFspConfigurationEntity } from '@121-service/src/program-fsp-configurations/entities/program-fsp-configuration.entity';
 import { ProgramEntity } from '@121-service/src/programs/entities/program.entity';
+import { getEffectiveRegistrationAttributeType } from '@121-service/src/programs/helpers/get-effective-registration-attribute-type.helper';
 import { MappedPaginatedRegistrationDto } from '@121-service/src/registration/dto/mapped-paginated-registration.dto';
 import { AdditionalAttributes } from '@121-service/src/registration/dto/update-registration.dto';
 import { RegistrationEntity } from '@121-service/src/registration/entities/registration.entity';
@@ -266,6 +267,10 @@ export class RegistrationsInputValidator {
 
       await Promise.all(
         program.programRegistrationAttributes.map(async (att) => {
+          const effectiveType = getEffectiveRegistrationAttributeType({
+            type: att.type,
+            koboInferredType: att.koboInferredType,
+          });
           // Skip validation if the attribute is not present in the row and it is a bulk update because you do not have to update all attributes in a bulk update
           if (
             [
@@ -288,7 +293,7 @@ export class RegistrationsInputValidator {
             }
           }
 
-          if (att.type === RegistrationAttributeTypes.tel) {
+          if (effectiveType === RegistrationAttributeTypes.tel) {
             // return on bulk (pre queue); this is a slow validation, so we only do this post queue
             if (RegistrationValidationInputType.bulkUpdate === typeOfInput) {
               return;
@@ -335,7 +340,7 @@ export class RegistrationsInputValidator {
             return;
           }
 
-          if (att.type === RegistrationAttributeTypes.dropdown) {
+          if (effectiveType === RegistrationAttributeTypes.dropdown) {
             const optionNames = att.options
               ? att.options?.map((option) => option.option)
               : [];
@@ -375,7 +380,7 @@ export class RegistrationsInputValidator {
           }
           const errorObj = this.validateTypesNumericBoolTextDate({
             value: row[att.name],
-            type: att.type,
+            type: effectiveType,
             attribute: att.name,
             i,
           });

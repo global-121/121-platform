@@ -7,6 +7,7 @@ import { MAX_ACCESS_GROUP_LEVELS } from '@121-service/src/programs/access-group-
 import { AccessGroupAttributeUpdate } from '@121-service/src/programs/access-group-levels/interfaces/access-group-attribute-update.interface';
 import { AccessGroupLevelAttribute } from '@121-service/src/programs/access-group-levels/interfaces/access-group-level-attribute.interface';
 import { AccessGroupRegistrationAttribute } from '@121-service/src/programs/access-group-levels/interfaces/access-group-registration-attribute.interface';
+import { getEffectiveRegistrationAttributeType } from '@121-service/src/programs/helpers/get-effective-registration-attribute-type.helper';
 import { ProgramAidworkerAssignmentAccessGroupRepository } from '@121-service/src/programs/program-aidworker-assignments/program-aidworker-assignment-access-group.repository';
 import { ProgramAttachmentAccessGroupRepository } from '@121-service/src/programs/program-attachments/program-attachment-access-group.repository';
 import { RegistrationAttributeTypes } from '@121-service/src/registration/enum/registration-attribute.enum';
@@ -202,7 +203,7 @@ export class AccessGroupLevelsService {
     programId: number;
     activeRegistrationAttributes: Pick<
       AccessGroupRegistrationAttribute,
-      'name' | 'type'
+      'name' | 'type' | 'koboInferredType'
     >[];
     selectedAttributeNames: string[] | null;
   }): string[] {
@@ -242,9 +243,16 @@ export class AccessGroupLevelsService {
 
     const selectedNames = new Set(selectedAttributeNames);
     const nonDropdownAttribute = activeRegistrationAttributes.find(
-      (attribute) =>
-        selectedNames.has(attribute.name) &&
-        attribute.type !== RegistrationAttributeTypes.dropdown,
+      (attribute) => {
+        if (!selectedNames.has(attribute.name)) {
+          return false;
+        }
+        const effectiveType = getEffectiveRegistrationAttributeType({
+          type: attribute.type,
+          koboInferredType: attribute.koboInferredType,
+        });
+        return effectiveType !== RegistrationAttributeTypes.dropdown;
+      },
     );
     if (nonDropdownAttribute) {
       throw new HttpException(
@@ -268,7 +276,8 @@ export class AccessGroupLevelsService {
     const isTypeViolated = this.isAccessGroupAttributeTypeViolated({
       accessGroupRegistrationAttributeNames,
       existingAttribute,
-      type: update.type,
+      type:
+        update.type === null ? existingAttribute.koboInferredType : update.type,
     });
     if (isTypeViolated) {
       throw new HttpException(
@@ -367,7 +376,7 @@ export class AccessGroupLevelsService {
   }: {
     accessGroupRegistrationAttributeNames: string[];
     existingAttribute: Pick<AccessGroupRegistrationAttribute, 'name'>;
-    type: RegistrationAttributeTypes | undefined;
+    type: RegistrationAttributeTypes | null | undefined;
   }): boolean {
     if (
       !this.isAttributeLockedByAccessGroup({

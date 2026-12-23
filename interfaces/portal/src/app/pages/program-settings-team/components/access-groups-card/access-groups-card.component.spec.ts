@@ -8,6 +8,7 @@ import {
 import { MessageService } from 'primeng/api';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { RegistrationAttributeTypes } from '@121-service/src/registration/enum/registration-attribute.enum';
 import { PermissionEnum } from '@121-service/src/user/enum/permission.enum';
 
 import { ProgramApiService } from '~/domains/program/program.api.service';
@@ -20,8 +21,14 @@ describe('Access group editing availability', () => {
   let fixture: ComponentFixture<AccessGroupsCardComponent>;
   let hasEditPermission: boolean;
 
-  const programQuery = vi.fn(() =>
-    Promise.resolve({ programRegistrationAttributes: [] }),
+  const programQuery = vi.fn(
+    (): Promise<{
+      programRegistrationAttributes: {
+        name: string;
+        type: null | RegistrationAttributeTypes;
+        koboInferredType: null | RegistrationAttributeTypes;
+      }[];
+    }> => Promise.resolve({ programRegistrationAttributes: [] }),
   );
   const accessGroupLevelsQuery = vi.fn(() =>
     Promise.resolve({
@@ -148,6 +155,38 @@ describe('Access group editing availability', () => {
       'county',
       'ward',
     ]);
+  });
+
+  it('offers attributes with an effective dropdown type', async () => {
+    // Arrange
+    programQuery.mockResolvedValue({
+      programRegistrationAttributes: [
+        {
+          name: 'inferred',
+          type: null,
+          koboInferredType: RegistrationAttributeTypes.dropdown,
+        },
+        {
+          name: 'overridden',
+          type: RegistrationAttributeTypes.text,
+          koboInferredType: RegistrationAttributeTypes.dropdown,
+        },
+      ],
+    });
+    const component = fixture.componentInstance;
+
+    // Act
+    fixture.detectChanges();
+    await vi.waitFor(() => {
+      expect(component.program.isSuccess()).toBe(true);
+    });
+
+    // Assert
+    expect(
+      component
+        .dropdownRegistrationAttributes()
+        .map((attribute) => attribute.name),
+    ).toEqual(['inferred']);
   });
 
   it('should prevent editing without update permission even after both queries succeed', async () => {

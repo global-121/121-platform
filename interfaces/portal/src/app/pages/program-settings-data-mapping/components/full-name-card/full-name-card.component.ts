@@ -59,7 +59,9 @@ export class FullNameCardComponent {
     return this.program
       .data()
       .programRegistrationAttributes.filter(
-        (attribute) => attribute.type === RegistrationAttributeTypes.text,
+        (attribute) =>
+          (attribute.type ?? attribute.koboInferredType) ===
+          RegistrationAttributeTypes.text,
       )
       .map((attribute) => ({
         name: attribute.name,
