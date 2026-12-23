@@ -16,7 +16,6 @@ export enum AppRoutes {
   programSettings = 'settings',
   registrationByReferenceId = 'registration-by-reference-id',
   registrationLookup = 'registration-lookup',
-  snake = 'snake',
   userRoles = 'user-roles',
   users = 'users',
 }

@@ -9,11 +9,11 @@ import {
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 
+import { MultiSelectModule } from '@openng/optimus-ui/multiselect';
 import {
   injectMutation,
   injectQuery,
 } from '@tanstack/angular-query-experimental';
-import { MultiSelectModule } from 'primeng/multiselect';
 
 import { UpdateProgramRegistrationAttributesBatchDto } from '@121-service/src/programs/dto/program-registration-attribute.dto';
 import { RegistrationAttributeTypes } from '@121-service/src/registration/enum/registration-attribute.enum';
@@ -27,6 +27,7 @@ import { ProgramApiService } from '~/domains/program/program.api.service';
 import { AuthService } from '~/services/auth.service';
 import { ToastService } from '~/services/toast.service';
 import { TranslatableStringService } from '~/services/translatable-string.service';
+import { Dto } from '~/utils/dto-type';
 
 const EXCLUDED_ATTRIBUTE_TYPES = [
   RegistrationAttributeTypes.boolean,
@@ -161,8 +162,9 @@ export class DeduplicationCardComponent {
     });
   }
   private getAttributesToUpdate(selectedFields: string[]) {
-    const attributesToUpdate: UpdateProgramRegistrationAttributesBatchDto[] =
+    const attributesToUpdate: Dto<UpdateProgramRegistrationAttributesBatchDto>[] =
       [];
+
     const previousSelectedNames = this.selectedOptions().map(
       (attr) => attr.name,
     );
@@ -170,6 +172,7 @@ export class DeduplicationCardComponent {
     const deselectedNames = previousSelectedNames.filter(
       (attrName) => !selectedFields.includes(attrName),
     );
+
     for (const attrName of deselectedNames) {
       attributesToUpdate.push({
         programRegistrationAttributeName: attrName,
