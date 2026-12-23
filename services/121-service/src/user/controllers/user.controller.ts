@@ -270,8 +270,12 @@ export class UserController {
   public async delete(
     @Param('userId', ParseIntPipe)
     userId: number,
+    @Req() req: ScopedUserRequest,
   ): Promise<UserEntity> {
-    return await this.userService.delete(userId);
+    return await this.userService.delete({
+      userId,
+      deletedByUserId: RequestHelper.getUserId(req),
+    });
   }
 
   @AuthenticatedUser()

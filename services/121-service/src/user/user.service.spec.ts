@@ -10,6 +10,7 @@ import { env } from '@121-service/src/env';
 import { ProgramEntity } from '@121-service/src/programs/entities/program.entity';
 import { ProgramAidworkerAssignmentEntity } from '@121-service/src/programs/program-aidworker-assignments/program-aidworker-assignment.entity';
 import { ProgramAidworkerAssignmentRepository } from '@121-service/src/programs/program-aidworker-assignments/program-aidworker-assignment.repository';
+import { PostgresStatusCodes } from '@121-service/src/shared/enum/postgres-status-codes.enum';
 import { AzureLogService } from '@121-service/src/shared/services/azure-log.service';
 import { PermissionEntity } from '@121-service/src/user/entities/permissions.entity';
 import { UserEntity } from '@121-service/src/user/entities/user.entity';
@@ -89,6 +90,7 @@ describe('UserService', () => {
             findOne: jest.fn(),
             createQueryBuilder: jest.fn(),
             save: jest.fn(),
+            remove: jest.fn(),
           },
         },
         {
@@ -109,7 +111,7 @@ describe('UserService', () => {
         },
         {
           provide: UserApiKeysService,
-          useValue: { generateApiKey: jest.fn() },
+          useValue: { generateApiKey: jest.fn(), deleteApiKey: jest.fn() },
         },
         {
           provide: AzureLogService,
@@ -175,6 +177,35 @@ describe('UserService', () => {
       expect(azureLogService.trackEvent).toHaveBeenCalledWith({
         name: MachineUserAuditEventName.created,
         properties: { userId: '7', createdByUserId: '1' },
+      });
+    });
+  });
+
+  describe('Deleting a machine user', () => {
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('logs who revoked the API key, also when the user itself cannot be deleted', async () => {
+      // Arrange
+      jest.spyOn(userRepository, 'findOneOrFail').mockResolvedValue({
+        id: 7,
+        userType: UserType.machine,
+        programAssignments: [],
+      } as unknown as UserEntity);
+      jest
+        .spyOn(userRepository, 'remove')
+        .mockRejectedValue({ code: PostgresStatusCodes.FOREIGN_KEY_VIOLATION });
+
+      // Act
+      await expect(
+        service.delete({ userId: 7, deletedByUserId: 1 }),
+      ).rejects.toMatchObject({ status: HttpStatus.CONFLICT });
+
+      // Assert
+      expect(azureLogService.trackEvent).toHaveBeenCalledWith({
+        name: MachineUserAuditEventName.apiKeyRevoked,
+        properties: { userId: '7', revokedByUserId: '1' },
       });
     });
   });

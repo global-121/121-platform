@@ -56,6 +56,7 @@ import { UserType } from '@121-service/src/user/enum/user-type-enum';
 import { CreateMachineUserParams } from '@121-service/src/user/interfaces/create-machine-user-params.interface';
 import { CreateMachineUserResult } from '@121-service/src/user/interfaces/create-machine-user-result.interface';
 import { CreateUserParams } from '@121-service/src/user/interfaces/create-user-params.interface';
+import { DeleteUserParams } from '@121-service/src/user/interfaces/delete-user-params.interface';
 import { UserData, UserRO } from '@121-service/src/user/user.interface';
 import { UserAccessGroupAssignmentsService } from '@121-service/src/user/user-access-group-assignments/user-access-group-assignments.service';
 import { UserApiKeyEntity } from '@121-service/src/user/user-api-keys/user-api-key.entity';
@@ -886,7 +887,10 @@ export class UserService {
     throw new HttpException({ errors }, HttpStatus.NOT_FOUND);
   }
 
-  public async delete(userId: number): Promise<UserEntity> {
+  public async delete({
+    userId,
+    deletedByUserId,
+  }: DeleteUserParams): Promise<UserEntity> {
     const user = await this.userRepository.findOneOrFail({
       where: { id: Equal(userId) },
       relations: { programAssignments: { roles: true } },
@@ -894,6 +898,15 @@ export class UserService {
 
     await this.assignmentRepository.remove(user.programAssignments);
     await this.userApiKeysService.deleteApiKey({ userId });
+    if (user.userType === UserType.machine) {
+      this.azureLogService.trackEvent({
+        name: MachineUserAuditEventName.apiKeyRevoked,
+        properties: {
+          userId: String(userId),
+          revokedByUserId: String(deletedByUserId),
+        },
+      });
+    }
 
     try {
       return await this.userRepository.remove(user);
