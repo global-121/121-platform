@@ -7,51 +7,64 @@ import {
 import { HttpException } from '@nestjs/common/exceptions/http.exception';
 import { ContextIdFactory, ModuleRef } from '@nestjs/core';
 import { PassportStrategy } from '@nestjs/passport';
-import { BearerStrategy } from 'passport-azure-ad';
+import { ExtractJwt, SecretOrKeyProvider, Strategy } from 'passport-jwt';
 
 import { env } from '@121-service/src/env';
 import { AuthenticatedUserParameters } from '@121-service/src/guards/authenticated-user.decorator';
+import { createAzureAdSigningKeyProvider } from '@121-service/src/strategies/azure-ad-signing-keys';
+import { AZURE_AD_SIGNING_ALGORITHM } from '@121-service/src/strategies/azure-ad-token.const';
+import {
+  hasRequiredScope,
+  isIssuedByTenantOfToken,
+} from '@121-service/src/strategies/azure-ad-token-validation.helper';
 import { UserRequestData } from '@121-service/src/user/user.interface';
 import { UserAccess, UserService } from '@121-service/src/user/user.service';
 import { UserAccessGroupAssignmentsService } from '@121-service/src/user/user-access-group-assignments/user-access-group-assignments.service';
 
-const loggingLevel: 'error' | 'info' | 'warn' | undefined = 'error'; // Separate variable for typing purposes
+const ENTRA_SIGNING_KEYS_URL =
+  'https://login.microsoftonline.com/common/discovery/v2.0/keys';
+const CLOCK_TOLERANCE_IN_SECONDS = 300;
 
-const config = {
-  credentials: {
-    clientID: env.AZURE_ENTRA_CLIENT_ID,
-    audience: `api://${env.AZURE_ENTRA_CLIENT_ID}`,
-  },
-  metadata: {
-    authority: 'login.microsoftonline.com',
-    discovery: '.well-known/openid-configuration',
-    version: 'v2.0',
-  },
-  settings: {
-    // TODO: Probably should be set to true in production
-    validateIssuer: false,
-    passReqToCallback: true,
-    loggingLevel,
-  },
+const rejectEveryToken: SecretOrKeyProvider = (
+  _request,
+  _rawJwtToken,
+  done,
+) => {
+  done(new Error('Azure Entra client id is not configured'));
 };
-const EXPOSED_SCOPES = ['User.read']; //provide a scope of your azure AD
+
+function getTokenVerificationOptions(): {
+  secretOrKeyProvider: SecretOrKeyProvider;
+  audience?: string[];
+} {
+  const clientId = env.AZURE_ENTRA_CLIENT_ID;
+
+  if (!clientId) {
+    return { secretOrKeyProvider: rejectEveryToken };
+  }
+
+  return {
+    secretOrKeyProvider: createAzureAdSigningKeyProvider({
+      signingKeysUrl: new URL(ENTRA_SIGNING_KEYS_URL),
+    }),
+    audience: [clientId, `spn:${clientId}`],
+  };
+}
 
 @Injectable()
 export class AzureAdStrategy
-  extends PassportStrategy(BearerStrategy, 'azure-ad')
+  extends PassportStrategy(Strategy, 'azure-ad')
   implements OnModuleInit
 {
   private userService: UserService;
   private userAccessGroupAssignmentsService: UserAccessGroupAssignmentsService;
   constructor(private moduleRef: ModuleRef) {
     super({
-      identityMetadata: `https://${config.metadata.authority}/common/${config.metadata.version}/${config.metadata.discovery}`,
-      clientID: config.credentials.clientID || '-', //TODO: this works to avoid 121-service failure on non-SSO scenario, but should be done better
-      validateIssuer: config.settings.validateIssuer,
-      passReqToCallback: config.settings.passReqToCallback,
-      loggingLevel: config.settings.loggingLevel,
-      scope: EXPOSED_SCOPES,
-      loggingNoPII: false,
+      ...getTokenVerificationOptions(),
+      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      algorithms: [AZURE_AD_SIGNING_ALGORITHM],
+      jsonWebTokenOptions: { clockTolerance: CLOCK_TOLERANCE_IN_SECONDS },
+      passReqToCallback: true,
     });
   }
 
@@ -71,6 +84,16 @@ export class AzureAdStrategy
       !payload ||
       !(!!payload.unique_name || !!payload.preferred_username) ||
       !payload.exp
+    ) {
+      throw new UnauthorizedException();
+    }
+
+    if (
+      !isIssuedByTenantOfToken({
+        issuer: payload.iss,
+        tenantId: payload.tid,
+      }) ||
+      !hasRequiredScope({ scopes: payload.scp })
     ) {
       throw new UnauthorizedException();
     }

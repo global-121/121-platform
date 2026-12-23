@@ -106,6 +106,7 @@ When SSO using Azure Entra will be used, the Portal needs two static pages, next
 Their requirements are set in [`staticwebapp.config.base.json`](./portal/staticwebapp.config.base.json), with one route per locale:
 
 - They are served as files, not rewritten to the Portal's `index.html`.
+  Azure Static Web Apps redirects a URL ending in `.html` to the same URL without the extension (`/auth/bridge.html` to `/auth/bridge`), with the query string. The browser keeps the part after `#`. Signing in depends on both.
 - They are never cached (`Cache-Control: no-store`).
 - They can communicate with the window that opened them (`Cross-Origin-Opener-Policy: unsafe-none`).
 

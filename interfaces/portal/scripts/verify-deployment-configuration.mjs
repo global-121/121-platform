@@ -136,11 +136,19 @@ for (const { page, script } of ssoStaticPages) {
     async () => {
       const locale = process.env.NG_DEFAULT_LOCALE || 'en-GB';
       const pageUrl = new URL(`/${locale}/auth/${page}`, url);
+      // Microsoft adds the sign-in response to this URL
+      pageUrl.searchParams.set('code', 'verify-deployment-configuration');
 
-      const pageResponse = await fetch(pageUrl, { redirect: 'manual' });
+      // Azure Static Web Apps redirects `*.html` to the URL without extension, and the default hostname to a custom domain
+      const pageResponse = await fetch(pageUrl);
       const body = await pageResponse.text();
 
       equal(pageResponse.status, 200, `Expected status 200 for: ${pageUrl}`);
+      equal(
+        new URL(pageResponse.url).search,
+        pageUrl.search,
+        `Expected redirects to keep the query string of: ${pageUrl}`,
+      );
       ok(
         body.includes(script),
         `Expected ${pageUrl} to be the static page that loads: ${script}`,
