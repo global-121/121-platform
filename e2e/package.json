@@ -17,6 +17,7 @@
     "lint": "eslint \"**/*.{ts,js,mjs}\" --cache",
     "fix": "npm run lint -- --fix",
     "test": "playwright test --config=playwright.config.ts",
+    "test:single-sign-on": "playwright test --config=playwright.single-sign-on.config.ts",
     "test:update-snapshots": "npm run test -- --update-snapshots",
     "test:update-snapshots:specific": "npm run test -- --update-snapshots --grep",
     "test:find-flaky": "npm run test -- --fail-on-flaky-tests --retries=0 --repeat-each 30 -x --trace retain-on-failure --reporter=html",

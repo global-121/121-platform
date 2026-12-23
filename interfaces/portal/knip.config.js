@@ -11,6 +11,8 @@ module.exports = {
   ],
   includeEntryExports: true,
   entry: [
+    'src/auth/bridge.js', // Static page for single sign-on, see: src/auth/README.md
+    'src/auth/relay.js', // Static page for single sign-on, see: src/auth/README.md
     'src/logout/logout.js', // Specific "manual override"/escape-hatch to log-out
   ],
   project: [

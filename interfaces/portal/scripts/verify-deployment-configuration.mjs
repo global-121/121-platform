@@ -2,7 +2,7 @@
  * See the "Deployment"-section of the interfaces/README.md-file for more information.
  */
 
-import { doesNotMatch, match, ok } from 'node:assert/strict';
+import { doesNotMatch, equal, match, ok } from 'node:assert/strict';
 import { test } from 'node:test';
 import { parseArgs } from 'node:util';
 
@@ -122,6 +122,37 @@ test('Configuration set to control pop-ups for SSO when the Portal is in an ifra
     match(openerPolicy, /same-origin/);
   }
 });
+
+// See: src/auth/README.md
+const ssoStaticPages = [
+  { page: 'bridge.html', script: 'msal-redirect-bridge.min.js' },
+  { page: 'relay.html', script: 'msal-popup-relay.min.js' },
+];
+
+for (const { page, script } of ssoStaticPages) {
+  test(
+    `Static page for SSO is served, uncached and reachable from pop-ups: ${page}`,
+    { skip: !shouldBeEnabled(process.env.USE_SSO_AZURE_ENTRA) },
+    async () => {
+      const locale = process.env.NG_DEFAULT_LOCALE || 'en-GB';
+      const pageUrl = new URL(`/${locale}/auth/${page}`, url);
+
+      const pageResponse = await fetch(pageUrl, { redirect: 'manual' });
+      const body = await pageResponse.text();
+
+      equal(pageResponse.status, 200, `Expected status 200 for: ${pageUrl}`);
+      ok(
+        body.includes(script),
+        `Expected ${pageUrl} to be the static page that loads: ${script}`,
+      );
+      match(pageResponse.headers.get('Cache-Control') ?? '', /no-store/);
+      doesNotMatch(
+        pageResponse.headers.get('Cross-Origin-Opener-Policy') ?? '',
+        /same-origin/,
+      );
+    },
+  );
+}
 
 test('Content-Security-Policy set to load PowerBI dashboard(s) in iframe', () => {
   const frameSrcCondition = /frame-src[^;]* https:\/\/app\.powerbi\.com/;

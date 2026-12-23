@@ -2,7 +2,13 @@
  * See the "Deployment"-section of the interfaces/README.md-file for more information.
  */
 
-import { deepStrictEqual, doesNotMatch, match, ok } from 'node:assert/strict';
+import {
+  deepStrictEqual,
+  doesNotMatch,
+  equal,
+  match,
+  ok,
+} from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -123,6 +129,39 @@ test('Configuration to control pop-ups for SSO when the Portal is in an iframe o
     match(openerPolicy, /unsafe-none/);
   } else {
     match(openerPolicy, /same-origin/);
+  }
+});
+
+// The static pages for SSO (see: src/auth/README.md) are opened in pop-ups and hidden iframes, and must never be cached.
+test('Configuration to serve the static pages for SSO for each locale', () => {
+  const routes = swaConfig.routes.map((route) => route.route);
+  const staticFilesRouteIndex = routes.findIndex((route) =>
+    route.startsWith('*.{js'),
+  );
+  const locales = swaConfig.routes
+    .filter((route) => route.rewrite?.endsWith('/index.html'))
+    .map((route) => route.rewrite.split('/')[1]);
+
+  ok(staticFilesRouteIndex >= 0, 'Contains a route for static files');
+  ok(locales.length > 0, 'Contains a route for at least one locale');
+
+  for (const locale of locales) {
+    const authRouteIndex = routes.indexOf(`/${locale}/auth/*`);
+
+    ok(authRouteIndex >= 0, `Contains a route for: /${locale}/auth/*`);
+    ok(
+      authRouteIndex < staticFilesRouteIndex,
+      `Route /${locale}/auth/* comes before the route for static files, which sets long-term caching`,
+    );
+    ok(
+      authRouteIndex < routes.indexOf(`/${locale}/*`),
+      `Route /${locale}/auth/* comes before the route /${locale}/*, which rewrites to the Portal`,
+    );
+
+    const headers = swaConfig.routes[authRouteIndex].headers;
+
+    equal(headers['Cache-Control'], 'no-store');
+    equal(headers['Cross-Origin-Opener-Policy'], 'unsafe-none');
   }
 });
 
