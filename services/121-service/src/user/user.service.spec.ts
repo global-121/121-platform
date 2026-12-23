@@ -10,6 +10,7 @@ import { env } from '@121-service/src/env';
 import { ProgramEntity } from '@121-service/src/programs/entities/program.entity';
 import { ProgramAidworkerAssignmentEntity } from '@121-service/src/programs/program-aidworker-assignments/program-aidworker-assignment.entity';
 import { ProgramAidworkerAssignmentRepository } from '@121-service/src/programs/program-aidworker-assignments/program-aidworker-assignment.repository';
+import { PostgresStatusCodes } from '@121-service/src/shared/enum/postgres-status-codes.enum';
 import { AzureLogService } from '@121-service/src/shared/services/azure-log.service';
 import { PermissionEntity } from '@121-service/src/user/entities/permissions.entity';
 import { UserEntity } from '@121-service/src/user/entities/user.entity';
@@ -17,6 +18,7 @@ import { UserRoleEntity } from '@121-service/src/user/entities/user-role.entity'
 import { LoginOneTimePasswordAuditEventName } from '@121-service/src/user/enum/login-one-time-password-audit-event-name.enum';
 import { LoginOneTimePasswordRequestOutcome } from '@121-service/src/user/enum/login-one-time-password-request-outcome.enum';
 import { LoginOneTimePasswordUserFailureReason } from '@121-service/src/user/enum/login-one-time-password-user-failure-reason.enum';
+import { MachineUserAssignmentAction } from '@121-service/src/user/enum/machine-user-assignment-action.enum';
 import { MachineUserAuditEventName } from '@121-service/src/user/enum/machine-user-audit-event-name.enum';
 import { PermissionEnum } from '@121-service/src/user/enum/permission.enum';
 import { DefaultUserRole } from '@121-service/src/user/enum/user-role.enum';
@@ -50,6 +52,7 @@ describe('UserService', () => {
 
   const mockRequest = {
     headers: {},
+    user: { id: 1 },
   };
 
   beforeEach(async () => {
@@ -89,6 +92,7 @@ describe('UserService', () => {
             findOne: jest.fn(),
             createQueryBuilder: jest.fn(),
             save: jest.fn(),
+            remove: jest.fn(),
           },
         },
         {
@@ -109,7 +113,7 @@ describe('UserService', () => {
         },
         {
           provide: UserApiKeysService,
-          useValue: { generateApiKey: jest.fn() },
+          useValue: { generateApiKey: jest.fn(), deleteApiKey: jest.fn() },
         },
         {
           provide: AzureLogService,
@@ -175,6 +179,211 @@ describe('UserService', () => {
       expect(azureLogService.trackEvent).toHaveBeenCalledWith({
         name: MachineUserAuditEventName.created,
         properties: { userId: '7', createdByUserId: '1' },
+      });
+    });
+  });
+
+  describe('Deleting a machine user', () => {
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('logs who revoked the API key, also when the user itself cannot be deleted', async () => {
+      // Arrange
+      jest.spyOn(userRepository, 'findOneOrFail').mockResolvedValue({
+        id: 7,
+        userType: UserType.machine,
+        programAssignments: [],
+      } as unknown as UserEntity);
+      jest
+        .spyOn(userRepository, 'remove')
+        .mockRejectedValue({ code: PostgresStatusCodes.FOREIGN_KEY_VIOLATION });
+
+      // Act
+      await expect(
+        service.delete({ userId: 7, deletedByUserId: 1 }),
+      ).rejects.toMatchObject({ status: HttpStatus.CONFLICT });
+
+      // Assert
+      expect(azureLogService.trackEvent).toHaveBeenCalledWith({
+        name: MachineUserAuditEventName.apiKeyRevoked,
+        properties: { userId: '7', revokedByUserId: '1' },
+      });
+    });
+  });
+
+  describe('Changing the program assignment of a machine user', () => {
+    const programId = 5;
+    const role = { id: 1, role: 'role-a', label: 'Role A' } as UserRoleEntity;
+    const otherRole = {
+      id: 2,
+      role: 'role-b',
+      label: 'Role B',
+    } as UserRoleEntity;
+    const newRole = {
+      id: 3,
+      role: 'role-c',
+      label: 'Role C',
+    } as UserRoleEntity;
+    const accessGroups = [
+      { programRegistrationAttributeName: 'county', value: 'kisumu' },
+    ];
+
+    function arrangeMachineUser({
+      programAssignments,
+    }: {
+      programAssignments: object[];
+    }): void {
+      jest.spyOn(userRepository, 'findOne').mockResolvedValue({
+        id: 7,
+        userType: UserType.machine,
+        programAssignments,
+      } as unknown as UserEntity);
+      jest
+        .spyOn(programRepository, 'findOneBy')
+        .mockResolvedValue({ id: programId } as ProgramEntity);
+    }
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('logs who assigned the machine user, with which access', async () => {
+      // Arrange
+      arrangeMachineUser({ programAssignments: [] });
+      jest.spyOn(userRoleRepository, 'find').mockResolvedValue([role]);
+      jest
+        .spyOn(assignmentRepository, 'save')
+        .mockResolvedValue({ id: 200 } as never);
+      userAccessGroupAssignmentsService.getAccessGroupsOfAssignment.mockResolvedValue(
+        accessGroups,
+      );
+
+      // Act
+      await service.assignAidworkerToProgram(programId, 7, {
+        roles: [role.role as DefaultUserRole],
+        scope: 'kenya',
+        accessGroups,
+      });
+
+      // Assert
+      expect(azureLogService.trackEvent).toHaveBeenCalledWith({
+        name: MachineUserAuditEventName.assignmentChanged,
+        properties: {
+          userId: '7',
+          programId: '5',
+          changedByUserId: '1',
+          action: MachineUserAssignmentAction.assigned,
+          roles: 'role-a',
+          scope: 'kenya',
+          accessGroups: JSON.stringify(accessGroups),
+        },
+      });
+    });
+
+    it.each([
+      {
+        scenario: 'overwrote the assignment',
+        requestedRole: newRole,
+        changeAssignment: async () =>
+          await service.assignAidworkerToProgram(programId, 7, {
+            roles: [newRole.role as DefaultUserRole],
+            scope: 'uganda',
+            accessGroups,
+          }),
+        expectedRoles: 'role-c',
+        expectedScope: 'uganda',
+      },
+      {
+        scenario: 'added a role to the assignment',
+        requestedRole: newRole,
+        changeAssignment: async () =>
+          await service.updateAidworkerProgramAssignment(programId, 7, {
+            rolesToAdd: [newRole.role as DefaultUserRole],
+            scope: 'uganda',
+            accessGroups,
+          }),
+        expectedRoles: 'role-a, role-b, role-c',
+        expectedScope: 'uganda',
+      },
+      {
+        scenario: 'removed one of the roles of the assignment',
+        requestedRole: role,
+        changeAssignment: async () =>
+          await service.deleteAidworkerRolesOrAssignment({
+            programId,
+            userId: 7,
+            roleNamesToDelete: [role.role],
+          }),
+        expectedRoles: 'role-b',
+        expectedScope: 'kenya',
+      },
+    ])(
+      'logs who $scenario, with the resulting access',
+      async ({
+        requestedRole,
+        changeAssignment,
+        expectedRoles,
+        expectedScope,
+      }) => {
+        // Arrange
+        arrangeMachineUser({
+          programAssignments: [
+            {
+              id: 100,
+              program: { id: programId },
+              roles: [role, otherRole],
+              scope: 'kenya',
+            },
+          ],
+        });
+        jest
+          .spyOn(userRoleRepository, 'find')
+          .mockResolvedValue([requestedRole]);
+        userAccessGroupAssignmentsService.getAccessGroupsOfAssignment.mockResolvedValue(
+          accessGroups,
+        );
+
+        // Act
+        await changeAssignment();
+
+        // Assert
+        expect(azureLogService.trackEvent).toHaveBeenCalledWith({
+          name: MachineUserAuditEventName.assignmentChanged,
+          properties: {
+            userId: '7',
+            programId: '5',
+            changedByUserId: '1',
+            action: MachineUserAssignmentAction.updated,
+            roles: expectedRoles,
+            scope: expectedScope,
+            accessGroups: JSON.stringify(accessGroups),
+          },
+        });
+      },
+    );
+
+    it('logs who removed the machine user from the program', async () => {
+      // Arrange
+      arrangeMachineUser({
+        programAssignments: [
+          { id: 100, program: { id: programId }, roles: [role] },
+        ],
+      });
+      jest.spyOn(userRoleRepository, 'find').mockResolvedValue([]);
+
+      // Act
+      await service.deleteAidworkerRolesOrAssignment({ programId, userId: 7 });
+
+      // Assert
+      expect(azureLogService.trackEvent).toHaveBeenCalledWith({
+        name: MachineUserAuditEventName.assignmentChanged,
+        properties: {
+          userId: '7',
+          programId: '5',
+          changedByUserId: '1',
+          action: MachineUserAssignmentAction.removed,
+        },
       });
     });
   });
