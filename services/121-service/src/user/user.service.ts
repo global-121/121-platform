@@ -1187,7 +1187,6 @@ export class UserService {
       .leftJoinAndSelect('assignment.roles', 'roles')
       .leftJoinAndSelect('assignment.user', 'user')
       .where('assignment.programId = :programId', { programId })
-      .andWhere('user.userType = :userType', { userType: UserType.aidWorker })
       .select([
         'user.id AS id',
         'user.username AS username',
@@ -1244,7 +1243,6 @@ export class UserService {
     return await this.userRepository
       .createQueryBuilder('user')
       .where('user.username LIKE :username', { username: `%${username}%` })
-      .andWhere('user.userType = :userType', { userType: UserType.aidWorker })
       .leftJoin('user.programAssignments', 'assignment')
       .select([
         'user.id AS id',
