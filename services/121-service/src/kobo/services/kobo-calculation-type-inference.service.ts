@@ -275,7 +275,7 @@ export class KoboCalculationTypeInferenceService {
         continue;
       }
 
-      if (character === ')') {
+      if (CLOSING_BRACKETS.has(character)) {
         bracketDepth = Math.max(bracketDepth - 1, 0);
       }
 
@@ -283,7 +283,7 @@ export class KoboCalculationTypeInferenceService {
         topLevel += character;
       }
 
-      if (character === '(') {
+      if (OPENING_BRACKETS.has(character)) {
         bracketDepth += 1;
       }
     }
@@ -325,6 +325,11 @@ const XPATH_NUMERIC_FUNCTIONS = [
 ] as const;
 
 const QUOTE_CHARACTERS = new Set(['"', "'"]);
+
+// Square brackets enclose an XPath predicate, which only filters nodes
+const OPENING_BRACKETS = new Set(['(', '[']);
+
+const CLOSING_BRACKETS = new Set([')', ']']);
 
 const DECIMAL_NUMBER_PATTERN = /^-?(\d+\.?\d*|\.\d+)$/;
 

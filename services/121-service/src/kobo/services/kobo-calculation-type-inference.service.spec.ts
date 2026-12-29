@@ -128,6 +128,14 @@ describe('KoboCalculationTypeInferenceService', () => {
         calculation: 'if(${a} > 0, if(${b} > 0, 1, 2), 0)',
       },
       {
+        description: 'a numeric function around a path with a predicate',
+        calculation: 'count(/data/member[age > 18])',
+      },
+      {
+        description: 'arithmetic on a path with a comparison in its predicate',
+        calculation: '/data/member[position() = 1]/age + 1',
+      },
+      {
         description: 'a conditional with a quoted comma in the condition',
         calculation: "if(${a} = 'x,y', 1, 0)",
       },
@@ -217,6 +225,18 @@ describe('KoboCalculationTypeInferenceService', () => {
       {
         description: 'a wildcard path expression',
         calculation: '/data/*[1]',
+      },
+      {
+        description: 'a path with arithmetic only in its predicate',
+        calculation: '/data/*[1 + 1]',
+      },
+      {
+        description: 'a path with a numeric function only in its predicate',
+        calculation: '/data/name[string-length(.)]',
+      },
+      {
+        description: 'a path with arithmetic only in a nested predicate',
+        calculation: '/data/name[../member[1] + 1]',
       },
       {
         description: 'a reference returned from the else branch',
