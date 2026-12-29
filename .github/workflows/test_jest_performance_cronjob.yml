@@ -106,12 +106,21 @@ jobs:
         working-directory: ${{ env.workingDirectory }}
         run: |
           IFS=',' read -ra TESTS <<< "${{ matrix.test_files }}"
+          FAILED_TESTS=()
 
+          # Run every test file, also after a failure, so that one failing file does not hide the results of the files after it
           for test_file in "${TESTS[@]}"; do
             if [[ -n "$test_file" ]]; then
-              docker compose exec -e CI=true -e HIGH_DATA_VOLUME=true -e GITHUB_WORKFLOW="${{ github.workflow }}" 121-service npm run test:integration:base "$test_file"
+              if ! docker compose exec -e CI=true -e HIGH_DATA_VOLUME=true -e GITHUB_WORKFLOW="${{ github.workflow }}" 121-service npm run test:integration:base "$test_file"; then
+                FAILED_TESTS+=("$test_file")
+              fi
             fi
           done
+
+          if [[ ${#FAILED_TESTS[@]} -gt 0 ]]; then
+            echo "Failed test files in shard ${{ matrix.shard }}: ${FAILED_TESTS[*]}" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
 
       - name: Docker logs
         if: always()
