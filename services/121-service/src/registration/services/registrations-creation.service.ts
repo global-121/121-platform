@@ -10,6 +10,7 @@ import { MessageSenderUserId } from '@121-service/src/notifications/types/messag
 import { ProgramFspConfigurationRepository } from '@121-service/src/program-fsp-configurations/program-fsp-configurations.repository';
 import { ProgramEntity } from '@121-service/src/programs/entities/program.entity';
 import { ProgramRegistrationAttributeEntity } from '@121-service/src/programs/entities/program-registration-attribute.entity';
+import { getEffectiveRegistrationAttributeType } from '@121-service/src/programs/helpers/get-effective-registration-attribute-type.helper';
 import { ProgramService } from '@121-service/src/programs/programs.service';
 import { ImportResult } from '@121-service/src/registration/dto/bulk-import.dto';
 import { RegistrationDataInfo } from '@121-service/src/registration/dto/registration-data-relation.model';
@@ -398,7 +399,10 @@ export class RegistrationsCreationService {
       return {
         id: attribute.id,
         name: attribute.name,
-        type: attribute.type,
+        type: getEffectiveRegistrationAttributeType({
+          type: attribute.type,
+          koboInferredType: attribute.koboInferredType,
+        }),
         options: attribute.options,
         isRequired: attribute.isRequired,
       } as AttributeWithOptionalLabel;

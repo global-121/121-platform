@@ -28,7 +28,7 @@ import { PermissionEnum } from '@121-service/src/user/enum/permission.enum';
 import { CardEditableComponent } from '~/components/card-editable/card-editable.component';
 import { FormFieldWrapperComponent } from '~/components/form-field-wrapper/form-field-wrapper.component';
 import { ProgramApiService } from '~/domains/program/program.api.service';
-import { Attribute } from '~/domains/program/program.model';
+import { Program } from '~/domains/program/program.model';
 import {
   canAddAccessGroupLevel,
   getAccessGroupAttributeNamesForSave,
@@ -45,7 +45,7 @@ import { TranslatableStringService } from '~/services/translatable-string.servic
 
 type AccessGroupAttributeOption = {
   labelToShow: string;
-} & Attribute;
+} & Program['programRegistrationAttributes'][number];
 
 @Component({
   selector: 'app-access-groups-card',
@@ -117,7 +117,9 @@ export class AccessGroupsCardComponent {
     return this.program
       .data()
       .programRegistrationAttributes.filter(
-        (attribute) => attribute.type === RegistrationAttributeTypes.dropdown,
+        (attribute) =>
+          (attribute.type ?? attribute.koboInferredType) ===
+          RegistrationAttributeTypes.dropdown,
       )
       .map((attribute) => ({
         ...attribute,

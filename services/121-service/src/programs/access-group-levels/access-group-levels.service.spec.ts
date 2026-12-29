@@ -697,6 +697,42 @@ describe('AccessGroupLevelsService', () => {
 
   describe('Validating whether an attribute update is allowed', () => {
     describe('Access group lock on type change', () => {
+      it('allows clearing an override when the inferred type is dropdown', async () => {
+        // Arrange
+        const attribute = createAttributeEntity({
+          name: 'region',
+          type: RegistrationAttributeTypes.dropdown,
+          koboInferredType: RegistrationAttributeTypes.dropdown,
+        });
+
+        // Act & Assert
+        await expect(
+          service.validateAttributeUpdateAllowed({
+            accessGroupRegistrationAttributeNames: ['region'],
+            existingAttribute: attribute,
+            update: { type: null },
+          }),
+        ).resolves.not.toThrow();
+      });
+
+      it('rejects clearing an override when the inferred type is not dropdown', async () => {
+        // Arrange
+        const attribute = createAttributeEntity({
+          name: 'region',
+          type: RegistrationAttributeTypes.dropdown,
+          koboInferredType: RegistrationAttributeTypes.text,
+        });
+
+        // Act & Assert
+        await expect(
+          service.validateAttributeUpdateAllowed({
+            accessGroupRegistrationAttributeNames: ['region'],
+            existingAttribute: attribute,
+            update: { type: null },
+          }),
+        ).rejects.toBeHttpExceptionWithStatus(HttpStatus.BAD_REQUEST);
+      });
+
       it('should throw when changing the type of an attribute used for access group configuration', async () => {
         // Arrange
         const attribute = createAttributeEntity({

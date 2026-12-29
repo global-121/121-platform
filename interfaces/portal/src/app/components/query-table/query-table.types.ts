@@ -26,6 +26,7 @@ export type QueryTableColumn<TData, TField = Leaves<TData> & string> = {
   class?: string;
   tooltip?: InfoTooltipData;
   getCellTooltip?: (item: TData) => InfoTooltipData | undefined;
+  debugSubHeader?: string;
 } & (
   | {
       type: QueryTableColumnType.MULTISELECT;

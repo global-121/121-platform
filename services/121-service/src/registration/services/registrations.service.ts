@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Equal, FindOptionsRelations, In, Repository } from 'typeorm';
+import { Equal, FindOptionsRelations, In, IsNull, Repository } from 'typeorm';
 
 import { IntersolveVisaDataSynchronizationService } from '@121-service/src/fsp-integrations/data-synchronization/intersolve-visa/intersolve-visa-data-synchronization.service';
 import { ContactInformation } from '@121-service/src/fsp-integrations/integrations/intersolve-visa/interfaces/partials/contact-information.interface';
@@ -282,7 +282,13 @@ export class RegistrationsService {
     const answersTypeTel: string[] = [];
     const programRegistrationAttributes =
       await this.programRegistrationAttributeRepository.find({
-        where: { type: Equal(RegistrationAttributeTypes.tel) },
+        where: [
+          { type: Equal(RegistrationAttributeTypes.tel) },
+          {
+            type: IsNull(),
+            koboInferredType: Equal(RegistrationAttributeTypes.tel),
+          },
+        ],
       });
     for (const question of programRegistrationAttributes) {
       answersTypeTel.push(question.name);

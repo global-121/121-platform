@@ -3,6 +3,7 @@ import { HttpStatus } from '@nestjs/common';
 import { CurrencyCode } from '@121-service/src/exchange-rates/enums/currency-code.enum';
 import { FspAttributes } from '@121-service/src/fsp-integrations/shared/enum/fsp-attributes.enum';
 import { Fsps } from '@121-service/src/fsp-integrations/shared/enum/fsp-name.enum';
+import { ExportType } from '@121-service/src/metrics/enum/export-type.enum';
 import { MessageContentType } from '@121-service/src/notifications/enum/message-type.enum';
 import { CreateProgramFspConfigurationDto } from '@121-service/src/program-fsp-configurations/dtos/create-program-fsp-configuration.dto';
 import { CreateProgramDto } from '@121-service/src/programs/dto/create-program.dto';
@@ -15,7 +16,11 @@ import {
   patchKoboSubmissions,
   setupProgramWithKoboIntegration,
 } from '@121-service/test/helpers/kobo.helper';
-import { postMessageTemplate } from '@121-service/test/helpers/program.helper';
+import {
+  exportList,
+  patchProgramRegistrationAttribute,
+  postMessageTemplate,
+} from '@121-service/test/helpers/program.helper';
 import { searchRegistrationByReferenceId } from '@121-service/test/helpers/registration.helper';
 import {
   createAccessTokenWithPermissions,
@@ -163,6 +168,58 @@ describe('Import new Kobo submissions via PATCH endpoint', () => {
       fullName: 'John Doe',
       nationalId: '123456789',
       phoneNumber: '+31612345678',
+    });
+  });
+
+  describe('exporting registrations with a select_one answer', () => {
+    const dropdownAttributeName = 'How_are_you_today_select_one';
+
+    async function exportDropdownAnswer({
+      programId,
+    }: {
+      programId: number;
+    }): Promise<unknown> {
+      const exportAccessToken = await createAccessTokenWithPermissions({
+        permissions: [PermissionEnum.RegistrationPersonalEXPORT],
+        adminAccessToken: accessToken,
+        programId,
+      });
+      const response = await exportList({
+        programId,
+        exportType: ExportType.registrations,
+        accessToken: exportAccessToken,
+      });
+      return response.body.data[0][dropdownAttributeName];
+    }
+
+    it('should export the label when the dropdown type is inferred from Kobo', async () => {
+      // Arrange
+      const { programId } = await setup('export-inferred-dropdown');
+      await patchKoboSubmissions({ programId, accessToken });
+
+      // Act
+      const exportedAnswer = await exportDropdownAnswer({ programId });
+
+      // Assert
+      expect(exportedAnswer).toBe('Great');
+    });
+
+    it('should export the raw value when a user overrides the dropdown type with text', async () => {
+      // Arrange
+      const { programId } = await setup('export-overridden-dropdown');
+      await patchKoboSubmissions({ programId, accessToken });
+      await patchProgramRegistrationAttribute({
+        programRegistrationAttributeName: dropdownAttributeName,
+        programRegistrationAttribute: { type: RegistrationAttributeTypes.text },
+        programId,
+        accessToken,
+      });
+
+      // Act
+      const exportedAnswer = await exportDropdownAnswer({ programId });
+
+      // Assert
+      expect(exportedAnswer).toBe('great');
     });
   });
 
