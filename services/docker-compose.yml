@@ -3,6 +3,8 @@ services:
     container_name: 121db
     image: 'postgres:18.6' # See: https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-supported-versions
     init: true
+    # Docker's default of 64MB is too small for parallel queries on large datasets (e.g. performance tests)
+    shm_size: '1gb'
     env_file: .env
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
