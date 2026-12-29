@@ -326,14 +326,14 @@ describe('ProgramRegistrationAttributesService', () => {
       expect(savedEntities[0].label).toEqual({ en: 'Updated First Name' });
     });
 
-    it('should follow the type from Kobo when an existing attribute has no explicit type', async () => {
+    it('should take the type from Kobo when Kobo did not define the existing attribute before', async () => {
       // Arrange: the phoneNumber fallback (added for Twilio) exists before the first Kobo sync
       const programId = 1;
       const existingEntity = createAttributeEntity({
         id: 10,
         name: DefaultRegistrationDataAttributeNames.phoneNumber,
-        type: null,
-        koboInferredType: RegistrationAttributeTypes.tel,
+        type: RegistrationAttributeTypes.tel,
+        koboInferredType: null,
         koboLabel: null,
       });
 
@@ -368,6 +368,50 @@ describe('ProgramRegistrationAttributesService', () => {
         RegistrationAttributeTypes.text,
       );
       expect(savedEntities[0].koboLabel).toEqual({ en: 'Phone number' });
+    });
+
+    it('should follow the type from Kobo when an existing attribute has no explicit type', async () => {
+      // Arrange
+      const programId = 1;
+      const existingEntity = createAttributeEntity({
+        id: 10,
+        name: 'householdScore',
+        type: null,
+        koboInferredType: RegistrationAttributeTypes.numeric,
+        koboLabel: null,
+      });
+
+      const updateFromKobo: ProgramRegistrationAttribute = {
+        name: 'householdScore',
+        type: null,
+        koboInferredType: RegistrationAttributeTypes.text,
+        koboLabel: { en: 'Household score' },
+      };
+
+      jest
+        .spyOn(programRegistrationAttributeRepository, 'find')
+        .mockResolvedValue([existingEntity]);
+
+      const saveSpy = jest
+        .spyOn(programRegistrationAttributeRepository, 'save')
+        .mockImplementation(async (entities: any) => entities);
+
+      // Act
+      await programRegistrationAttributesService.upsertProgramRegistrationAttributes(
+        {
+          programId,
+          programRegistrationAttributes: [updateFromKobo],
+        },
+      );
+
+      // Assert
+      const savedEntities = saveSpy.mock.calls[0][0];
+      expect(savedEntities).toHaveLength(1);
+      expect(savedEntities[0].type).toBeNull();
+      expect(savedEntities[0].koboInferredType).toBe(
+        RegistrationAttributeTypes.text,
+      );
+      expect(savedEntities[0].koboLabel).toEqual({ en: 'Household score' });
     });
 
     it('should update koboInferredType and koboLabel from Kobo when an existing attribute is refreshed', async () => {

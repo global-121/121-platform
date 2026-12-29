@@ -338,9 +338,15 @@ export class ProgramRegistrationAttributesService {
   }): void {
     const existingOptions = existingAttribute.options ?? [];
     const explicitType = existingAttribute.type;
+    const isAlreadyDefinedByKobo = existingAttribute.koboInferredType != null;
 
     Object.assign(existingAttribute, update);
-    existingAttribute.type = explicitType;
+
+    // A type set by a user survives a Kobo refresh. An attribute that Kobo did not define
+    // before (e.g. the phoneNumber fallback added for Twilio) takes the type from Kobo.
+    if (isAlreadyDefinedByKobo) {
+      existingAttribute.type = explicitType;
+    }
 
     // Kobo sync can only add choices, never remove ones already relied upon elsewhere.
     if (update.options !== undefined) {
