@@ -107,11 +107,22 @@ jobs:
         run: |
           IFS=',' read -ra TESTS <<< "${{ matrix.test_files }}"
 
+          FAILED_TESTS=()
+
           for test_file in "${TESTS[@]}"; do
-            if [[ -n "$test_file" ]]; then
-              docker compose exec -e CI=true -e HIGH_DATA_VOLUME=true -e GITHUB_WORKFLOW="${{ github.workflow }}" 121-service npm run test:integration:base "$test_file"
+            if [[ -z "$test_file" ]]; then
+              continue
+            fi
+
+            if ! docker compose exec -e CI=true -e HIGH_DATA_VOLUME=true -e GITHUB_WORKFLOW="${{ github.workflow }}" 121-service npm run test:integration:base "$test_file"; then
+              FAILED_TESTS+=("$test_file")
             fi
           done
+
+          if [[ ${#FAILED_TESTS[@]} -gt 0 ]]; then
+            echo "Failed test files: ${FAILED_TESTS[*]}" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
 
       - name: Docker logs
         if: always()
