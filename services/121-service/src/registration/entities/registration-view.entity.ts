@@ -16,6 +16,7 @@ import { RegistrationEntity } from '@121-service/src/registration/entities/regis
 import { RegistrationAttributeDataEntity } from '@121-service/src/registration/entities/registration-attribute-data.entity';
 import { DuplicateStatus } from '@121-service/src/registration/enum/duplicate-status.enum';
 import { RegistrationStatusEnum } from '@121-service/src/registration/enum/registration-status.enum';
+import { getDuplicateStatusSql } from '@121-service/src/registration/helpers/duplicate-status-sql.helper';
 import { RegistrationPreferredLanguage } from '@121-service/src/shared/enum/registration-preferred-language.enum';
 import { UILanguageTranslation } from '@121-service/src/shared/types/ui-language-translation.type';
 import { nullableNumericColumnTransformer } from '@121-service/src/utils/nullable-numeric-column-transformer.const';
@@ -71,52 +72,8 @@ import { nullableNumericColumnTransformer } from '@121-service/src/utils/nullabl
       )
 
       .addSelect(
-        `
-        (CASE
-            WHEN dup."registrationId" IS NOT NULL THEN 'duplicate'
-        ELSE 'unique'
-        END)
-        `,
+        getDuplicateStatusSql({ registrationAlias: 'registration' }),
         'duplicateStatus',
-      )
-      .leftJoin(
-        (qb) =>
-          qb
-            .select('distinct d1."registrationId"')
-            .from('registration_attribute_data', 'd1')
-            .innerJoin(
-              'registration_attribute_data',
-              'd2',
-              'd1."programRegistrationAttributeId" = d2."programRegistrationAttributeId" AND d1.value = d2.value AND d1."registrationId" != d2."registrationId"',
-            )
-            .innerJoin(
-              'registration',
-              'registration1',
-              `d1."registrationId" = registration1.id AND registration1."registrationStatus" != '${RegistrationStatusEnum.declined}'`,
-            )
-            .innerJoin(
-              'registration',
-              'registration2',
-              `d2."registrationId" = registration2.id AND registration2."registrationStatus" != '${RegistrationStatusEnum.declined}'`,
-            )
-            .innerJoin(
-              'program_registration_attribute',
-              'pra',
-              'd1."programRegistrationAttributeId" = pra.id',
-            )
-            .andWhere("d1.value != ''")
-            // Logically redundant, but lets Postgres skip empty values in the d2 index lookup instead of filtering them afterwards
-            .andWhere("d2.value != ''")
-            .andWhere('pra."duplicateCheck" = true').andWhere(`
-              NOT EXISTS (
-                SELECT 1
-                FROM "121-service".unique_registration_pair rup
-                WHERE rup."smallerRegistrationId" = LEAST(d1."registrationId", d2."registrationId")
-                  AND rup."largerRegistrationId" = GREATEST(d1."registrationId", d2."registrationId")
-              )
-            `),
-        'dup',
-        'registration.id = dup."registrationId"',
       ),
 })
 export class RegistrationViewEntity {
