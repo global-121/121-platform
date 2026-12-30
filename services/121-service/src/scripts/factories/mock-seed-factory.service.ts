@@ -265,6 +265,15 @@ export class MockSeedFactoryService {
     console.log('**COMPLETED INTRODUCING DUPLICATES**');
   }
 
+  // Without this, queries directly after the bulk inserts are planned with outdated statistics until autovacuum catches up, which can make them extremely slow
+  public async refreshQueryPlannerStatistics(): Promise<void> {
+    console.log('**REFRESHING QUERY PLANNER STATISTICS**');
+
+    await this.dataSource.query('ANALYZE');
+
+    console.log('**COMPLETED REFRESHING QUERY PLANNER STATISTICS**');
+  }
+
   private async createFspSpecificData(powerNr: number): Promise<void> {
     console.log(
       `**CREATING MOCK DATA match Visa customer and wallet data to registrations**`,
