@@ -26,6 +26,25 @@ import { UILanguageTranslation } from '@121-service/src/shared/types/ui-language
 import { UserEntity } from '@121-service/src/user/entities/user.entity';
 import { nullableNumericColumnTransformer } from '@121-service/src/utils/nullable-numeric-column-transformer.const';
 
+// Joining registration_view per transaction makes PostgreSQL choose the join strategy from its row estimates. When those are outdated (e.g. directly after creating a large payment) it loops over the complete registration_view once per transaction, and the query never finishes.
+// A subquery that does not reference the transaction is evaluated once per query, independent of row estimates. Its result is a JSON object with the ids of all duplicate registrations as keys, so each transaction only needs a key lookup.
+const getRegistrationDuplicateStatusSelection = ({
+  dataSource,
+}: {
+  dataSource: DataSource;
+}): string => {
+  const duplicateRegistrationIdsQuery = dataSource
+    .createQueryBuilder()
+    .select('jsonb_object_agg(registrationview.id, true)')
+    .from(RegistrationViewEntity, 'registrationview')
+    .where(
+      `registrationview."duplicateStatus" = '${DuplicateStatus.duplicate}'`,
+    )
+    .getQuery();
+
+  return `(CASE WHEN (${duplicateRegistrationIdsQuery}) ? CAST(t."registrationId" AS text) THEN '${DuplicateStatus.duplicate}' ELSE '${DuplicateStatus.unique}' END)`;
+};
+
 @ViewEntity({
   name: 'transaction_view',
   expression: (dataSource: DataSource) =>
@@ -49,7 +68,7 @@ import { nullableNumericColumnTransformer } from '@121-service/src/utils/nullabl
       .addSelect('registration.referenceId', 'registrationReferenceId')
       .addSelect('registration.scope', 'registrationScope')
       .addSelect(
-        'registrationview.duplicateStatus',
+        getRegistrationDuplicateStatusSelection({ dataSource }),
         'registrationDuplicateStatus',
       )
       .from(TransactionEntity, 't')
@@ -68,11 +87,6 @@ import { nullableNumericColumnTransformer } from '@121-service/src/utils/nullabl
         RegistrationEntity,
         'registration',
         't.registrationId = registration.id',
-      )
-      .leftJoin(
-        RegistrationViewEntity,
-        'registrationview',
-        't.registrationId = registrationview.id',
       ),
 })
 export class TransactionViewEntity {
