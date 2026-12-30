@@ -19,9 +19,9 @@ import { LastTransactionEventEntity } from '@121-service/src/payments/transactio
 import { TransactionEventEntity } from '@121-service/src/payments/transactions/transaction-events/entities/transaction-event.entity';
 import { ProgramFspConfigurationEntity } from '@121-service/src/program-fsp-configurations/entities/program-fsp-configuration.entity';
 import { RegistrationEntity } from '@121-service/src/registration/entities/registration.entity';
-import { RegistrationViewEntity } from '@121-service/src/registration/entities/registration-view.entity';
 import { DuplicateStatus } from '@121-service/src/registration/enum/duplicate-status.enum';
 import { RegistrationStatusEnum } from '@121-service/src/registration/enum/registration-status.enum';
+import { getDuplicateStatusSql } from '@121-service/src/registration/helpers/duplicate-status-sql.helper';
 import { UILanguageTranslation } from '@121-service/src/shared/types/ui-language-translation.type';
 import { UserEntity } from '@121-service/src/user/entities/user.entity';
 import { nullableNumericColumnTransformer } from '@121-service/src/utils/nullable-numeric-column-transformer.const';
@@ -49,7 +49,7 @@ import { nullableNumericColumnTransformer } from '@121-service/src/utils/nullabl
       .addSelect('registration.referenceId', 'registrationReferenceId')
       .addSelect('registration.scope', 'registrationScope')
       .addSelect(
-        'registrationview.duplicateStatus',
+        getDuplicateStatusSql({ registrationAlias: 'registration' }),
         'registrationDuplicateStatus',
       )
       .from(TransactionEntity, 't')
@@ -68,11 +68,6 @@ import { nullableNumericColumnTransformer } from '@121-service/src/utils/nullabl
         RegistrationEntity,
         'registration',
         't.registrationId = registration.id',
-      )
-      .leftJoin(
-        RegistrationViewEntity,
-        'registrationview',
-        't.registrationId = registrationview.id',
       ),
 })
 export class TransactionViewEntity {
