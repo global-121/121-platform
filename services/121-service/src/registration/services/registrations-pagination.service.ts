@@ -77,6 +77,12 @@ export class RegistrationsPaginationService {
       queryBuilder =
         this.registrationViewScopedRepository.createQueryBuilderExcludeDeleted();
     }
+    if (!this.isDuplicateStatusRequested({ select: query.select })) {
+      queryBuilder =
+        this.registrationViewScopedRepository.selectAllColumnsExceptDuplicateStatus(
+          { queryBuilder },
+        );
+    }
     queryBuilder = this.registrationViewScopedRepository.addProgramFilter({
       queryBuilder,
       programId,
@@ -174,6 +180,19 @@ export class RegistrationsPaginationService {
       ...result,
       data,
     };
+  }
+
+  private isDuplicateStatusRequested({
+    select,
+  }: {
+    select?: string[];
+  }): boolean {
+    if (!select || select.length === 0) {
+      return true;
+    }
+    const duplicateStatusPropertyName: keyof RegistrationViewEntity =
+      'duplicateStatus';
+    return select.includes(duplicateStatusPropertyName);
   }
 
   /**

@@ -83,6 +83,22 @@ export class RegistrationViewScopedRepository extends RegistrationScopedBaseRepo
     );
   }
 
+  // PostgreSQL only evaluates the duplicate check of registration_view when duplicateStatus is selected.
+  // That check is expensive, and never finishes when PostgreSQL underestimates the number of registrations, e.g. directly after a bulk import or bulk status change.
+  public selectAllColumnsExceptDuplicateStatus({
+    queryBuilder,
+  }: {
+    queryBuilder: ScopedQueryBuilder<RegistrationViewEntity>;
+  }): ScopedQueryBuilder<RegistrationViewEntity> {
+    const duplicateStatusPropertyName: keyof RegistrationViewEntity =
+      'duplicateStatus';
+    const columnsToSelect = this.repository.metadata.columns
+      .filter((column) => column.propertyName !== duplicateStatusPropertyName)
+      .map((column) => `${queryBuilder.alias}.${column.propertyName}`);
+
+    return queryBuilder.select(columnsToSelect);
+  }
+
   public createQueryBuilderToGetByRegistrationDataValues({
     programId,
     programRegistrationAttributeId,
